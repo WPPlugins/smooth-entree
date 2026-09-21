@@ -1,0 +1,62 @@
+{
+    "name": "herjan/smoothentree",
+    "description": "Evenementen en kaartverkoop voor WordPress, gemaakt voor cafes met live muziek",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-hash": "*",
+        "chillerlan/php-qrcode": "^5.0"
+    },
+    "require-dev": {
+        "brianhenryie/strauss": "^0.22",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpunit/phpunit": "^9.6",
+        "squizlabs/php_codesniffer": "^3.10",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "SmoothEntree\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SmoothEntree\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.1"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "extra": {
+        "strauss": {
+            "target_directory": "vendor-prefixed",
+            "namespace_prefix": "SmoothEntree\\Vendor\\",
+            "classmap_prefix": "SmoothEntree_Vendor_",
+            "constant_prefix": "SMOOTHENTREE_VENDOR_",
+            "delete_vendor_packages": false
+        }
+    },
+    "scripts": {
+        "test": [
+            "@php vendor/bin/phpunit"
+        ],
+        "strauss": [
+            "@php vendor/bin/strauss"
+        ],
+        "post-install-cmd": [
+            "@strauss"
+        ],
+        "post-update-cmd": [
+            "@strauss"
+        ]
+    }
+}

@@ -1,0 +1,6 @@
+Hier zet Strauss de meegeleverde bibliotheken neer, onder de eigen namespace
+van de plugin. Zo geeft een tweede plugin met dezelfde bibliotheek in een
+andere versie geen fatal error.
+
+De map moet bestaan voordat composer de autoloader maakt, want die verwijst
+ernaar; vandaar dit bestand.

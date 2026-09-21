@@ -1,0 +1,71 @@
+/* Beheerschermen. Sluit aan bij de stijl van WordPress zelf; alleen wat
+   eigen elementen die daar niet in zitten. */
+
+.smoothentree-admin .smoothentree-cols { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.smoothentree-admin .smoothentree-col { flex: 1 1 380px; min-width: 320px; }
+
+.smoothentree-admin .smoothentree-panel {
+  background: #fff; border: 1px solid #c3c4c7; border-radius: 6px;
+  padding: 16px; margin: 14px 0;
+}
+
+.smoothentree-admin .smoothentree-tag {
+  display: inline-block; padding: 2px 9px; border-radius: 20px;
+  font-size: 12px; line-height: 1.6; background: #f0f0f1; color: #3c434a;
+}
+.smoothentree-admin .smoothentree-tag.is-good { background: #d8f0e0; color: #14663a; }
+.smoothentree-admin .smoothentree-tag.is-bad { background: #f6d9da; color: #8d1b21; }
+.smoothentree-admin .smoothentree-tag.is-wait { background: #fbeed4; color: #7a5210; }
+
+.smoothentree-admin .smoothentree-muted { color: #646970; font-size: 13px; }
+.smoothentree-admin .smoothentree-error { color: #8d1b21; }
+.smoothentree-admin .smoothentree-danger { color: #b32d2e; }
+
+.smoothentree-admin .smoothentree-filters { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.smoothentree-admin .smoothentree-inline-form { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+
+.smoothentree-admin .smoothentree-check { display: block; margin: 5px 0; }
+.smoothentree-admin .smoothentree-list { margin: 8px 0; }
+
+.smoothentree-admin .smoothentree-start { max-width: 720px; }
+.smoothentree-admin .smoothentree-start__list { margin: 12px 0 8px 20px; }
+.smoothentree-admin .smoothentree-start__list li { margin: 0 0 10px; }
+.smoothentree-admin .smoothentree-start__list li.is-done { opacity: .5; }
+.smoothentree-admin .smoothentree-start__list li.is-done strong { text-decoration: line-through; }
+.smoothentree-admin .smoothentree-list li { margin: 3px 0; }
+
+.smoothentree-admin .smoothentree-stats { font-size: 15px; }
+.smoothentree-admin table code { font-size: 12px; }
+
+/* De koppeling met Mollie op het tabblad Betalen. */
+.smoothentree-connect { margin: 0 0 1em; padding: .8em 1em; border-left: 3px solid #2271b1; background: #f6f7f7; max-width: 60em; }
+.smoothentree-connect p { margin: .4em 0; }
+.smoothentree-warning { color: #8a4b0a; }
+
+/*
+  De gastenlijst op papier. Stond eerder als <style> in het scherm zelf; hier
+  hoort hij, en zo haalt de browser hem maar een keer op.
+
+  De regels onder @media print gelden alleen op de schermen van de plugin,
+  want admin.css wordt nergens anders ingeladen.
+*/
+.smoothentree-guestlist .smoothentree-when { font-size: 15px; margin: 0 0 12px; }
+.smoothentree-guestlist td.vink,
+.smoothentree-guestlist th.vink { width: 4em; text-align: center; }
+.smoothentree-guestlist tr.is-binnen td { opacity: .55; }
+
+@media print {
+  /* Alleen op de gastenlijst zelf: andere schermen drukken af zoals WordPress dat doet. */
+  body:has(.smoothentree-guestlist) #adminmenumain,
+  body:has(.smoothentree-guestlist) #wpadminbar,
+  body:has(.smoothentree-guestlist) #wpfooter,
+  body:has(.smoothentree-guestlist) .notice,
+  .smoothentree-guestlist .smoothentree-noprint { display: none !important; }
+  body:has(.smoothentree-guestlist) #wpcontent,
+  body:has(.smoothentree-guestlist) #wpbody-content { margin: 0 !important; padding: 0 !important; }
+  .smoothentree-guestlist table { width: 100%; border-collapse: collapse; }
+  .smoothentree-guestlist th,
+  .smoothentree-guestlist td { border-bottom: 1px solid #999; padding: 6px 4px; }
+  .smoothentree-guestlist tr.is-binnen td { opacity: 1; }
+  body:has(.smoothentree-guestlist) { background: #fff; }
+}

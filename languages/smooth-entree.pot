@@ -1,0 +1,3175 @@
+# Copyright (C) 2026 H4IT
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Smooth Entree 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-21T06:39:19+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: smooth-entree\n"
+
+#. Plugin Name of the plugin
+#: smooth-entree.php
+msgid "Smooth Entree"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: smooth-entree.php
+msgid "https://smoothentree.com"
+msgstr ""
+
+#. Description of the plugin
+#: smooth-entree.php
+msgid "Events and ticket sales for venues with live music. Calendar, iDEAL checkout, a QR ticket by email and scanning at the door."
+msgstr ""
+
+#. Author of the plugin
+#: smooth-entree.php
+msgid "H4IT"
+msgstr ""
+
+#: smooth-entree.php:51
+msgid "Smooth Entree is installed twice."
+msgstr ""
+
+#: smooth-entree.php:52
+msgid "A copy is already running; this second one does nothing. Delete one of these folders:"
+msgstr ""
+
+#. translators: %s: PHP version of the server
+#: smooth-entree.php:84
+#, php-format
+msgid "Smooth Entree needs PHP 8.1 or higher; this server runs %s."
+msgstr ""
+
+#: smooth-entree.php:88
+msgid "The vendor/ folder is missing. Run \"composer install\" or use the zip from the release."
+msgstr ""
+
+#: smooth-entree.php:98
+msgid "Smooth Entree cannot start."
+msgstr ""
+
+#: src/Admin/Dashboard.php:33
+#: src/Admin/Menu.php:37
+#: src/Admin/Menu.php:38
+#: src/Privacy/Retention.php:105
+#: src/Privacy/Retention.php:116
+msgid "Ticket sales"
+msgstr ""
+
+#. translators: %d: number of payments
+#: src/Admin/Dashboard.php:66
+#, php-format
+msgid "%d payment came in for an order that was already closed."
+msgid_plural "%d payments came in for orders that were already closed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Dashboard.php:76
+msgid "These guests paid without getting a ticket. Refund them or give them a ticket after all."
+msgstr ""
+
+#: src/Admin/Dashboard.php:88
+#: src/Admin/Dashboard.php:129
+msgid "view"
+msgstr ""
+
+#. translators: %d: number of guests
+#: src/Admin/Dashboard.php:111
+#, php-format
+msgid "%d guest did not receive their tickets."
+msgid_plural "%d guests did not receive their tickets."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Dashboard.php:140
+msgid "Upcoming events"
+msgstr ""
+
+#: src/Admin/Dashboard.php:143
+#: src/Frontend/Agenda.php:66
+msgid "Nothing on the calendar yet."
+msgstr ""
+
+#: src/Admin/Dashboard.php:149
+#: src/Admin/Export.php:253
+#: src/Admin/OrdersScreen.php:111
+#: src/Events/PostType.php:48
+#: src/Privacy/Retention.php:153
+msgid "Event"
+msgstr ""
+
+#: src/Admin/Dashboard.php:150
+#: src/Admin/HealthScreen.php:271
+#: src/Admin/OrdersScreen.php:115
+#: src/Events/ListColumns.php:49
+#: src/Events/ListColumns.php:57
+msgid "When"
+msgstr ""
+
+#: src/Admin/Dashboard.php:151
+#: src/Events/ListColumns.php:50
+#: src/Events/ListColumns.php:58
+#: src/Events/MetaBoxes.php:134
+msgid "Sold"
+msgstr ""
+
+#: src/Admin/Dashboard.php:152
+#: src/Admin/Export.php:329
+#: src/Admin/GuestListScreen.php:114
+msgid "Checked in"
+msgstr ""
+
+#: src/Admin/Dashboard.php:153
+msgid "Revenue"
+msgstr ""
+
+#: src/Admin/Dashboard.php:167
+msgid "cancelled"
+msgstr ""
+
+#: src/Admin/Dashboard.php:201
+msgid "Last twelve months"
+msgstr ""
+
+#. translators: 1: number of orders, 2: amount
+#: src/Admin/Dashboard.php:205
+#, php-format
+msgid "%1$s orders, %2$s revenue."
+msgstr ""
+
+#: src/Admin/Dashboard.php:220
+msgid "The email settings are not right yet. Tickets will often end up in the spam folder."
+msgstr ""
+
+#: src/Admin/Dashboard.php:222
+msgid "See the Health screen"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:30
+#: src/Admin/Menu.php:53
+msgid "Door scanners"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:36
+msgid "On the bar staff's phone, open this address and register the device:"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:38
+msgid "After that the scanner also works without internet: the tickets are on the device and scans are sent as soon as there is a connection again."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:41
+msgid "New device"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:46
+msgid "For example: bar phone"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:48
+msgid "Create"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:74
+msgid "Device created"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:75
+msgid "Scan this code with the phone that will scan at the door. You will not see it again after this."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:93
+msgid "Registered devices"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:95
+#: src/Admin/Export.php:254
+#: src/Admin/Export.php:325
+#: src/Admin/GuestListScreen.php:115
+#: src/Events/MetaBoxes.php:129
+#: src/Privacy/Retention.php:154
+#: templates/event/ticket-types.php:117
+msgid "Name"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:96
+msgid "Last seen"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:97
+#: src/Admin/Export.php:260
+#: src/Admin/GuestListScreen.php:118
+#: src/Admin/OrdersScreen.php:113
+#: src/Events/MetaBoxes.php:76
+#: src/Privacy/Retention.php:158
+msgid "Status"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:108
+#: src/Admin/ImportScreen.php:57
+#: src/Admin/OrdersScreen.php:980
+msgid "not yet"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:113
+msgid "revoked"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:113
+msgid "active"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:123
+msgid "This device will no longer be able to scan. Continue?"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:124
+msgid "revoke"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:140
+msgid "Give the device a name."
+msgstr ""
+
+#. translators: %d: number of devices
+#: src/Admin/DevicesScreen.php:148
+#, php-format
+msgid "Only %d can be registered at the same time. Revoke one first."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:164
+msgid "Device revoked."
+msgstr ""
+
+#: src/Admin/Export.php:40
+#: src/Admin/GuestListScreen.php:40
+#: src/Admin/Menu.php:144
+#: src/Payments/Connect/ProviderConnect.php:220
+msgid "You do not have access to this."
+msgstr ""
+
+#: src/Admin/Export.php:53
+msgid "vat"
+msgstr ""
+
+#: src/Admin/Export.php:54
+msgid "guests"
+msgstr ""
+
+#: src/Admin/Export.php:55
+msgid "orders"
+msgstr ""
+
+#: src/Admin/Export.php:160
+msgid "VAT rate"
+msgstr ""
+
+#: src/Admin/Export.php:161
+msgid "Number of tickets"
+msgstr ""
+
+#: src/Admin/Export.php:162
+#: src/Admin/Export.php:453
+#: src/Admin/ImportScreen.php:43
+#: src/Admin/Menu.php:52
+#: src/Admin/OrdersScreen.php:71
+#: src/Import/ImportReport.php:52
+msgid "Orders"
+msgstr ""
+
+#: src/Admin/Export.php:163
+msgid "Revenue incl. VAT"
+msgstr ""
+
+#: src/Admin/Export.php:164
+#: src/Admin/Export.php:258
+#: src/Events/MetaBoxes.php:131
+msgid "VAT"
+msgstr ""
+
+#: src/Admin/Export.php:165
+msgid "Revenue excl. VAT"
+msgstr ""
+
+#: src/Admin/Export.php:200
+#: src/Admin/Export.php:257
+#: src/Admin/OrdersScreen.php:683
+#: src/Frontend/EventTemplate.php:89
+#: templates/event/ticket-types.php:134
+msgid "Total"
+msgstr ""
+
+#: src/Admin/Export.php:201
+#: src/Admin/Export.php:259
+#: src/Orders/OrderStatus.php:38
+#: src/Orders/TicketStatus.php:24
+msgid "Refunded"
+msgstr ""
+
+#: src/Admin/Export.php:202
+msgid "Net received"
+msgstr ""
+
+#: src/Admin/Export.php:206
+msgid "Smooth Entree service fee, paid by the guest and split off at payment; not revenue of the venue"
+msgstr ""
+
+#. translators: 1: start date, 2: end date
+#: src/Admin/Export.php:212
+#, php-format
+msgid "Period %1$s to %2$s inclusive, based on the payment date."
+msgstr ""
+
+#: src/Admin/Export.php:251
+#: src/Privacy/Retention.php:152
+msgid "Order number"
+msgstr ""
+
+#: src/Admin/Export.php:252
+#: src/Privacy/Retention.php:159
+msgid "Date"
+msgstr ""
+
+#: src/Admin/Export.php:255
+#: src/Admin/Export.php:328
+#: src/Admin/HealthScreen.php:240
+#: src/Admin/OrdersScreen.php:114
+#: src/Admin/SettingsScreen.php:38
+#: src/Privacy/Retention.php:155
+msgid "Email"
+msgstr ""
+
+#: src/Admin/Export.php:256
+#: src/Admin/OrdersScreen.php:297
+#: src/Events/MetaBoxes.php:132
+msgid "Quantity"
+msgstr ""
+
+#: src/Admin/Export.php:261
+msgid "Payment method"
+msgstr ""
+
+#: src/Admin/Export.php:326
+#: src/Admin/GuestListScreen.php:116
+msgid "Code"
+msgstr ""
+
+#: src/Admin/Export.php:327
+#: src/Admin/GuestListScreen.php:117
+#: src/Admin/OrdersScreen.php:669
+msgid "Order"
+msgstr ""
+
+#: src/Admin/Export.php:358
+msgid "Could not create the file."
+msgstr ""
+
+#: src/Admin/Export.php:452
+msgid "VAT per rate"
+msgstr ""
+
+#: src/Admin/Export.php:454
+msgid "Guest list (CSV)"
+msgstr ""
+
+#: src/Admin/Export.php:463
+msgid "Print guest list"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:57
+msgid "Getting started"
+msgstr ""
+
+#. translators: 1: number of steps done, 2: total number of steps
+#: src/Admin/FirstSteps.php:63
+#, php-format
+msgid "%1$d of %2$d done. This list disappears by itself once everything is ready."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:87
+msgid "Hide this list"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:98
+msgid "The list is gone. The Health screen always shows how things stand."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:122
+msgid "The name of the venue"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:123
+msgid "It appears at the top of the email and on the ticket."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:125
+#: src/Admin/FirstSteps.php:132
+#: src/Admin/FirstSteps.php:145
+msgid "go to Settings"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:129
+msgid "A sender address on your own domain"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:130
+msgid "Without one, half the tickets end up in the spam folder. The Health screen shows what your hosting provider needs to set up."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:136
+msgid "A payment provider"
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/FirstSteps.php:140
+#, php-format
+msgid "Start with %s, listed first in Settings. Without a provider only free reservations are possible; that is fine too, just dismiss this list."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:143
+msgid "Without a provider only free reservations are possible. That is fine too, just dismiss this list."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:149
+msgid "Your first event"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:150
+msgid "Date, doors time, a ticket type with a price, and how many people can come in."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:152
+msgid "create an event"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:156
+msgid "The phone for the door"
+msgstr ""
+
+#: src/Admin/FirstSteps.php:157
+msgid "Register it once with the QR code; after that it works without wifi too."
+msgstr ""
+
+#: src/Admin/FirstSteps.php:159
+msgid "go to Door scanners"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:49
+#: src/Admin/Menu.php:67
+#: src/Admin/Menu.php:68
+msgid "Guest list"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:50
+msgid "Choose an event under Orders first."
+msgstr ""
+
+#. translators: 1: number checked in, 2: number of tickets
+#: src/Admin/GuestListScreen.php:74
+#, php-format
+msgid "%1$d of %2$d checked in"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:84
+msgid "Print"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:85
+msgid "Alphabetical, with a box to tick. Handy when the phone battery is dead."
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:89
+msgid "No tickets sold yet."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:31
+#: src/Admin/Menu.php:56
+msgid "Health"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:61
+msgid "Self-test"
+msgstr ""
+
+#. translators: 1: number failed, 2: total
+#: src/Admin/HealthScreen.php:65
+#, php-format
+msgid "%1$d of %2$d failed"
+msgstr ""
+
+#. translators: %d: number of checks
+#: src/Admin/HealthScreen.php:71
+#, php-format
+msgid "all %d checks passed"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:103
+#: src/Admin/HealthScreen.php:105
+msgid "Database"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:103
+msgid "InnoDB available."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:106
+msgid "This database has no InnoDB. When two guests buy the last ticket at the same time, that can go wrong."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:120
+#: src/Admin/HealthScreen.php:122
+msgid "URLs"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:120
+msgid "Pretty permalinks are on."
+msgstr ""
+
+#. translators: %s: link to the permalink settings
+#: src/Admin/HealthScreen.php:125
+#, php-format
+msgid "Permalinks are set to \"Plain\". The calendar file and the door scanner will not work. Set them to \"Post name\" under Settings, Permalinks (%s)."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:133
+#: src/Admin/HealthScreen.php:140
+msgid "Cache"
+msgstr ""
+
+#. translators: %s: names of caching plugins
+#: src/Admin/HealthScreen.php:136
+#, php-format
+msgid "%s found; the checkout and tickets pages are excluded from caching."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:140
+msgid "No known caching plugin active."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:146
+#: src/Admin/HealthScreen.php:151
+msgid "Background tasks"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:147
+msgid "The last task ran more than half an hour ago. Set up a real cron job for wp-cron.php, every five minutes."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:153
+msgid "Action Scheduler is running."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:154
+msgid "wp-cron is running."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:173
+#: src/Admin/HealthScreen.php:180
+msgid "Email delivery"
+msgstr ""
+
+#. translators: %d: number of orders
+#: src/Admin/HealthScreen.php:176
+#, php-format
+msgid "%d order(s) have been waiting more than fifteen minutes for their tickets. Check whether cron is running."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:180
+msgid "No tickets stuck waiting."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:185
+#: src/Admin/HealthScreen.php:192
+#: src/Admin/SettingsScreen.php:37
+msgid "Payments"
+msgstr ""
+
+#. translators: %s: names of payment providers
+#: src/Admin/HealthScreen.php:188
+#, php-format
+msgid "Configured: %s."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:192
+msgid "No payment provider is configured, so only free reservations are possible."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:195
+#: src/Admin/HealthScreen.php:197
+msgid "QR codes"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:195
+msgid "This server can create images."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:198
+msgid "No GD and no Imagick on this server. Tickets in the email will not get a QR code, only the code as text. Ask your hosting provider for the GD extension."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:204
+#: src/Admin/HealthScreen.php:211
+msgid "Stray payments"
+msgstr ""
+
+#. translators: %d: number of payments
+#: src/Admin/HealthScreen.php:207
+#, php-format
+msgid "%d payment(s) came in for an order that was already closed. Those guests paid without getting a ticket; the list is on the dashboard."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:211
+msgid "No money received without a ticket."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:216
+#: src/Admin/HealthScreen.php:223
+msgid "Stock counters"
+msgstr ""
+
+#. translators: %d: number of mismatches
+#: src/Admin/HealthScreen.php:219
+#, php-format
+msgid "%d mismatch(es) between the counters and the actual tickets."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:223
+msgid "Match the tickets."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:225
+#: src/Admin/SettingsScreen.php:36
+msgid "General"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:247
+#: templates/event/ticket-types.php:122
+msgid "Email address"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:249
+msgid "Send test email"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:255
+msgid "Set this address as the bounce webhook at your email service, and you will see here which guest did not get their ticket:"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:263
+msgid "Notifications from the payment provider"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:268
+msgid "No notifications have come in yet. That is normal as long as nothing has been sold."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:272
+msgid "Provider"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:273
+msgid "Notification"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:274
+#: src/Admin/ImportScreen.php:130
+msgid "Result"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:292
+msgid "URLs to set at the provider:"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:304
+msgid "Repair"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:310
+msgid "Rebuild calendar"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:311
+msgid "Reads all events again and recounts the stock from the tickets. Safe to do."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:314
+msgid "Check pending payments"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:315
+msgid "Asks the provider for the status of payments that have not completed yet."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:318
+msgid "Reset cache exclusions"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:319
+msgid "Needed after installing or switching a caching plugin."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:322
+msgid "Run self-test"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:323
+msgid "Sells a ticket, pays, scans it at the door, refunds it and cleans up afterwards. Takes a few seconds."
+msgstr ""
+
+#. translators: %d: number of events
+#: src/Admin/HealthScreen.php:353
+#, php-format
+msgid "%d events read again."
+msgstr ""
+
+#. translators: %d: number of payments
+#: src/Admin/HealthScreen.php:362
+#, php-format
+msgid "%d payments checked."
+msgstr ""
+
+#. translators: %d: number of failed checks
+#: src/Admin/HealthScreen.php:375
+#, php-format
+msgid "Self-test done: %d check(s) failed."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:378
+msgid "Self-test done: everything is fine."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:386
+msgid "Cache exclusions are set."
+msgstr ""
+
+#: src/Admin/HealthScreen.php:423
+msgid "ok"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:424
+msgid "warning"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:425
+msgid "error"
+msgstr ""
+
+#: src/Admin/HealthScreen.php:426
+msgid "info"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:26
+#: src/Admin/ImportScreen.php:45
+#: src/Admin/ImportScreen.php:112
+#: src/Admin/Menu.php:55
+msgid "Import"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:32
+msgid "There is no other events or ticketing plugin with data on this site."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:38
+msgid "Found on this site:"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:41
+msgid "Plugin"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:42
+#: src/Admin/ImportScreen.php:97
+#: src/Events/PostType.php:47
+#: src/Import/ImportReport.php:45
+msgid "Events"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:44
+msgid "Attendees"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:56
+msgid "yes"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:82
+msgid "The Events Calendar and Event Tickets"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:85
+msgid "Events are converted in place: the same page stays, with the same address, the same image and the same SEO fields. The base path of the URL is kept too, so /event/name/ stays /event/name/. You do not need to share anything again and no search results are lost."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:87
+msgid "Deactivate The Events Calendar once you are done."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:88
+msgid "As long as it is active, two plugins claim the same web address, and the event pages return a 404."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:89
+msgid "Orders and attendees are copied as history: paid, without a payment method. That way the revenue statistics continue and an old guest can still be found at the door."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:90
+msgid "Sold through WooCommerce? That comes along too. With Event Tickets Plus a ticket is a WooCommerce product and the order is a WooCommerce order; both are read. Other products in your shop are left alone."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:92
+msgid "Make a database backup first."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:93
+msgid "Converting events cannot be undone with a button."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:98
+#: src/Import/ImportReport.php:49
+msgid "Ticket types"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:99
+msgid "Orders and attendees"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:107
+msgid "Dry run"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:111
+msgid "Are you sure? Make a backup first."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:134
+msgid "This was a dry run. Nothing was changed."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:190
+msgid "Dry run done. Below is what would happen."
+msgstr ""
+
+#: src/Admin/ImportScreen.php:191
+msgid "Import done."
+msgstr ""
+
+#: src/Admin/Menu.php:51
+msgid "Today"
+msgstr ""
+
+#: src/Admin/Menu.php:54
+#: src/Admin/SettingsScreen.php:30
+msgid "Settings"
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/Menu.php:95
+#, php-format
+msgid "The connection with %s has been revoked."
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/Menu.php:98
+#, php-format
+msgid "The %s account has not been approved yet."
+msgstr ""
+
+#: src/Admin/Menu.php:103
+msgid "No payment provider is connected yet."
+msgstr ""
+
+#: src/Admin/Notices.php:53
+msgid "Smooth Entree could not create its database tables."
+msgstr ""
+
+#: src/Admin/Notices.php:54
+msgid "Ticket sales will not work until this is solved. The plugin tries again on every visit to the admin. If it keeps failing, send this message to your hosting provider:"
+msgstr ""
+
+#: src/Admin/Notices.php:117
+msgid "No payment method is set up yet, so guests can only make free reservations."
+msgstr ""
+
+#: src/Admin/Notices.php:119
+msgid "Set up now"
+msgstr ""
+
+#: src/Admin/Notices.php:121
+msgid "later"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:83
+msgid "Name, email or order number"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:86
+msgid "All statuses"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:97
+msgid "Search"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:101
+#: src/Import/TecImporter.php:276
+msgid "No orders found."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:109
+msgid "Number"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:110
+#: src/Admin/OrdersScreen.php:724
+msgid "Guest"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:112
+#: src/Privacy/Retention.php:157
+msgid "Amount"
+msgstr ""
+
+#. translators: 1: number handled, 2: total, 3: number failed
+#: src/Admin/OrdersScreen.php:176
+#, php-format
+msgid "Refunding in progress: %1$d of %2$d done, %3$d failed. Refresh this page to see the progress."
+msgstr ""
+
+#. translators: 1: number refunded, 2: number failed
+#: src/Admin/OrdersScreen.php:193
+#, php-format
+msgid "Refunding done: %1$d refunded, %2$d failed. The failed ones are in the list with a note."
+msgstr ""
+
+#. translators: %d: number of orders
+#: src/Admin/OrdersScreen.php:224
+#, php-format
+msgid "This event is cancelled and there is %d paid order open."
+msgid_plural "This event is cancelled and there are %d paid orders open."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/OrdersScreen.php:241
+msgid "What guests will read"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:242
+msgid "Unfortunately the band cannot make it."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:243
+msgid "Goes into the email. Leave empty for the standard text only."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:247
+msgid "Note to self"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:248
+#: src/Refunds/BulkCancelJob.php:131
+msgid "Event cancelled"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:253
+msgid "Refund everyone? This cannot be undone."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:254
+msgid "Refund everyone"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:255
+msgid "Happens in the background, in small steps. The tickets do not go back on sale."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:278
+#: templates/scan/app.php:81
+msgid "Sell at the door"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:281
+msgid "Which event and which ticket"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:298
+msgid "Name (optional)"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:299
+#: src/Admin/OrdersScreen.php:533
+#: src/Scan/RestController.php:267
+msgid "At the door"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:305
+msgid "Email address (optional)"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:306
+msgid "only if the guest wants to receive their ticket"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:307
+msgid "Leaving it empty means no email."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:313
+#: templates/scan/app.php:84
+msgid "Cash"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:314
+#: templates/scan/app.php:85
+msgid "Card"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:319
+msgid "Check in right away (counts at the door)"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:324
+msgid "Sell"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:325
+msgid "No email is sent; the guest is standing right in front of you."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:405
+msgid "These need to be done by hand:"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:429
+msgid "Paid after all"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:432
+msgid "For money that came in outside the plugin: a bank transfer, cash afterwards, or a provider notification that never arrived. The guest then simply gets their tickets."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:443
+msgid "Note, for example: bank transfer 4 Sep"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:445
+msgid "Mark as paid"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:463
+#: src/Payments/PaymentSync.php:50
+#: src/Refunds/RefundService.php:51
+msgid "Order not found."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:480
+msgid "Marked as paid by hand"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:495
+msgid "Marked as paid. The tickets are being sent now."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:496
+msgid "That was not possible: this order already has a different status."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:518
+msgid "That ticket no longer exists."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:522
+msgid "That email address is not valid."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:554
+#: src/Scan/RestController.php:287
+msgid "The sale could not be recorded."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:564
+#: src/Scan/RestController.php:297
+msgid "At the door, cash"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:565
+#: src/Scan/RestController.php:298
+msgid "At the door, card"
+msgstr ""
+
+#. translators: 1: number of tickets, 2: number checked in
+#: src/Admin/OrdersScreen.php:578
+#, php-format
+msgid "%1$d ticket(s) sold, %2$d checked in right away."
+msgstr ""
+
+#. translators: %d: number of tickets
+#: src/Admin/OrdersScreen.php:584
+#, php-format
+msgid "%d ticket(s) sold."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:623
+#: src/Admin/OrdersScreen.php:696
+msgid "refunded"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:624
+msgid "in progress"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:625
+#: src/Admin/OrdersScreen.php:984
+msgid "failed"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:635
+msgid "Order not found"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:642
+#: src/Admin/OrdersScreen.php:662
+msgid "back to the list"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:689
+msgid "of which VAT"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:703
+#: src/Events/MetaBoxes.php:42
+#: src/Import/ImportReport.php:57
+#: templates/event/ticket-types.php:63
+msgid "Tickets"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:737
+#: src/Cli/SelfTest.php:251
+msgid "Payment"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:750
+msgid "Refunds"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:772
+msgid "Ticket delivery"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:776
+msgid "Email status:"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:780
+msgid "This link works without logging in. Handy to send through a messaging app if the email does not arrive."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:790
+msgid "Email tickets (again)"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:819
+#: src/Admin/OrdersScreen.php:862
+#: src/Cli/SelfTest.php:411
+msgid "Refund"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:824
+msgid "Choose what to refund. Ticking nothing means the whole order."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:837
+msgid "(already checked in)"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:843
+msgid "Reason (for yourself)"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:847
+msgid "Tickets back on sale"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:854
+msgid "For a guest who is already inside: on means their place becomes free and their ticket no longer works at the door. Off means they stay and keep their place."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:859
+msgid "You do not get the payment provider's transaction costs back; those stay with the venue."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:906
+msgid "Refund started. Refresh the page to see the progress."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:929
+msgid "Email sent."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:930
+msgid "Sending failed. Check the Health screen to see what is wrong with email."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:981
+msgid "queued"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:982
+msgid "sent"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:983
+msgid "delivered"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:985
+msgid "bounced"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:39
+msgid "Privacy"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:60
+msgid "Save"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:70
+msgid "Venue name"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:72
+msgid "Country"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:82
+msgid "Determines the VAT rates. Admission to an event is taxed in the country where the event takes place, so the guest's country does not matter."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:87
+msgid "Reservation valid for (minutes)"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:89
+msgid "Tickets are held for this long during payment. Twenty minutes is plenty for most payment methods."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:94
+msgid "Service fee per ticket"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:96
+msgid "Added to the ticket price and goes to the venue's account. Leave at zero if you do not want to charge anything."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:99
+msgid "Name of that fee"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:100
+msgid "Link to the terms and conditions"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:102
+msgid "Late payment"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:105
+msgid "Admit anyway and flag it (recommended for a bar or cafe)"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:106
+msgid "Refund automatically if there is no room left"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:117
+msgid "A payment can still come in after the reservation time. One extra guest is usually less trouble than sending money back."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:125
+msgid "The payment goes straight from the guest to the venue's account. No intermediate account is involved."
+msgstr ""
+
+#. translators: %s: country name
+#: src/Admin/SettingsScreen.php:137
+#, php-format
+msgid "The provider most used in %s is listed first. One is enough."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:154
+msgid "Which provider do you use?"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:155
+msgid "The first one that works"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:167
+msgid "One is enough. If you want to switch, choose the other one here; the connection with the first stays in place."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:171
+#: src/Orders/Checkout.php:461
+msgid "Smooth Entree service fee"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:175
+msgid "Pass on to the guest"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:176
+msgid "On: the fee appears as a separate line on the receipt and is added to the ticket price. Off: the guest sees nothing of it and the venue carries it. This is separate from the transaction costs your payment provider charges."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:196
+msgid "configured"
+msgstr ""
+
+#. translators: %s: country name
+#: src/Admin/SettingsScreen.php:203
+#, php-format
+msgid "recommended for %s"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:222
+msgid "Set this address at the provider as the webhook URL:"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:254
+msgid "(filled in, leave empty to keep)"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:269
+msgid "Set this address at the provider as the exchange or webhook URL:"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:274
+msgid "Platform"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:278
+msgid "Partner code"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:280
+msgid "Sent to Pay. as stats.object, so transactions can be linked to this integration."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:317
+#: src/Payments/PayNl/PayNlGateway.php:299
+msgid "Test mode"
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/SettingsScreen.php:332
+#, php-format
+msgid "Connected to %s."
+msgstr ""
+
+#. translators: 1: Mollie organization name, 2: profile name
+#: src/Admin/SettingsScreen.php:336
+#, php-format
+msgid "Account %1$s, profile %2$s."
+msgstr ""
+
+#. translators: %s: status of the Mollie profile
+#: src/Admin/SettingsScreen.php:349
+#, php-format
+msgid "This account has the status \"%s\" at the provider and cannot accept payments until it has been approved."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:357
+msgid "This site has not been in contact with smoothentree.com for two weeks. Payments continue as normal."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:361
+msgid "Payments go to the provider's test environment and no money is transferred. Turn this off for real sales."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:363
+msgid "This is a test connection: no money is transferred. Disconnect and connect again with test mode off as soon as you want to sell for real."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:369
+msgid "Disconnect? Payments in progress will still be handled; new ones are not possible until you connect again."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:370
+msgid "Disconnect"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:374
+msgid "The connection was revoked by the provider. Connect again."
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/SettingsScreen.php:378
+#, php-format
+msgid "Connect your own %s account in one click. The money from ticket sales goes straight to that account."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:379
+msgid "On the provider's screen, choose the account of your own venue."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:388
+msgid "You can also try it out first. No money is transferred then, and you connect again later for real sales."
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/SettingsScreen.php:391
+#, php-format
+msgid "Connect with a %s test account"
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/SettingsScreen.php:399
+#, php-format
+msgid "Connect with %s"
+msgstr ""
+
+#. translators: %s: payment provider name
+#: src/Admin/SettingsScreen.php:402
+#, php-format
+msgid "No %s account yet? Create one and connect"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:404
+msgid "Without a connection, guests can only make free reservations."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:406
+msgid "Smooth Entree may receive a fee from the provider for an account created through this button. That does not change what you or your guests pay."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:416
+#: src/Mail/Deliverability.php:302
+#: src/Mail/Deliverability.php:314
+#: src/Mail/Deliverability.php:323
+msgid "Sending method"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:426
+msgid "An email service with an API also works when the hosting blocks SMTP, and shows whether an email arrived."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:429
+msgid "Sender name"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:432
+#: src/Mail/Deliverability.php:134
+#: src/Mail/Deliverability.php:151
+#: src/Mail/Deliverability.php:165
+#: src/Mail/Deliverability.php:179
+msgid "Sender address"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:434
+msgid "Must be on your own domain. A gmail address is rejected by Gmail and Outlook."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:436
+msgid "Reply-to address"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:437
+msgid "Bcc to"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:475
+msgid "Keep data for (months after the event)"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:477
+msgid "After that, name, email address and phone number are erased. Amounts and VAT are kept because of the legal retention obligation."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:482
+msgid "When the plugin is deleted"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:484
+msgid "Erase all orders and tickets"
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:485
+msgid "Off by default. Deleting the plugin should not erase your sales history."
+msgstr ""
+
+#: src/Admin/SettingsScreen.php:553
+msgid "Saved."
+msgstr ""
+
+#. translators: %s: comma-separated list of paths
+#: src/Cache/Compat/W3TotalCache.php:30
+#, php-format
+msgid "W3 Total Cache: add these paths under Page Cache > Advanced > Never cache the following pages: %s"
+msgstr ""
+
+#. translators: %s: comma-separated list of paths
+#: src/Cache/CompatRegistry.php:63
+#, php-format
+msgid "A caching plugin seems to be active that Smooth Entree cannot configure automatically. Exclude these paths from caching by hand: %s"
+msgstr ""
+
+#. translators: %s: site address
+#: src/Cli/SelfTest.php:100
+#, php-format
+msgid "Self-test of ticket sales on %s"
+msgstr ""
+
+#: src/Cli/SelfTest.php:120
+msgid "Unexpected error"
+msgstr ""
+
+#. translators: %d: ID of the test event
+#: src/Cli/SelfTest.php:127
+#, php-format
+msgid "Test data kept: event %d"
+msgstr ""
+
+#: src/Cli/SelfTest.php:137
+msgid "Needed for row locking; without it the same ticket can be sold twice."
+msgstr ""
+
+#: src/Cli/SelfTest.php:149
+msgid "Tables"
+msgstr ""
+
+#. translators: %s: comma-separated list of missing database tables
+#: src/Cli/SelfTest.php:151
+#, php-format
+msgid "missing: %s"
+msgstr ""
+
+#. translators: %s: comma-separated list of missing database tables
+#: src/Cli/SelfTest.php:151
+msgid "all eleven present"
+msgstr ""
+
+#: src/Cli/SelfTest.php:156
+msgid "GD or Imagick"
+msgstr ""
+
+#: src/Cli/SelfTest.php:157
+msgid "Without it the ticket email gets no QR code, only the code as text."
+msgstr ""
+
+#: src/Cli/SelfTest.php:162
+msgid "Site secret"
+msgstr ""
+
+#: src/Cli/SelfTest.php:163
+msgid "Lets the door scanner check a QR code offline."
+msgstr ""
+
+#: src/Cli/SelfTest.php:170
+#: src/Cli/SelfTest.php:173
+msgid "Payment provider"
+msgstr ""
+
+#: src/Cli/SelfTest.php:174
+msgid "none configured, only free reservations are possible"
+msgstr ""
+
+#: src/Cli/SelfTest.php:233
+msgid "Last ticket"
+msgstr ""
+
+#. translators: %s: the message the second buyer got
+#: src/Cli/SelfTest.php:236
+#, php-format
+msgid "one order succeeded, the second got \"%s\""
+msgstr ""
+
+#. translators: %d: number of orders that got through
+#: src/Cli/SelfTest.php:238
+#, php-format
+msgid "ERROR: %d orders got through for one ticket"
+msgstr ""
+
+#: src/Cli/SelfTest.php:243
+msgid "Response when sold out"
+msgstr ""
+
+#: src/Cli/SelfTest.php:251
+msgid "no order to test with"
+msgstr ""
+
+#: src/Cli/SelfTest.php:260
+msgid "Recording the payment"
+msgstr ""
+
+#: src/Cli/SelfTest.php:260
+msgid "done"
+msgstr ""
+
+#: src/Cli/SelfTest.php:265
+msgid "Order marked as paid"
+msgstr ""
+
+#: src/Cli/SelfTest.php:283
+msgid "VAT calculated"
+msgstr ""
+
+#. translators: 1: VAT in cents, 2: VAT in cents on the service fee
+#: src/Cli/SelfTest.php:286
+#, php-format
+msgid "%1$d cents on 600 cents, of which %2$d cents on the service fee"
+msgstr ""
+
+#. translators: %d: VAT in cents
+#: src/Cli/SelfTest.php:288
+#, php-format
+msgid "%d cents on 600 cents"
+msgstr ""
+
+#: src/Cli/SelfTest.php:293
+msgid "Stock after the sale"
+msgstr ""
+
+#. translators: %d: number of tickets left
+#: src/Cli/SelfTest.php:295
+#: src/Frontend/EventTemplate.php:88
+#, php-format
+msgid "%d left"
+msgstr ""
+
+#: src/Cli/SelfTest.php:305
+msgid "Ticket created"
+msgstr ""
+
+#. translators: 1: number of tickets, 2: ticket status
+#: src/Cli/SelfTest.php:307
+#, php-format
+msgid "%1$d ticket(s), status %2$s"
+msgstr ""
+
+#: src/Cli/SelfTest.php:316
+#: src/Scan/AppRoute.php:161
+msgid "Ticket code"
+msgstr ""
+
+#: src/Cli/SelfTest.php:323
+msgid "Signature"
+msgstr ""
+
+#: src/Cli/SelfTest.php:324
+msgid "the door scanner can check this offline"
+msgstr ""
+
+#: src/Cli/SelfTest.php:329
+msgid "Forgery rejected"
+msgstr ""
+
+#: src/Cli/SelfTest.php:330
+msgid "a wrong signature is not accepted"
+msgstr ""
+
+#: src/Cli/SelfTest.php:336
+msgid "QR code as PNG"
+msgstr ""
+
+#: src/Cli/SelfTest.php:337
+msgid "failed (no GD or Imagick?)"
+msgstr ""
+
+#: src/Cli/SelfTest.php:354
+msgid "Registering a device"
+msgstr ""
+
+#: src/Cli/SelfTest.php:354
+msgid "token works"
+msgstr ""
+
+#: src/Cli/SelfTest.php:354
+msgid "token not recognised"
+msgstr ""
+
+#: src/Cli/SelfTest.php:358
+msgid "Wrong token rejected"
+msgstr ""
+
+#: src/Cli/SelfTest.php:359
+msgid "a random token gives no access"
+msgstr ""
+
+#: src/Cli/SelfTest.php:375
+msgid "First scan"
+msgstr ""
+
+#: src/Cli/SelfTest.php:385
+msgid "Second scan of the same guest"
+msgstr ""
+
+#: src/Cli/SelfTest.php:397
+msgid "Forged QR code at the door"
+msgstr ""
+
+#: src/Cli/SelfTest.php:416
+msgid "Order after the refund"
+msgstr ""
+
+#: src/Cli/SelfTest.php:422
+msgid "Ticket back on sale"
+msgstr ""
+
+#. translators: %d: number of tickets available
+#: src/Cli/SelfTest.php:424
+#, php-format
+msgid "%d available"
+msgstr ""
+
+#: src/Cli/SelfTest.php:442
+#: src/Cli/SelfTest.php:460
+#: src/Cli/SelfTest.php:466
+msgid "Webhook reachable"
+msgstr ""
+
+#. translators: %s: error message
+#: src/Cli/SelfTest.php:444
+#, php-format
+msgid "this server cannot reach itself (%s). That says little about what the provider can reach from outside; test with a real transaction."
+msgstr ""
+
+#: src/Cli/SelfTest.php:460
+msgid "responds the way the provider expects"
+msgstr ""
+
+#. translators: 1: HTTP status code, 2: start of the response
+#: src/Cli/SelfTest.php:468
+#, php-format
+msgid "http %1$d, response \"%2$s\". A security plugin may be blocking POST requests from outside."
+msgstr ""
+
+#: src/Events/IcsRoute.php:140
+msgid "calendar"
+msgstr ""
+
+#. translators: %s: time the doors open
+#: src/Events/IcsRoute.php:248
+#, php-format
+msgid "Doors open at %s."
+msgstr ""
+
+#: src/Events/ListColumns.php:95
+#: src/Events/PostType.php:136
+#: templates/agenda/list.php:56
+msgctxt "event status"
+msgid "Cancelled"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:33
+msgid "Date and capacity"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:63
+msgid "Starts"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:64
+msgid "Ends"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:65
+msgid "Doors open"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:71
+msgid "Maximum number of guests"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:73
+msgid "Leave empty if there is no maximum. This applies to the whole event, across all ticket types."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:86
+msgid "If you set this to cancelled, the event stays visible on the calendar with the notice. Refunds are handled under Orders."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:93
+msgid "Who is playing"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:95
+msgid "Shown on the calendar below the title."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:108
+msgid "This is a recurring event (every week on the same day and time)"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:112
+msgid "Separate events are created up to a quarter ahead, each with its own page. That way you can fill in a different band or price per event, and every event can be found on its own."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:123
+msgid "Leave the price at 0 for a free event that guests still need to reserve for."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:130
+msgid "Price"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:133
+msgid "On sale until"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:135
+msgid "Visible"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:168
+msgid "For example: presale"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:170
+msgid "Line below it on the site, optional"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:194
+msgid "unlimited"
+msgstr ""
+
+#. translators: %d: number of tickets available
+#: src/Events/MetaBoxes.php:226
+#, php-format
+msgid "(%d left)"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:238
+msgid "on the site"
+msgstr ""
+
+#: src/Events/MetaBoxes.php:246
+msgid "Untick \"on the site\" for a guest list: you can still assign the ticket from the admin screen, but it is not on sale."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:249
+msgid "\"On sale until\" may stay empty: online sales then run until the start. Selling at the door is still possible after that."
+msgstr ""
+
+#. translators: %s: date and time written out in full
+#: src/Events/MetaBoxes.php:401
+#, php-format
+msgid "That is %s."
+msgstr ""
+
+#: src/Events/PostType.php:49
+msgid "New event"
+msgstr ""
+
+#: src/Events/PostType.php:50
+msgid "Add new event"
+msgstr ""
+
+#: src/Events/PostType.php:51
+msgid "Edit event"
+msgstr ""
+
+#: src/Events/PostType.php:52
+msgid "Search events"
+msgstr ""
+
+#: src/Events/PostType.php:53
+msgid "No events found"
+msgstr ""
+
+#: src/Events/PostType.php:54
+msgid "All events"
+msgstr ""
+
+#: src/Events/PostType.php:79
+msgid "Categories"
+msgstr ""
+
+#: src/Events/PostType.php:80
+msgid "Category"
+msgstr ""
+
+#: src/Events/PostType.php:85
+msgctxt "URL slug for event categories"
+msgid "category"
+msgstr ""
+
+#: src/Events/PostType.php:135
+msgid "Scheduled"
+msgstr ""
+
+#: src/Events/PostType.php:137
+#: templates/agenda/list.php:58
+msgid "Postponed"
+msgstr ""
+
+#: src/Frontend/Agenda.php:81
+msgid "Calendar"
+msgstr ""
+
+#: src/Frontend/CheckoutPage.php:37
+msgid "Choose an event from the calendar first."
+msgstr ""
+
+#: src/Frontend/CheckoutPage.php:45
+msgid "This event no longer exists."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:86
+#: templates/agenda/list.php:60
+msgid "Sold out"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:90
+#: src/Frontend/EventTemplate.php:163
+msgid "Free"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:91
+msgid "One moment..."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:92
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:93
+#: src/Orders/Checkout.php:75
+msgid "Choose a ticket first."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:94
+msgid "Sales are closed."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:95
+#: templates/event/ticket-types.php:139
+msgid "Continue to payment"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:96
+msgid "Reserve"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:97
+msgid "Enter your name and email address."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:132
+#: src/Orders/Checkout.php:55
+msgid "This event has been cancelled."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:135
+msgid "This event has been postponed. The new date will follow."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:136
+msgid "Ticket sales are closed."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:48
+msgid "Use the link in your email to see your tickets."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:54
+msgid "This link is no longer valid."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:97
+msgid "This order has not been paid yet."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:98
+msgid "This reservation has expired."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:99
+msgid "This order has been refunded."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:100
+msgid "This order has been cancelled."
+msgstr ""
+
+#: src/Frontend/MyTicketsPage.php:101
+msgid "There are no valid tickets for this order."
+msgstr ""
+
+#: src/Frontend/Rest/RestRoutes.php:151
+msgid "Wait a moment and try again."
+msgstr ""
+
+#: src/Frontend/Rest/RestRoutes.php:210
+msgid "The payment could not be created."
+msgstr ""
+
+#. translators: 1: date, 2: time
+#: src/Frontend/Rest/RestRoutes.php:365
+#, php-format
+msgid "%1$s at %2$s"
+msgstr ""
+
+#. translators: %s: time the doors open
+#: src/Frontend/Rest/RestRoutes.php:380
+#: templates/event/ticket-types.php:51
+#, php-format
+msgid "doors open at %s"
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:38
+msgid "We cannot find this order. Check your email for the link to your tickets."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:59
+msgid "We are waiting for confirmation from your bank. This usually takes a few seconds."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:60
+msgid "This is taking longer than usual. As soon as the bank confirms, you will get your tickets by email."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:61
+msgid "Done. Your tickets are below."
+msgstr ""
+
+#. translators: %s: partially masked email address
+#: src/Frontend/ThankYouPage.php:63
+#, php-format
+msgid "We also emailed them to %s."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:64
+msgid "The email did not arrive. Keep this page or take a screenshot."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:65
+msgid "The payment did not go through."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:66
+msgid "Your reservation has expired. The tickets have been released."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:67
+msgid "Try again"
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:68
+msgid "Keep this page or take a screenshot: this is your ticket."
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:69
+#: src/Scan/AppRoute.php:147
+#: templates/checkout/my-tickets.php:58
+msgid "Already scanned"
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:70
+msgid "Back to the event"
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:71
+msgid "Paying again is no longer possible. Order a new ticket."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Frontend/ThankYouPage.php:73
+#: templates/checkout/my-tickets.php:69
+#, php-format
+msgid "Order %s"
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:74
+#: templates/checkout/my-tickets.php:30
+#: templates/emails/tickets-html.php:134
+#: templates/event/ticket-types.php:58
+msgid "Add to calendar"
+msgstr ""
+
+#: src/Frontend/ThankYouPage.php:80
+msgid "One moment, we are checking your payment..."
+msgstr ""
+
+#: src/Import/ImportReport.php:46
+msgid "Events skipped"
+msgstr ""
+
+#: src/Import/ImportReport.php:47
+msgid "Events converted"
+msgstr ""
+
+#: src/Import/ImportReport.php:48
+msgid "Events with repaired stock"
+msgstr ""
+
+#: src/Import/ImportReport.php:50
+msgid "Ticket types without an event"
+msgstr ""
+
+#: src/Import/ImportReport.php:51
+msgid "Ticket types skipped (already present)"
+msgstr ""
+
+#: src/Import/ImportReport.php:53
+msgid "Orders imported"
+msgstr ""
+
+#: src/Import/ImportReport.php:54
+msgid "Orders skipped (not completed)"
+msgstr ""
+
+#: src/Import/ImportReport.php:55
+msgid "Orders skipped (already present)"
+msgstr ""
+
+#: src/Import/ImportReport.php:56
+msgid "Orders without attendees"
+msgstr ""
+
+#: src/Import/ImportReport.php:90
+msgid "Nothing found to import."
+msgstr ""
+
+#: src/Import/TecImporter.php:111
+msgid "No events from The Events Calendar found."
+msgstr ""
+
+#. translators: %s: event title
+#: src/Import/TecImporter.php:126
+#, php-format
+msgid "\"%s\" has no start date and was skipped."
+msgstr ""
+
+#: src/Import/TecImporter.php:184
+msgid "No ticket types found."
+msgstr ""
+
+#: src/Import/TecImporter.php:351
+msgid "The status of one or more orders could not be found (WooCommerce stores it separately). They were imported because they have tickets; check them if any refunds were among them."
+msgstr ""
+
+#. translators: 1: path for a single event, 2: path for the overview
+#: src/Import/TecImporter.php:425
+#, php-format
+msgid "URL structure taken over from the old plugin: /%1$s/ for an event, /%2$s/ for the overview."
+msgstr ""
+
+#: src/Import/TecImporter.php:437
+msgid "Note: deactivate The Events Calendar once you are done importing. As long as it is active it claims the same web address and the pages return a 404."
+msgstr ""
+
+#: src/Import/TecImporter.php:496
+msgid "Copying instead of converting has not been built yet; the events were converted."
+msgstr ""
+
+#. translators: %d: old order number
+#: src/Import/TecImporter.php:562
+#, php-format
+msgid "Imported from Event Tickets (order %d)."
+msgstr ""
+
+#: src/Import/TecImporter.php:586
+msgid "Ticket"
+msgstr ""
+
+#: src/Import/TecImporter.php:767
+msgid "Unknown"
+msgstr ""
+
+#: src/Import/TecImporter.php:933
+msgid "Meta fields used: "
+msgstr ""
+
+#: src/Install/Activator.php:30
+msgid "This database has no InnoDB. Ticket sales will not work reliably with simultaneous visitors. Ask your hosting provider for InnoDB."
+msgstr ""
+
+#: src/Install/Activator.php:40
+msgctxt "URL slug for the events calendar"
+msgid "events"
+msgstr ""
+
+#: src/Install/Activator.php:87
+msgid "Checkout"
+msgstr ""
+
+#: src/Install/Activator.php:88
+msgctxt "URL slug of the checkout page"
+msgid "checkout"
+msgstr ""
+
+#: src/Install/Activator.php:92
+msgid "Thank you"
+msgstr ""
+
+#: src/Install/Activator.php:93
+msgctxt "URL slug of the thank-you page"
+msgid "thank-you"
+msgstr ""
+
+#: src/Install/Activator.php:97
+msgid "My tickets"
+msgstr ""
+
+#: src/Install/Activator.php:98
+msgctxt "URL slug of the page with the guest's tickets"
+msgid "my-tickets"
+msgstr ""
+
+#: src/Install/Activator.php:157
+msgctxt "first part of the suggested sender address, before the @"
+msgid "tickets"
+msgstr ""
+
+#. translators: %s: event name
+#: src/Mail/CancelledMessage.php:86
+#, php-format
+msgid "%s has been cancelled"
+msgstr ""
+
+#. translators: 1: number of tickets, 2: event name
+#: src/Mail/CancelledMessage.php:92
+#, php-format
+msgid "%1$d ticket for %2$s has been withdrawn"
+msgid_plural "%1$d tickets for %2$s have been withdrawn"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: event name
+#: src/Mail/CancelledMessage.php:104
+#, php-format
+msgid "Your tickets for %s have been cancelled"
+msgstr ""
+
+#: src/Mail/CancelledMessage.php:114
+msgid "Your money will be returned to your account."
+msgstr ""
+
+#: src/Mail/CancelledMessage.php:115
+msgid "Your tickets have been withdrawn."
+msgstr ""
+
+#. translators: %s: venue name
+#: src/Mail/CancelledMessage.php:136
+#, php-format
+msgid "This email comes from %s. Something not right? Just reply to this message."
+msgstr ""
+
+#: src/Mail/Deliverability.php:78
+msgid "That is not a valid email address."
+msgstr ""
+
+#. translators: %s: venue name
+#: src/Mail/Deliverability.php:85
+#, php-format
+msgid "Test email from %s"
+msgstr ""
+
+#: src/Mail/Deliverability.php:88
+#: src/Mail/Deliverability.php:91
+msgid "If you are reading this, the ticket email arrives."
+msgstr ""
+
+#: src/Mail/Deliverability.php:90
+msgid "Also check that it did not end up in the spam folder."
+msgstr ""
+
+#. translators: %s: email address
+#: src/Mail/Deliverability.php:115
+#, php-format
+msgid "Test email sent to %s. Check the spam folder too."
+msgstr ""
+
+#: src/Mail/Deliverability.php:123
+msgid "Sending failed."
+msgstr ""
+
+#: src/Mail/Deliverability.php:135
+msgid "No valid sender address has been set."
+msgstr ""
+
+#: src/Mail/Deliverability.php:136
+msgid "Enter an address on your own domain, for example tickets@yourvenue.com."
+msgstr ""
+
+#. translators: %s: domain name
+#: src/Mail/Deliverability.php:154
+#, php-format
+msgid "Sending on behalf of %s is no longer allowed: Gmail and Microsoft reject that email."
+msgstr ""
+
+#: src/Mail/Deliverability.php:157
+msgid "Use an address on the site's domain and put this address in Reply-To."
+msgstr ""
+
+#. translators: 1: sender domain, 2: site domain
+#: src/Mail/Deliverability.php:168
+#, php-format
+msgid "The sender domain (%1$s) differs from the site's domain (%2$s)."
+msgstr ""
+
+#: src/Mail/Deliverability.php:172
+msgid "That can be correct, but then check that SPF and DKIM are set up properly for that domain."
+msgstr ""
+
+#. translators: %s: domain name
+#: src/Mail/Deliverability.php:205
+#, php-format
+msgid "There is no SPF record on %s."
+msgstr ""
+
+#: src/Mail/Deliverability.php:210
+msgid "Ask your hosting provider which SPF record belongs to their mail servers."
+msgstr ""
+
+#. translators: 1: the missing include, 2: the record found
+#: src/Mail/Deliverability.php:221
+#, php-format
+msgid "SPF exists, but is missing include:%1$s. Now: %2$s"
+msgstr ""
+
+#. translators: %s: the include that belongs in the SPF record
+#: src/Mail/Deliverability.php:227
+#, php-format
+msgid "Add include:%s to the existing SPF record."
+msgstr ""
+
+#. translators: %s: host name
+#: src/Mail/Deliverability.php:249
+#, php-format
+msgid "No record found on %s."
+msgstr ""
+
+#: src/Mail/Deliverability.php:252
+msgid "Add the DKIM record your email service provides to the DNS."
+msgstr ""
+
+#: src/Mail/Deliverability.php:260
+msgid "Found."
+msgstr ""
+
+#. translators: %s: domain name
+#: src/Mail/Deliverability.php:288
+#, php-format
+msgid "No DMARC record on %s."
+msgstr ""
+
+#: src/Mail/Deliverability.php:315
+msgid "wp_mail with an SMTP plugin in front of it."
+msgstr ""
+
+#: src/Mail/Deliverability.php:324
+msgid "wp_mail without an email service: mail leaves from the hosting's IP address."
+msgstr ""
+
+#: src/Mail/Deliverability.php:325
+msgid "Choose an email service (Postmark or Resend). Then you can also see whether an email arrived."
+msgstr ""
+
+#. translators: 1: event name, 2: date
+#: src/Mail/TicketsMessage.php:88
+#, php-format
+msgid "Your tickets for %1$s on %2$s"
+msgstr ""
+
+#. translators: %d: number of tickets
+#: src/Mail/TicketsMessage.php:101
+#, php-format
+msgid "%d ticket, show the QR code at the door."
+msgid_plural "%d tickets, show the QR code at the door."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: venue name
+#: src/Mail/TicketsMessage.php:166
+#, php-format
+msgid "This email was sent by %s because you bought tickets."
+msgstr ""
+
+#: src/Mail/TicketsMessage.php:172
+msgid "Terms and conditions"
+msgstr ""
+
+#: src/Mail/Transports/PostmarkTransport.php:123
+msgid "Server API token"
+msgstr ""
+
+#: src/Mail/Transports/PostmarkTransport.php:126
+msgid "Found in Postmark under Servers, API Tokens."
+msgstr ""
+
+#: src/Mail/Transports/PostmarkTransport.php:129
+msgid "Message stream"
+msgstr ""
+
+#: src/Mail/Transports/PostmarkTransport.php:131
+msgid "Default \"outbound\". Do not use a broadcast stream for tickets."
+msgstr ""
+
+#: src/Mail/Transports/ResendTransport.php:100
+msgid "API key"
+msgstr ""
+
+#: src/Mail/Transports/ResendTransport.php:103
+msgid "Starts with re_. Create it in the Resend dashboard."
+msgstr ""
+
+#: src/Mail/Transports/WpMailTransport.php:33
+msgid "WordPress default (wp_mail)"
+msgstr ""
+
+#: src/Mail/Transports/WpMailTransport.php:69
+msgid "wp_mail() returned false. Check whether an SMTP plugin is active and whether the sender belongs to the domain."
+msgstr ""
+
+#: src/Orders/Checkout.php:49
+msgid "This event does not exist."
+msgstr ""
+
+#: src/Orders/Checkout.php:69
+msgid "Enter a name and a valid email address."
+msgstr ""
+
+#: src/Orders/Checkout.php:178
+msgid "These tickets have just sold out."
+msgstr ""
+
+#. translators: %d: number of places still available
+#: src/Orders/Checkout.php:186
+#, php-format
+msgid "Only %d place left for this event."
+msgid_plural "Only %d places left for this event."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: quantity, 2: ticket type name
+#: src/Orders/Checkout.php:198
+#, php-format
+msgid "Only %1$d ticket of \"%2$s\" left."
+msgid_plural "Only %1$d tickets of \"%2$s\" left."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Orders/Checkout.php:347
+msgid "One of the chosen tickets no longer exists."
+msgstr ""
+
+#. translators: %s: ticket type name
+#: src/Orders/Checkout.php:356
+#, php-format
+msgid "Sales for \"%s\" are closed."
+msgstr ""
+
+#. translators: 1: minimum, 2: maximum, 3: ticket type name
+#: src/Orders/Checkout.php:370
+#, php-format
+msgid "For \"%3$s\" you can order at least %1$d and at most %2$d tickets."
+msgstr ""
+
+#: src/Orders/OrderStatus.php:33
+msgid "Pending"
+msgstr ""
+
+#: src/Orders/OrderStatus.php:34
+msgid "Paid"
+msgstr ""
+
+#: src/Orders/OrderStatus.php:35
+msgid "Expired"
+msgstr ""
+
+#: src/Orders/OrderStatus.php:36
+#: src/Orders/TicketStatus.php:23
+#: src/Scan/AppRoute.php:152
+msgid "Cancelled"
+msgstr ""
+
+#: src/Orders/OrderStatus.php:37
+msgid "Partially refunded"
+msgstr ""
+
+#: src/Orders/TicketStatus.php:20
+msgid "Not paid yet"
+msgstr ""
+
+#: src/Orders/TicketStatus.php:21
+msgid "Valid"
+msgstr ""
+
+#: src/Orders/TicketStatus.php:22
+msgid "Scanned"
+msgstr ""
+
+#: src/Orders/TicketStatus.php:25
+msgid "Void"
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:227
+msgid "Unknown payment provider."
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:236
+msgid "The connection has been removed."
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:241
+msgid "This server is missing the sodium extension for PHP, and without it the connection cannot be made securely. Ask your hosting provider for sodium; every mainstream host has it."
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:294
+msgid "The connection was declined. Nothing has changed."
+msgstr ""
+
+#. translators: %s: error code from the provider
+#: src/Payments/Connect/ProviderConnect.php:296
+#, php-format
+msgid "The connection did not succeed (%s). Please try again."
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:302
+msgid "The connection has expired or does not belong to this site. Start again with the button."
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:314
+msgid "The package from smoothentree.com could not be opened. Start again with the button."
+msgstr ""
+
+#: src/Payments/Connect/ProviderConnect.php:318
+msgid "This package belongs to a different site."
+msgstr ""
+
+#: src/Payments/Free/FreeGateway.php:34
+msgid "Free reservation"
+msgstr ""
+
+#: src/Payments/Free/FreeGateway.php:58
+msgid "The free gateway cannot process an amount above zero."
+msgstr ""
+
+#: src/Payments/Free/FreeGateway.php:76
+msgid "A free reservation cannot be refunded."
+msgstr ""
+
+#: src/Payments/Free/FreeGateway.php:81
+msgid "Not applicable."
+msgstr ""
+
+#: src/Payments/Manual/ManualGateway.php:34
+msgid "At the door (cash or card)"
+msgstr ""
+
+#: src/Payments/Mollie/MollieConnect.php:54
+msgid "Mollie did not return an access token. Please try again."
+msgstr ""
+
+#: src/Payments/Mollie/MollieConnect.php:78
+msgid "Connected to Mollie, but this account has no website profile yet. Create one in the Mollie dashboard; until then no payments are possible."
+msgstr ""
+
+#. translators: 1: Mollie profile name, 2: status of that profile
+#: src/Payments/Mollie/MollieConnect.php:85
+#, php-format
+msgid "Connected to Mollie. Note: the profile %1$s has the status \"%2$s\" and cannot accept payments until Mollie has approved it."
+msgstr ""
+
+#. translators: 1: Mollie organization name, 2: profile name
+#: src/Payments/Mollie/MollieConnect.php:96
+#, php-format
+msgid "Connected to Mollie: %1$s, profile %2$s."
+msgstr ""
+
+#: src/Payments/Mollie/MollieConnect.php:180
+msgid "unknown error"
+msgstr ""
+
+#: src/Payments/Mollie/MollieGateway.php:127
+msgid "Mollie did not return a payment ID or checkout URL."
+msgstr ""
+
+#: src/Payments/Mollie/MollieGateway.php:200
+msgid "Mollie needs both the payment ID and the refund ID."
+msgstr ""
+
+#: src/Payments/Mollie/MollieGateway.php:293
+#: src/Support/Settings.php:120
+msgid "Service fee"
+msgstr ""
+
+#: src/Payments/PaymentSync.php:54
+msgid "This order can no longer be paid."
+msgstr ""
+
+#: src/Payments/PaymentSync.php:72
+msgid "No payment method has been set up."
+msgstr ""
+
+#. translators: 1: venue name, 2: event name
+#: src/Payments/PaymentSync.php:241
+#, php-format
+msgid "%1$s - %2$s"
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:119
+msgid "Pay. did not return a transaction ID or payment URL."
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:189
+msgid "No refund ID"
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:281
+msgid "AT code or SL code"
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:284
+msgid "Found in the Pay. admin panel under Settings, for example AT-1234-5678."
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:287
+msgid "API token or secret"
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:290
+msgid "The token that belongs to the code above."
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:293
+msgid "Service ID"
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:296
+msgid "The sales location, for example SL-1234-5678."
+msgstr ""
+
+#: src/Payments/PayNl/PayNlGateway.php:301
+msgid "No real money. Turn this off before you go live."
+msgstr ""
+
+#: src/Payments/Stripe/StripeConnect.php:97
+msgid "Stripe did not return an account ID. Please try again."
+msgstr ""
+
+#. translators: %s: Stripe account name
+#: src/Payments/Stripe/StripeConnect.php:104
+#, php-format
+msgid "Connected to Stripe: %s. Note: Stripe has not yet enabled this account to accept payments; finish the onboarding in the Stripe dashboard."
+msgstr ""
+
+#. translators: %s: Stripe account name
+#: src/Payments/Stripe/StripeConnect.php:114
+#, php-format
+msgid "Connected to Stripe: %s."
+msgstr ""
+
+#: src/Payments/Stripe/StripeConnect.php:150
+msgid "The connection has been revoked."
+msgstr ""
+
+#: src/Payments/Stripe/StripeGateway.php:91
+msgid "Stripe did not return a session ID or payment URL."
+msgstr ""
+
+#: src/Privacy/Retention.php:66
+#: src/Privacy/Retention.php:189
+msgid "removed"
+msgstr ""
+
+#: src/Privacy/Retention.php:149
+msgid "Ticket sales orders"
+msgstr ""
+
+#: src/Privacy/Retention.php:156
+msgid "Phone"
+msgstr ""
+
+#: src/Privacy/Retention.php:208
+msgid "Name, email address and phone number have been removed. Amounts and VAT are kept because of the legal tax retention obligation."
+msgstr ""
+
+#. translators: %s: error message from the payment provider
+#: src/Refunds/BulkCancelJob.php:161
+#, php-format
+msgid "Automatic refund failed: %s"
+msgstr ""
+
+#: src/Refunds/RefundService.php:55
+msgid "This order has not been paid, so there is nothing to refund."
+msgstr ""
+
+#: src/Refunds/RefundService.php:61
+msgid "No payment was found for this order."
+msgstr ""
+
+#: src/Refunds/RefundService.php:67
+msgid "The payment method of this order no longer exists."
+msgstr ""
+
+#: src/Refunds/RefundService.php:73
+msgid "There is no amount to refund."
+msgstr ""
+
+#. translators: %s: order number
+#: src/Refunds/RefundService.php:105
+#, php-format
+msgid "Refund order %s"
+msgstr ""
+
+#: src/Refunds/RefundService.php:136
+msgid "Refunded."
+msgstr ""
+
+#: src/Refunds/RefundService.php:137
+msgid "The refund has been started. You will see here when it has completed."
+msgstr ""
+
+#: src/Scan/AppRoute.php:146
+msgid "Welcome"
+msgstr ""
+
+#. translators: %s: time of the first scan
+#: src/Scan/AppRoute.php:149
+#, php-format
+msgid "Already scanned at %s"
+msgstr ""
+
+#: src/Scan/AppRoute.php:150
+msgid "Unknown ticket"
+msgstr ""
+
+#: src/Scan/AppRoute.php:151
+msgid "Does not belong to this venue"
+msgstr ""
+
+#: src/Scan/AppRoute.php:153
+msgid "Different event"
+msgstr ""
+
+#: src/Scan/AppRoute.php:154
+msgid "Not paid"
+msgstr ""
+
+#: src/Scan/AppRoute.php:155
+msgid "Offline, scans are queued"
+msgstr ""
+
+#: src/Scan/AppRoute.php:156
+msgid "Updated"
+msgstr ""
+
+#: src/Scan/AppRoute.php:157
+msgid "No camera available. Enter the code."
+msgstr ""
+
+#: src/Scan/AppRoute.php:158
+msgid "This browser cannot read QR codes. Enter the code or search by name."
+msgstr ""
+
+#: src/Scan/AppRoute.php:159
+msgid "Fetching the QR reader once..."
+msgstr ""
+
+#: src/Scan/AppRoute.php:160
+msgid "Starting the camera. Allow access if the phone asks."
+msgstr ""
+
+#: src/Scan/AppRoute.php:162
+msgid "scans waiting for a connection"
+msgstr ""
+
+#: src/Scan/AppRoute.php:163
+msgid "1 scan waiting for a connection"
+msgstr ""
+
+#: src/Scan/AppRoute.php:164
+msgid "Selling is only possible with a connection."
+msgstr ""
+
+#: src/Scan/AppRoute.php:165
+msgid "Working..."
+msgstr ""
+
+#: src/Scan/AppRoute.php:166
+msgid "Sale failed."
+msgstr ""
+
+#. translators: 1: number of tickets, 2: amount
+#: src/Scan/AppRoute.php:168
+#, php-format
+msgid "%1$d ticket(s), %2$s"
+msgstr ""
+
+#: src/Scan/AppRoute.php:169
+msgid "Choose what the guest is buying."
+msgstr ""
+
+#: src/Scan/AppRoute.php:170
+msgid "Undone."
+msgstr ""
+
+#: src/Scan/AppRoute.php:171
+msgid "Undo failed."
+msgstr ""
+
+#: src/Scan/AppRoute.php:172
+msgid "No event to scan today."
+msgstr ""
+
+#. translators: %s: venue name
+#: src/Scan/AppRoute.php:183
+#: templates/scan/app.php:45
+#, php-format
+msgid "Door scan %s"
+msgstr ""
+
+#: src/Scan/AppRoute.php:186
+#: templates/scan/app.php:42
+#: templates/scan/app.php:52
+msgid "Door scan"
+msgstr ""
+
+#: src/Scan/ScanService.php:69
+msgid "Invalid scan ID."
+msgstr ""
+
+#: src/Scan/ScanService.php:82
+msgid "This scan was already processed."
+msgstr ""
+
+#: src/Scan/ScanService.php:94
+msgid "This QR code does not belong to this venue."
+msgstr ""
+
+#: src/Scan/ScanService.php:102
+msgid "Unknown ticket."
+msgstr ""
+
+#. translators: %s: name of the event the ticket does belong to
+#: src/Scan/ScanService.php:114
+#, php-format
+msgid "This ticket is for %s."
+msgstr ""
+
+#: src/Scan/ScanService.php:125
+msgid "Not paid yet."
+msgstr ""
+
+#: src/Scan/ScanService.php:136
+msgid "This ticket has been refunded."
+msgstr ""
+
+#: src/Scan/ScanService.php:137
+msgid "This ticket has been cancelled."
+msgstr ""
+
+#. translators: %s: time
+#: src/Scan/ScanService.php:153
+#, php-format
+msgid "Already scanned at %s."
+msgstr ""
+
+#: src/Scan/ScanService.php:156
+msgid "Already scanned."
+msgstr ""
+
+#: src/Scan/ScanService.php:171
+msgid "Another device was just a moment earlier."
+msgstr ""
+
+#. translators: %s: VAT percentage
+#: src/Tax/VatCalculator.php:83
+#, php-format
+msgid "VAT %s%%"
+msgstr ""
+
+#: src/Tax/VatRates.php:56
+msgid "Netherlands"
+msgstr ""
+
+#: src/Tax/VatRates.php:57
+msgid "Belgium"
+msgstr ""
+
+#: src/Tax/VatRates.php:58
+msgid "Germany"
+msgstr ""
+
+#: src/Tax/VatRates.php:59
+msgid "Austria"
+msgstr ""
+
+#: src/Tax/VatRates.php:60
+msgid "France"
+msgstr ""
+
+#: src/Tax/VatRates.php:61
+msgid "Spain"
+msgstr ""
+
+#: src/Tax/VatRates.php:62
+msgid "Italy"
+msgstr ""
+
+#: src/Tax/VatRates.php:63
+msgid "Denmark"
+msgstr ""
+
+#: src/Tax/VatRates.php:64
+msgid "Sweden"
+msgstr ""
+
+#: src/Tax/VatRates.php:65
+msgid "Ireland"
+msgstr ""
+
+#: src/Tax/VatRates.php:66
+msgid "Poland"
+msgstr ""
+
+#: src/Tax/VatRates.php:67
+msgid "Portugal"
+msgstr ""
+
+#: src/Tax/VatRates.php:68
+msgid "United Kingdom"
+msgstr ""
+
+#. translators: %s: percentage
+#: src/Tax/VatRates.php:86
+#, php-format
+msgid "%s%% (admission to music and theatre performances)"
+msgstr ""
+
+#. translators: %s: percentage
+#: src/Tax/VatRates.php:93
+#, php-format
+msgid "%s%% (standard rate)"
+msgstr ""
+
+#: src/Tax/VatRates.php:98
+msgid "0% (exempt or small business scheme)"
+msgstr ""
+
+#: templates/agenda/list.php:65
+msgid "Free, reservation required"
+msgstr ""
+
+#. translators: %s: amount
+#: templates/agenda/list.php:69
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#: templates/agenda/list.php:84
+msgid "Add our calendar to your phone"
+msgstr ""
+
+#: templates/checkout/my-tickets.php:36
+msgid "Note: this event has been cancelled."
+msgstr ""
+
+#: templates/checkout/my-tickets.php:39
+msgid "Show the QR code at the door. On your phone is fine."
+msgstr ""
+
+#: templates/checkout/my-tickets.php:42
+msgid "Turn your screen to full brightness and scanning is done in no time."
+msgstr ""
+
+#. translators: %s: buyer name
+#: templates/emails/cancelled-html.php:30
+#: templates/emails/cancelled-text.php:29
+#: templates/emails/tickets-html.php:32
+#: templates/emails/tickets-text.php:29
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#. translators: 1: event name, 2: date
+#: templates/emails/cancelled-html.php:41
+#: templates/emails/cancelled-text.php:35
+#, php-format
+msgid "Unfortunately, %1$s on %2$s has been cancelled."
+msgstr ""
+
+#. translators: 1: number of tickets, 2: event name
+#: templates/emails/cancelled-html.php:51
+#: templates/emails/cancelled-text.php:44
+#, php-format
+msgid "%1$d of your tickets for %2$s has been withdrawn. The rest remain valid."
+msgid_plural "%1$d of your tickets for %2$s have been withdrawn. The rest remain valid."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: event name
+#: templates/emails/cancelled-html.php:66
+#: templates/emails/cancelled-text.php:56
+#, php-format
+msgid "Your tickets for %s have been cancelled."
+msgstr ""
+
+#: templates/emails/cancelled-html.php:82
+msgid "You will get back"
+msgstr ""
+
+#: templates/emails/cancelled-html.php:87
+#: templates/emails/cancelled-text.php:67
+msgid "The amount goes back to the account you paid with. This usually takes a few working days."
+msgstr ""
+
+#. translators: %d: number of tickets
+#: templates/emails/cancelled-html.php:99
+msgid "This is the ticket:"
+msgid_plural "These are the tickets:"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: order number
+#: templates/emails/cancelled-html.php:121
+#: templates/emails/cancelled-text.php:85
+#, php-format
+msgid "Order %s."
+msgstr ""
+
+#: templates/emails/cancelled-html.php:125
+#: templates/emails/cancelled-text.php:86
+msgid "Sorry for the inconvenience, and hopefully see you another time."
+msgstr ""
+
+#: templates/emails/cancelled-text.php:66
+msgid "You will get back:"
+msgstr ""
+
+#. translators: %d: number of tickets
+#: templates/emails/tickets-html.php:43
+#, php-format
+msgid "Your %d ticket is below. Show the QR code at the door, on your phone is fine."
+msgid_plural "Your %d tickets are below. Show the QR code at the door, on your phone is fine."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of this ticket, 2: total number
+#: templates/emails/tickets-html.php:102
+#: templates/emails/tickets-text.php:45
+#, php-format
+msgid "Ticket %1$d of %2$d"
+msgstr ""
+
+#: templates/emails/tickets-html.php:118
+msgid "QR code not working? Give this code at the door."
+msgstr ""
+
+#: templates/emails/tickets-html.php:129
+msgid "View tickets online"
+msgstr ""
+
+#. translators: 1: order number, 2: total amount
+#: templates/emails/tickets-html.php:142
+#: templates/emails/tickets-text.php:69
+#, php-format
+msgid "Order %1$s, total %2$s."
+msgstr ""
+
+#: templates/emails/tickets-text.php:31
+msgid "Your tickets:"
+msgstr ""
+
+#: templates/emails/tickets-text.php:58
+msgid "Show the QR code or this code at the door."
+msgstr ""
+
+#: templates/emails/tickets-text.php:60
+msgid "View tickets online:"
+msgstr ""
+
+#: templates/emails/tickets-text.php:63
+msgid "Add to your calendar:"
+msgstr ""
+
+#: templates/event/ticket-types.php:82
+msgid "Fewer"
+msgstr ""
+
+#. translators: %s: ticket type name
+#: templates/event/ticket-types.php:90
+#, php-format
+msgid "Quantity of %s"
+msgstr ""
+
+#: templates/event/ticket-types.php:96
+msgid "More"
+msgstr ""
+
+#. translators: 1: name of the fee, 2: amount per ticket
+#: templates/event/ticket-types.php:107
+#, php-format
+msgid "%1$s: %2$s per ticket."
+msgstr ""
+
+#: templates/event/ticket-types.php:124
+msgid "This is where we send your tickets."
+msgstr ""
+
+#: templates/event/ticket-types.php:129
+msgid "Website"
+msgstr ""
+
+#. translators: %s: link to the terms and conditions
+#: templates/event/ticket-types.php:147
+#, php-format
+msgid "By ordering you agree to the %s."
+msgstr ""
+
+#: templates/event/ticket-types.php:148
+msgid "terms and conditions"
+msgstr ""
+
+#: templates/scan/app.php:58
+msgid "This device is not registered yet. Scan the QR code from the admin screen, or paste the token below."
+msgstr ""
+
+#: templates/scan/app.php:59
+msgid "Device token"
+msgstr ""
+
+#: templates/scan/app.php:60
+msgid "Register"
+msgstr ""
+
+#: templates/scan/app.php:64
+msgid "Choose the event"
+msgstr ""
+
+#: templates/scan/app.php:72
+msgid "Enter code"
+msgstr ""
+
+#: templates/scan/app.php:73
+msgid "Search by name"
+msgstr ""
+
+#: templates/scan/app.php:75
+msgid "Sell a ticket"
+msgstr ""
+
+#: templates/scan/app.php:76
+msgid "Undo last check-in"
+msgstr ""
+
+#: templates/scan/app.php:77
+msgid "Update now"
+msgstr ""
+
+#: templates/scan/app.php:90
+msgid "Name or order number"
+msgstr ""
+
+#: templates/scan/app.php:100
+msgid "Next"
+msgstr ""

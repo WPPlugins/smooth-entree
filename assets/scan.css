@@ -1,0 +1,37 @@
+/*
+  De deurscanner. Hoort bij templates/scan/app.php.
+
+  Donker, grote knoppen en een uitslag die je van een meter afstand ziet:
+  dit draait op een telefoon in een half duistere zaal.
+*/
+  :root { color-scheme: dark; --ok:#1c8c4a; --bad:#b4232a; --warn:#b8791b; --bg:#111; --panel:#1c1c1c; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:#f4f4f2; font:16px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#000; position:sticky; top:0; z-index:5; }
+  header .count { margin-left:auto; font-variant-numeric:tabular-nums; font-size:15px; color:#bdbdbd; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--bad); flex:0 0 auto; }
+  .dot.online { background:var(--ok); }
+  main { padding:14px; max-width:640px; margin:0 auto; }
+  .panel { background:var(--panel); border-radius:12px; padding:16px; margin:0 0 12px; }
+  button { font:inherit; border:0; border-radius:10px; padding:13px 16px; background:#2e2e2e; color:#fff; width:100%; }
+  button.primary { background:#f4f4f2; color:#111; font-weight:600; }
+  button + button { margin-top:8px; }
+  input { font:inherit; width:100%; padding:13px; border-radius:10px; border:1px solid #3a3a3a; background:#151515; color:#fff; }
+  video { width:100%; border-radius:12px; background:#000; aspect-ratio:3/4; object-fit:cover; }
+  /* Het antwoordscherm moet van drie meter afstand leesbaar zijn. */
+  #verdict { position:fixed; inset:0; display:none; z-index:20; padding:24px;
+             flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  #verdict.show { display:flex; }
+  #verdict.ok { background:var(--ok); } #verdict.bad { background:var(--bad); } #verdict.warn { background:var(--warn); }
+  #verdict .mark { font-size:88px; line-height:1; }
+  #verdict .who { font-size:30px; font-weight:700; margin-top:10px; }
+  #verdict .why { font-size:19px; margin-top:8px; opacity:.95; }
+  #verdict .act { margin-top:26px; width:auto; padding:12px 22px; background:rgba(0,0,0,.28); }
+  ul.list { list-style:none; margin:0; padding:0; }
+  ul.list li { padding:11px 0; border-bottom:1px solid #2a2a2a; display:flex; gap:10px; align-items:center; }
+  ul.list li:last-child { border-bottom:0; }
+  .muted { color:#9a9a9a; font-size:14px; }
+  /* Knoppen onder elkaar krijgen ruimte, knoppen naast elkaar niet: anders
+     staat de tweede in een rij acht pixels lager dan de eerste. */
+  .row { display:flex; gap:8px; } .row > * { flex:1; } .row button + button { margin-top:0; }
+  .badge { font-size:12px; padding:3px 8px; border-radius:20px; background:#333; }

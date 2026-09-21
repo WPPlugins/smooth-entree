@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Deurscan">
+  <!--
+    Pictogram voor de deurscanner op het beginscherm van een telefoon.
+
+    Een afscheurstrook met een perforatie erin, en daaromheen de vier hoeken
+    van een zoeker. Op een klein pictogram zijn dat twee vormen die je van een
+    afstand herkent; een gedetailleerde QR wordt op 48 pixels een grijze vlek.
+
+    Vectorformaat, want dan is er maar een bestand nodig voor elk formaat dat
+    Android en iOS willen.
+  -->
+  <rect width="512" height="512" rx="112" fill="#111111"/>
+
+  <!-- Zoekerhoeken -->
+  <g fill="none" stroke="#F4F4F2" stroke-width="26" stroke-linecap="round">
+    <path d="M120 176v-32a24 24 0 0 1 24-24h32"/>
+    <path d="M392 176v-32a24 24 0 0 0-24-24h-32"/>
+    <path d="M120 336v32a24 24 0 0 0 24 24h32"/>
+    <path d="M392 336v32a24 24 0 0 1-24 24h-32"/>
+  </g>
+
+  <!-- De strook, met de perforatie als uitsparing in het midden -->
+  <g fill="#F4F4F2">
+    <path d="M186 196h140a10 10 0 0 1 10 10v34a22 22 0 0 0 0 44v34a10 10 0 0 1-10 10H186a10 10 0 0 1-10-10v-34a22 22 0 0 0 0-44v-34a10 10 0 0 1 10-10z"/>
+  </g>
+
+  <!-- Scanlijn dwars over de strook -->
+  <rect x="150" y="248" width="212" height="16" rx="8" fill="#DB3A28"/>
+</svg>

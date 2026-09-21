@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SmoothEntree\Frontend;
+
+use SmoothEntree\Events\EventTable;
+use SmoothEntree\Events\PostType;
+use SmoothEntree\Support\Assets;
+use SmoothEntree\Support\Clock;
+use SmoothEntree\Support\Money;
+use SmoothEntree\Support\Settings;
+use SmoothEntree\Tickets\TicketTypeRepository;
+
+/**
+ * De koopknop op de evenementpagina.
+ *
+ * Bewust in een stap: kaartjes kiezen, naam en e-mail, betalen. Een aparte
+ * winkelwagenpagina levert voor een cafe-avond van zes euro alleen maar
+ * afhakers op.
+ *
+ * De HTML bevat prijzen en omschrijvingen (die mogen gecachet worden) maar
+ * geen voorraad. Die haalt de app op via REST, met no-store.
+ */
+final class EventTemplate
+{
+    public function register(): void
+    {
+        add_filter('the_content', [$this, 'appendTickets'], 20);
+        add_action('wp_enqueue_scripts', [$this, 'maybeEnqueue']);
+    }
+
+    public function appendTickets(string $content): string
+    {
+        if (! is_singular(PostType::POST_TYPE) || ! in_the_loop() || ! is_main_query()) {
+            return $content;
+        }
+
+        $eventId = get_the_ID();
+
+        if (! is_int($eventId)) {
+            return $content;
+        }
+
+        $event = EventTable::find($eventId);
+
+        if (null === $event) {
+            return $content;
+        }
+
+        return $content . $this->renderWidget($eventId, $event);
+    }
+
+    public function maybeEnqueue(): void
+    {
+        if (is_singular(PostType::POST_TYPE)) {
+            $this->enqueue();
+        }
+    }
+
+    public function enqueue(): void
+    {
+        // Ook aangeroepen vanaf de losse afrekenpagina, waar we niet op een
+        // evenementpagina staan; daarom hier geen harde controle meer.
+        wp_enqueue_style(
+            'smoothentree-front',
+            Assets::url('assets/front.css'),
+            [],
+            Assets::version('assets/front.css')
+        );
+
+        wp_enqueue_script(
+            'smoothentree-checkout',
+            Assets::url('assets/checkout.js'),
+            [],
+            Assets::version('assets/checkout.js'),
+            true
+        );
+
+        wp_localize_script(
+            'smoothentree-checkout',
+            'smoothentreeConfig',
+            [
+                'api' => rest_url(Rest\RestRoutes::NAMESPACE),
+                'i18n' => [
+                    'soldOut' => __('Sold out', 'smooth-entree'),
+                    /* translators: %d: number of tickets left */
+                    'left' => __('%d left', 'smooth-entree'),
+                    'total' => __('Total', 'smooth-entree'),
+                    'free' => __('Free', 'smooth-entree'),
+                    'busy' => __('One moment...', 'smooth-entree'),
+                    'error' => __('Something went wrong. Please try again.', 'smooth-entree'),
+                    'pickOne' => __('Choose a ticket first.', 'smooth-entree'),
+                    'salesClosed' => __('Sales are closed.', 'smooth-entree'),
+                    'pay' => __('Continue to payment', 'smooth-entree'),
+                    'reserve' => __('Reserve', 'smooth-entree'),
+                    'fillIn' => __('Enter your name and email address.', 'smooth-entree'),
+                ],
+            ]
+        );
+    }
+
+    /** Het koopblok voor een evenement, ook bruikbaar buiten de evenementpagina. */
+    public function renderFor(int $eventId): string
+    {
+        $event = EventTable::find($eventId);
+
+        return null === $event ? '' : $this->renderWidget($eventId, $event);
+    }
+
+    /** @param array<string, mixed> $event */
+    private function renderWidget(int $eventId, array $event): string
+    {
+        $types = (new TicketTypeRepository())->forEvent($eventId, true);
+
+        if (! $types) {
+            return '';
+        }
+
+        $onSale = array_values(
+            array_filter(
+                $types,
+                static fn (array $type): bool => TicketTypeRepository::isOnSale($type, $event)
+            )
+        );
+
+        if (! $onSale) {
+            $cancelled = 'cancelled' === $event['status'];
+            $postponed = 'postponed' === $event['status'];
+
+            $message = match (true) {
+                $cancelled => __('This event has been cancelled.', 'smooth-entree'),
+                // Niet "de verkoop is gesloten": dan denkt een gast dat het
+                // uitverkocht is en gaat hij iets anders doen.
+                $postponed => __('This event has been postponed. The new date will follow.', 'smooth-entree'),
+                default => __('Ticket sales are closed.', 'smooth-entree'),
+            };
+
+            return TemplateLoader::capture(
+                'event/closed.php',
+                [
+                    'event' => $event,
+                    'start' => Clock::utcToLocal((string) $event['start_utc']),
+                    'cancelled' => $cancelled,
+                    'message' => $message,
+                ]
+            );
+        }
+
+        return TemplateLoader::capture(
+            'event/ticket-types.php',
+            [
+                'event_id' => $eventId,
+                'event' => $event,
+                'start' => Clock::utcToLocal((string) $event['start_utc']),
+                'ticket_types' => array_map(
+                    static fn (array $type): array => [
+                        'id' => (int) $type['id'],
+                        'name' => (string) $type['name'],
+                        'description' => (string) ($type['description'] ?? ''),
+                        'price_cents' => (int) $type['price_cents'],
+                        'price' => 0 === (int) $type['price_cents']
+                            ? __('Free', 'smooth-entree')
+                            : Money::format((int) $type['price_cents'], (string) $type['currency']),
+                        'min' => (int) $type['min_per_order'],
+                        'max' => (int) $type['max_per_order'],
+                    ],
+                    $onSale
+                ),
+                'service_fee_cents' => Settings::int('service_fee_cents'),
+                'service_fee_label' => Settings::serviceFeeLabel(),
+                'terms_url' => Settings::string('terms_url'),
+            ]
+        );
+    }
+}
