@@ -52,6 +52,13 @@ final class Settings
             'mail_from_email' => '',
             'mail_reply_to' => '',
             'mail_bcc' => '',
+
+            // Ticketmail en pdf-kaartje in de eigen huisstijl (Mail\Branding)
+            'mail_logo_id' => 0,
+            'mail_accent' => '',
+            'mail_intro' => '',
+            'mail_footer' => '',
+            'pdf_attach' => false,
             'send_reminder' => false,
             'reminder_hours_before' => 24,
 

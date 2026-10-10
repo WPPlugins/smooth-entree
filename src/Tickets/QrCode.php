@@ -97,6 +97,36 @@ final class QrCode
     }
 
     /**
+     * De vakjes van de QR, zonder witte rand: true is donker. Voor het
+     * pdf-kaartje, dat ze zelf tekent en daarom geen GD of Imagick nodig
+     * heeft.
+     *
+     * @return array<int, array<int, bool>>|null
+     */
+    public static function matrix(string $ticketCode): ?array
+    {
+        foreach (['SmoothEntree\Vendor\chillerlan\QRCode\\', 'chillerlan\QRCode\\'] as $namespace) {
+            $qrClass = $namespace . 'QRCode';
+            $optionsClass = $namespace . 'QROptions';
+
+            if (! class_exists($qrClass) || ! class_exists($optionsClass)) {
+                continue;
+            }
+
+            try {
+                $options = new $optionsClass(['eccLevel' => 1, 'addQuietzone' => false]);
+                $matrix = (new $qrClass($options))->addByteSegment(self::payloadFor($ticketCode))->getQRMatrix()->getMatrix(true);
+
+                return is_array($matrix) && $matrix ? $matrix : null;
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * De bibliotheek kiest het uitvoerformaat op outputType. Dat veld wint van
      * outputInterface, ook als je die laatste zet; dat kostte een half uur
      * uitzoeken en staat daarom hier.

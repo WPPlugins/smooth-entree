@@ -94,7 +94,31 @@ final class Renderer
     {
         $preheader = esc_html((string) ($data['preheader'] ?? ''));
         $venue = esc_html((string) ($data['venue_name'] ?? get_bloginfo('name')));
-        $footer = esc_html((string) ($data['footer'] ?? ''));
+        // De voettekst mag een link bevatten (de voorwaarden) en regels van de
+        // zaak zelf; de rest is al ontsnapt door wie hem samenstelt. Met
+        // esc_html() stond die link er als losse code in plaats van als link.
+        $footer = wp_kses((string) ($data['footer'] ?? ''), ['a' => ['href' => true, 'style' => true], 'br' => []]);
+
+        // Het logo van de zaak in plaats van de naam, als ingesloten
+        // afbeelding; de naam blijft als alt-tekst voor wie geen
+        // afbeeldingen laadt.
+        $logo = $data['logo'] ?? null;
+        $header = is_array($logo)
+            ? sprintf(
+                '<img src="cid:%s" width="%d" height="%d" alt="%s" style="display:block;border:0;max-width:100%%;height:auto;">',
+                esc_attr((string) $logo['cid']),
+                (int) $logo['width'],
+                (int) $logo['height'],
+                esc_attr((string) ($data['venue_name'] ?? ''))
+            )
+            : $venue;
+
+        // De eigen kleur als rand boven de kaart; zonder eigen kleur blijft
+        // de mail zoals hij altijd was.
+        $accent = (string) ($data['accent'] ?? '');
+        $topBorder = 1 === preg_match('/^#[0-9a-f]{6}$/i', $accent) && Branding::DEFAULT_ACCENT !== strtolower($accent)
+            ? 'border-top:5px solid ' . $accent . ';'
+            : '';
 
         return '<!DOCTYPE html><html lang="' . esc_attr(substr(get_locale(), 0, 2)) . '"><head>'
             . '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -104,9 +128,9 @@ final class Renderer
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f2;padding:24px 12px;">'
             . '<tr><td align="center">'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-            . 'style="max-width:560px;background:#ffffff;border-radius:10px;'
+            . 'style="max-width:560px;background:#ffffff;border-radius:10px;' . esc_attr($topBorder)
             . 'font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1c1c1c;">'
-            . '<tr><td style="padding:24px 24px 8px;font-size:15px;font-weight:600;color:#6b6b6b;">' . $venue . '</td></tr>'
+            . '<tr><td style="padding:24px 24px ' . (is_array($logo) ? '16px' : '8px') . ';font-size:15px;font-weight:600;color:#6b6b6b;">' . $header . '</td></tr>'
             . '<tr><td style="padding:0 24px 24px;font-size:16px;line-height:1.55;">' . $content . '</td></tr>'
             . '</table>'
             . ('' !== $footer

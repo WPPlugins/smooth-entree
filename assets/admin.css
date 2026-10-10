@@ -21,6 +21,21 @@
 .smoothentree-admin .smoothentree-error { color: #8d1b21; }
 .smoothentree-admin .smoothentree-danger { color: #b32d2e; }
 
+/* Het voorbeeld van de ticketmail: ongeveer zo breed als een mailprogramma. */
+.smoothentree-admin .smoothentree-mail-preview {
+  display: block; width: 100%; max-width: 640px; height: 1150px;
+  border: 1px solid #c3c4c7; border-radius: 6px; background: #f4f4f2; margin: 12px 0 0;
+}
+
+/* Feedback: een smal formulier, want een lange regel typt niet prettig. */
+.smoothentree-feedback .smoothentree-panel,
+.smoothentree-feedback .smoothentree-feedback__intro { max-width: 720px; }
+.smoothentree-feedback__kinds { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; }
+.smoothentree-feedback__kinds legend { font-weight: 600; margin-bottom: 6px; }
+.smoothentree-feedback__details { margin: 0 0 12px; }
+.smoothentree-feedback__details summary { cursor: pointer; color: #2271b1; }
+.smoothentree-feedback__details pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f6f7f7; padding: 10px 12px; font-size: 12px; }
+
 .smoothentree-admin .smoothentree-filters { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; }
 .smoothentree-admin .smoothentree-inline-form { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 

@@ -99,7 +99,12 @@ final class Money
             $locale = function_exists('get_locale') ? get_locale() : 'nl_NL';
             $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
             $formatted = $formatter->formatCurrency((float) $amount, $currency);
-            if (false !== $formatted) {
+            // Een PHP zonder de ICU-gegevens van deze taal (de WP-CLI-image
+            // bijvoorbeeld) valt stil terug op en_US en schrijft dan ook voor
+            // nl_NL 25.00 in plaats van 25,00. Dan liever de notatie van
+            // WordPress zelf hieronder.
+            $used = (string) $formatter->getLocale(\Locale::VALID_LOCALE);
+            if (false !== $formatted && strtok($used, '_') === strtok($locale, '_')) {
                 return $formatted;
             }
         }

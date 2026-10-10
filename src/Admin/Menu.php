@@ -27,6 +27,9 @@ final class Menu
         add_action('admin_menu', [$this, 'addPages']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue']);
         add_action('admin_post_smoothentree_action', [$this, 'handlePost']);
+        add_action('admin_post_smoothentree_sample_pdf', [SettingsScreen::class, 'downloadSamplePdf']);
+        add_action('admin_post_smoothentree_order_pdf', [OrdersScreen::class, 'downloadPdf']);
+        (new FeedbackScreen())->register();
     }
 
     public function addPages(): void
@@ -54,6 +57,7 @@ final class Menu
             ['smoothentree-settings', __('Settings', 'smooth-entree') . self::bubble($attention), [new SettingsScreen(), 'render']],
             ['smoothentree-import', __('Import', 'smooth-entree'), [new ImportScreen(), 'render']],
             ['smoothentree-health', __('Health', 'smooth-entree'), [new HealthScreen(), 'render']],
+            [FeedbackScreen::SLUG, __('Feedback', 'smooth-entree'), [new FeedbackScreen(), 'render']],
         ];
 
         foreach ($pages as [$slug, $title, $callback]) {
@@ -164,6 +168,7 @@ final class Menu
             str_starts_with($task, 'import_') => (new ImportScreen())->handle($task),
             str_starts_with($task, 'health_') => (new HealthScreen())->handle($task),
             str_starts_with($task, 'start_') => (new FirstSteps())->handle($task),
+            str_starts_with($task, 'feedback_') => (new FeedbackScreen())->handle($task),
             default => admin_url('admin.php?page=' . self::SLUG),
         };
 

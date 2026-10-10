@@ -95,6 +95,15 @@ final class MetaBoxes
             esc_html__('Shown on the calendar below the title.', 'smooth-entree')
         );
 
+        printf(
+            '<tr><th><label for="smoothentree_mail_note">%s</label></th><td>'
+            . '<textarea id="smoothentree_mail_note" name="_smoothentree_mail_note" rows="3" class="large-text">%s</textarea>'
+            . '<p class="description">%s</p></td></tr>',
+            esc_html__('Extra text in the ticket email', 'smooth-entree'),
+            esc_textarea((string) get_post_meta($post->ID, '_smoothentree_mail_note', true)),
+            esc_html__('For this event only, below the date in the email and on the PDF ticket. For example: dress code, parking, or which entrance to use.', 'smooth-entree')
+        );
+
         echo '</tbody></table>';
 
         $this->renderSeriesTools($post);
@@ -285,6 +294,18 @@ final class MetaBoxes
         foreach (['_smoothentree_lineup', '_smoothentree_status'] as $key) {
             if (isset($_POST[$key])) {
                 update_post_meta($postId, $key, sanitize_text_field((string) wp_unslash($_POST[$key])));
+            }
+        }
+
+        // Meerdere regels mogen: sanitize_textarea_field laat de
+        // regelafbrekingen staan.
+        if (isset($_POST['_smoothentree_mail_note'])) {
+            $note = sanitize_textarea_field((string) wp_unslash($_POST['_smoothentree_mail_note']));
+
+            if ('' === trim($note)) {
+                delete_post_meta($postId, '_smoothentree_mail_note');
+            } else {
+                update_post_meta($postId, '_smoothentree_mail_note', $note);
             }
         }
 

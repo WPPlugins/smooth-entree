@@ -8,6 +8,7 @@
  * @var \DateTimeImmutable|null $start
  * @var bool $cancelled
  * @var array<int, array{code:string, display_code:string, qr:?string, attendee:string, used:bool}> $tickets
+ * @var string $pdf_url leeg als de zaak geen pdf-kaartjes aanbiedt
  */
 
 declare(strict_types=1);
@@ -37,6 +38,14 @@ if (! defined('ABSPATH')) {
     <?php endif; ?>
 
     <p><?php esc_html_e('Show the QR code at the door. On your phone is fine.', 'smooth-entree'); ?></p>
+
+    <?php if ('' !== (string) ($pdf_url ?? '')) : ?>
+        <p>
+            <a class="smoothentree-buy__ics" href="<?php echo esc_url($pdf_url); ?>">
+                <?php esc_html_e('Download the tickets as a PDF, to print', 'smooth-entree'); ?>
+            </a>
+        </p>
+    <?php endif; ?>
 
     <p class="smoothentree-status__tip">
         <?php esc_html_e('Turn your screen to full brightness and scanning is done in no time.', 'smooth-entree'); ?>

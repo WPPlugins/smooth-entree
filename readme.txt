@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, event calendar, ideal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,14 @@ By default that order is still accepted and marked as an overbooking; you see it
 
 Yes, in two places. In the admin under Orders: pick the night and the ticket, the number, cash or card, and whether the guest goes straight in. And in the door scanner itself, because the person with the phone is at the door and not behind the bar: there is a "Sell a ticket" button with that night's ticket types. In both cases the email address may be left empty; then no email is sent, because the guest is standing right in front of you.
 
+= Can the ticket email have our own look? =
+
+Yes. Under Ticket sales, Settings, Ticket email you can add your logo, your own colour, a text at the top and a text at the bottom. The same screen shows a preview and can send you a test email. Each event can also have its own extra text, for example about the dress code or which entrance to use.
+
+= Can guests get a PDF ticket? =
+
+Yes, if you switch it on under Ticket email. The tickets are then attached to the email as a PDF, one page per ticket, and guests can also download them from their tickets page. The QR code on the PDF works at the door just like the one in the email.
+
 = I sell with Event Tickets Plus through WooCommerce. Can I switch? =
 
 Yes. There the tickets are WooCommerce products and the orders are WooCommerce orders, including when those already live in WooCommerce's own tables instead of with the posts. Both are read, with the attendees and with who was inside at the time. Other products in your shop are left alone. Do the dry run first: it changes nothing and shows what would happen.
@@ -104,6 +112,8 @@ This plugin can connect to the external services below. Nothing is sent anywhere
 
 **smoothentree.com (the connection service for this plugin).** When you click "Connect with Mollie" or "Connect with Stripe", your browser is sent to smoothentree.com, which forwards you to Mollie and receives the access tokens on your behalf; the tokens are then handed back to your site in encrypted form. After that, your site contacts smoothentree.com once a day and before a payment when the token is about to expire, to refresh the token and to read the current service fee. What is sent: the refresh token (Mollie), your site's URL and a connection id. For Stripe, every payment, status check and refund passes through smoothentree.com, which forwards it to Stripe on behalf of your account. The service keeps a record of which sites are connected and when they were last seen; it does not store your tokens. Without the connection, paid tickets are not possible; free reservations work without any external service. See the [terms](https://smoothentree.com/terms.html) and [privacy statement](https://smoothentree.com/privacy.html).
 
+**smoothentree.com (feedback, optional).** Only when someone in the admin sends a message from Ticket sales, Feedback, the plugin sends it to smoothentree.com: the kind of message (problem, idea or question), the text, the reply email address entered in the form, the address of your site, the plugin version and the admin language. Only if the box for technical details is ticked, it also sends the versions of WordPress, PHP and the database, the site language and time zone, the theme, the permalink setting, the state of background tasks, the email sending method, which payment providers are connected (never their keys) and the names and versions of the other active plugins. The screen shows exactly what will be sent before you send it. Nothing about guests or orders is ever included. The message is stored for at most two years and forwarded to the developer by email. See the [terms](https://smoothentree.com/terms.html) and [privacy statement](https://smoothentree.com/privacy.html).
+
 **Service fee.** Each paid ticket carries a small fixed service fee for Smooth Entree, split off during payment. By default the guest pays it and it is shown as a separate line on the receipt, so the venue pays nothing; in the settings the venue can choose to carry it instead. This fee is separate from the transaction costs charged by your own payment provider, which you agree with them and which do not pass through us.
 
 == Included software ==
@@ -114,6 +124,13 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.2.0 =
+* New: PDF tickets. Switch them on and the tickets are attached to the ticket email as a PDF, one page per ticket. Guests can also download them from their tickets page, and every order in the admin has a button to open them, for printing a ticket at the bar.
+* New: your own look for the ticket email: logo, colour, a text at the top and a text at the bottom, with a preview and a test email. Each event can also have its own extra text, such as the dress code or which entrance to use.
+* New: a Feedback screen under Ticket sales to send a problem, idea or question straight to us, with optional technical details that you see before sending.
+* Fix: the link to the terms and conditions at the bottom of the ticket email showed as code instead of a link.
+* Fix: on servers without full language data, amounts in the ticket email could show in US notation (25.00 instead of 25,00).
 
 = 0.1.0 =
 * First release.

@@ -8,7 +8,8 @@ final class Message
 {
     /**
      * @param array<int, array{path:string, cid:string, name:string}> $inlineImages
-     * @param array<int, string> $attachments
+     * @param array<int|string, string> $attachments paden; een tekstsleutel is de
+     *        bestandsnaam die de ontvanger ziet (zoals wp_mail dat sinds 6.2 kent)
      */
     public function __construct(
         public readonly string $to,

@@ -3,7 +3,8 @@
  * De ticketmail. Overschrijfbaar via {thema}/smoothentree/emails/tickets-html.php
  *
  * Beschikbare variabelen: $order, $event_title, $event_start, $event_url,
- * $tickets, $total, $tickets_url, $venue_name.
+ * $tickets, $total, $tickets_url, $venue_name, en voor de eigen huisstijl
+ * $intro, $note, $accent, $on_accent en $pdf_attached.
  *
  * Alleen inline CSS en tabellen: alles wat moderner is gooit Outlook weg.
  *
@@ -15,6 +16,11 @@
  * @var string $total
  * @var string $tickets_url
  * @var string $ics_url
+ * @var string $intro        eigen tekst van de zaak, onder de aanhef
+ * @var string $note         tekst die bij deze avond hoort
+ * @var string $accent       eigen kleur, voor de knop
+ * @var string $on_accent    tekstkleur die op die kleur leesbaar is
+ * @var bool   $pdf_attached de kaartjes zitten ook als pdf in de bijlage
  */
 
 declare(strict_types=1);
@@ -35,6 +41,10 @@ if (! defined('ABSPATH')) {
     ?>
 </p>
 
+<?php if ('' !== (string) ($intro ?? '')) : ?>
+    <p style="margin:0 0 16px;"><?php echo nl2br(esc_html((string) $intro)); ?></p>
+<?php endif; ?>
+
 <p style="margin:0 0 20px;">
     <?php
     printf(
@@ -49,6 +59,10 @@ if (! defined('ABSPATH')) {
         ),
         count($tickets)
     );
+
+    if (! empty($pdf_attached)) {
+        echo ' ' . esc_html__('They are also attached as a PDF, if you prefer to print them.', 'smooth-entree');
+    }
     ?>
 </p>
 
@@ -71,6 +85,10 @@ if (! defined('ABSPATH')) {
         </td>
     </tr>
 </table>
+
+<?php if ('' !== (string) ($note ?? '')) : ?>
+    <p style="margin:0 0 20px;"><?php echo nl2br(esc_html((string) $note)); ?></p>
+<?php endif; ?>
 
 <?php
 /*
@@ -124,13 +142,13 @@ if (! defined('ABSPATH')) {
 
 <p style="margin:20px 0 8px;">
     <a href="<?php echo esc_url($tickets_url); ?>"
-       style="display:inline-block;background:#1c1c1c;color:#ffffff;text-decoration:none;
-              padding:11px 18px;border-radius:6px;font-weight:600;font-size:15px;">
+       style="display:inline-block;background:<?php echo esc_attr((string) ($accent ?? '#1c1c1c')); ?>;color:<?php echo esc_attr((string) ($on_accent ?? '#ffffff')); ?>;text-decoration:none;
+              padding:11px 18px;border-radius:6px;font-weight:600;font-size:15px;margin-right:14px;">
         <?php esc_html_e('View tickets online', 'smooth-entree'); ?>
     </a>
     <a href="<?php echo esc_url($ics_url); ?>"
-       style="display:inline-block;margin-left:8px;color:#1c1c1c;text-decoration:underline;
-              padding:11px 4px;font-size:15px;">
+       style="display:inline-block;color:#1c1c1c;text-decoration:underline;
+              padding:11px 0;font-size:15px;">
         <?php esc_html_e('Add to calendar', 'smooth-entree'); ?>
     </a>
 </p>

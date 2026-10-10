@@ -103,8 +103,12 @@ final class PostType
             '_smoothentree_lineup' => 'string',
             '_smoothentree_series_id' => 'string',
             '_smoothentree_note' => 'string',
+            '_smoothentree_mail_note' => 'string',
             '_smoothentree_capacity' => 'integer',
         ];
+
+        // Velden van meer regels: daar moeten de regelafbrekingen blijven.
+        $multiline = ['_smoothentree_mail_note'];
 
         foreach ($meta as $key => $type) {
             register_post_meta(
@@ -114,9 +118,11 @@ final class PostType
                     'type' => $type,
                     'single' => true,
                     'show_in_rest' => true,
-                    'sanitize_callback' => 'integer' === $type
-                        ? 'absint'
-                        : static fn ($value): string => sanitize_text_field((string) $value),
+                    'sanitize_callback' => match (true) {
+                        'integer' === $type => 'absint',
+                        in_array($key, $multiline, true) => static fn ($value): string => sanitize_textarea_field((string) $value),
+                        default => static fn ($value): string => sanitize_text_field((string) $value),
+                    },
                     'auth_callback' => static fn (): bool => current_user_can('edit_posts'),
                 ]
             );

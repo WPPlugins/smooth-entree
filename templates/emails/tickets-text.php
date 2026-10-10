@@ -15,6 +15,9 @@
  * @var string $total
  * @var string $tickets_url
  * @var string $ics_url
+ * @var string $intro
+ * @var string $note
+ * @var bool   $pdf_attached
  */
 
 declare(strict_types=1);
@@ -28,6 +31,10 @@ if (! defined('ABSPATH')) {
 /* translators: %s: buyer name */
 echo esc_html(sprintf(__('Hi %s,', 'smooth-entree'), (string) $order['buyer_name'])) . "\n\n";
 
+if ('' !== (string) ($intro ?? '')) {
+    echo esc_html((string) $intro) . "\n\n";
+}
+
 echo esc_html__('Your tickets:', 'smooth-entree') . "\n\n";
 
 echo esc_html($event_title) . "\n";
@@ -37,6 +44,10 @@ if ($event_start instanceof DateTimeImmutable) {
 }
 
 echo "\n";
+
+if ('' !== (string) ($note ?? '')) {
+    echo esc_html((string) $note) . "\n\n";
+}
 
 foreach ($tickets as $index => $ticket) {
     echo esc_html(
@@ -55,7 +66,13 @@ foreach ($tickets as $index => $ticket) {
     echo esc_html($ticket['display_code']) . "\n\n";
 }
 
-echo esc_html__('Show the QR code or this code at the door.', 'smooth-entree') . "\n\n";
+echo esc_html__('Show the QR code or this code at the door.', 'smooth-entree') . "\n";
+
+if (! empty($pdf_attached)) {
+    echo esc_html__('They are also attached as a PDF, if you prefer to print them.', 'smooth-entree') . "\n";
+}
+
+echo "\n";
 
 echo esc_html__('View tickets online:', 'smooth-entree') . "\n";
 echo esc_url($tickets_url) . "\n\n";

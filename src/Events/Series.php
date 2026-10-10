@@ -207,6 +207,13 @@ final class Series
             update_post_meta($postId, '_smoothentree_capacity', (int) $capacity);
         }
 
+        // Elke week dezelfde avond, dus ook dezelfde aanwijzing in de mail
+        // (welke ingang, wat aan te trekken).
+        $mailNote = (string) get_post_meta($template->ID, '_smoothentree_mail_note', true);
+        if ('' !== $mailNote) {
+            update_post_meta($postId, '_smoothentree_mail_note', $mailNote);
+        }
+
         $thumbnail = get_post_thumbnail_id($template->ID);
         if ($thumbnail) {
             set_post_thumbnail($postId, $thumbnail);

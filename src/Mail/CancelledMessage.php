@@ -105,11 +105,15 @@ final class CancelledMessage
             }
         );
 
+        $logo = Branding::mailLogo();
+
         $rendered = $this->renderer->render(
             'cancelled',
             $locale,
             [
                 'subject' => $subject,
+                'logo' => $logo,
+                'accent' => Branding::accent(),
                 'preheader' => $refunded > 0
                     ? __('Your money will be returned to your account.', 'smooth-entree')
                     : __('Your tickets have been withdrawn.', 'smooth-entree'),
@@ -131,10 +135,12 @@ final class CancelledMessage
                     ],
                     $affected
                 ),
-                'footer' => sprintf(
-                    /* translators: %s: venue name */
-                    __('This email comes from %s. Something not right? Just reply to this message.', 'smooth-entree'),
-                    (string) Settings::get('venue_name', get_bloginfo('name'))
+                'footer' => esc_html(
+                    sprintf(
+                        /* translators: %s: venue name */
+                        __('This email comes from %s. Something not right? Just reply to this message.', 'smooth-entree'),
+                        (string) Settings::get('venue_name', get_bloginfo('name'))
+                    )
                 ),
             ]
         );
@@ -147,6 +153,7 @@ final class CancelledMessage
             fromName: (string) Settings::get('mail_from_name', get_bloginfo('name')),
             fromEmail: (string) Settings::get('mail_from_email', get_option('admin_email')),
             replyTo: (string) Settings::get('mail_reply_to', ''),
+            inlineImages: null !== $logo ? [['path' => $logo['path'], 'cid' => $logo['cid'], 'name' => $logo['name']]] : [],
             orderId: $orderId,
             // Het soort waarmee de aanroeper hem opvraagt, zodat de maillog en
             // de controle op dubbel versturen over hetzelfde gaan.

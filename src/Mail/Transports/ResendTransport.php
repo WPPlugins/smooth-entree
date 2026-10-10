@@ -65,6 +65,19 @@ final class ResendTransport implements Transport
             ];
         }
 
+        // Gewone bijlagen, zoals het pdf-kaartje. Een tekstsleutel is de naam
+        // die de ontvanger ziet.
+        foreach ($message->attachments as $name => $path) {
+            $content = @file_get_contents($path);
+            if (false === $content) {
+                continue;
+            }
+            $attachments[] = [
+                'filename' => is_string($name) ? $name : basename($path),
+                'content' => base64_encode($content),
+            ];
+        }
+
         if ($attachments) {
             $payload['attachments'] = $attachments;
         }

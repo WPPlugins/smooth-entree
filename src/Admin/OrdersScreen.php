@@ -16,6 +16,7 @@ use SmoothEntree\Support\Clock;
 use SmoothEntree\Support\Money;
 use SmoothEntree\Support\Settings;
 use SmoothEntree\Tickets\Codes;
+use SmoothEntree\Tickets\TicketPdf;
 
 /**
  * Bestellingen bekijken, terugbetalen, mail opnieuw sturen.
@@ -789,6 +790,40 @@ final class OrdersScreen
         );
         echo '<button class="button">' . esc_html__('Email tickets (again)', 'smooth-entree') . '</button>';
         echo '</form>';
+
+        // Ook als de zaak geen pdf meestuurt: om voor iemand aan de bar een
+        // kaartje te printen.
+        printf(
+            '<p><a class="button" href="%s" target="_blank" rel="noopener">%s</a></p>',
+            esc_url(
+                wp_nonce_url(
+                    admin_url('admin-post.php?action=smoothentree_order_pdf&order_id=' . (int) $order['id']),
+                    'smoothentree_order_pdf_' . (int) $order['id']
+                )
+            ),
+            esc_html__('Open the tickets as a PDF', 'smooth-entree')
+        );
+    }
+
+    /** De kaartjes van een bestelling als pdf, via admin-post.php. */
+    public static function downloadPdf(): void
+    {
+        $orderId = isset($_GET['order_id']) ? absint(wp_unslash($_GET['order_id'])) : 0;
+
+        if (! current_user_can(Menu::CAPABILITY)) {
+            wp_die(esc_html__('You do not have access to this.', 'smooth-entree'));
+        }
+
+        check_admin_referer('smoothentree_order_pdf_' . $orderId);
+
+        $pdf = (new TicketPdf())->forOrder($orderId);
+
+        if (null === $pdf) {
+            wp_die(esc_html__('There are no valid tickets for this order.', 'smooth-entree'));
+        }
+
+        $order = (new OrderRepository())->find($orderId);
+        TicketPdf::send($pdf, TicketPdf::filename((string) ($order['number'] ?? $orderId)));
     }
 
     /**

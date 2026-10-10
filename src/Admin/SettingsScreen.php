@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace SmoothEntree\Admin;
 
+use SmoothEntree\Mail\Branding;
 use SmoothEntree\Mail\Mailer;
+use SmoothEntree\Mail\TicketsMessage;
 use SmoothEntree\Payments\GatewayRegistry;
 use SmoothEntree\Payments\Connect\ProviderConnect;
 use SmoothEntree\Payments\Mollie\MollieConnect;
@@ -13,13 +15,14 @@ use SmoothEntree\Payments\WebhookEndpoint;
 use SmoothEntree\Support\Money;
 use SmoothEntree\Support\Settings;
 use SmoothEntree\Tax\VatRates;
+use SmoothEntree\Tickets\TicketPdf;
 
 /**
  * Instellingen, in vier tabbladen zodat het eerste scherm niet afschrikt.
  */
 final class SettingsScreen
 {
-    private const TABS = ['algemeen', 'betalen', 'mail', 'privacy'];
+    private const TABS = ['algemeen', 'betalen', 'mail', 'ticketmail', 'privacy'];
 
     public function render(): void
     {
@@ -36,6 +39,7 @@ final class SettingsScreen
                 'algemeen' => __('General', 'smooth-entree'),
                 'betalen' => __('Payments', 'smooth-entree'),
                 'mail' => __('Email', 'smooth-entree'),
+                'ticketmail' => __('Ticket email', 'smooth-entree'),
                 'privacy' => __('Privacy', 'smooth-entree'),
             ] as $slug => $label
         ) {
@@ -53,12 +57,157 @@ final class SettingsScreen
         match ($tab) {
             'betalen' => $this->renderPayments(),
             'mail' => $this->renderMail(),
+            'ticketmail' => $this->renderTicketMail(),
             'privacy' => $this->renderPrivacy(),
             default => $this->renderGeneral(),
         };
 
         submit_button(__('Save', 'smooth-entree'));
-        echo '</form></div>';
+        echo '</form>';
+
+        // Buiten het formulier: een eigen formulier voor de proefmail, en
+        // formulieren in elkaar mogen niet.
+        if ('ticketmail' === $tab) {
+            $this->renderTicketMailPreview();
+        }
+
+        echo '</div>';
+    }
+
+    /**
+     * Hoe de ticketmail en het pdf-kaartje eruitzien: logo, kleur, eigen
+     * teksten en of de pdf meegaat.
+     */
+    private function renderTicketMail(): void
+    {
+        wp_enqueue_media();
+
+        $logoId = Branding::logoId();
+        $logoUrl = $logoId > 0 ? (string) wp_get_attachment_image_url($logoId, 'medium') : '';
+
+        echo '<p>' . esc_html__('Give the ticket email and the PDF ticket your own look. Everything here is optional: without it, the email shows the name of your venue at the top.', 'smooth-entree') . '</p>';
+
+        echo '<table class="form-table"><tbody>';
+
+        printf(
+            '<tr><th>%1$s</th><td><input type="hidden" id="smoothentree-logo" name="mail_logo_id" value="%2$s"><img id="smoothentree-logo-preview" src="%3$s" alt=""%4$s style="display:block;max-width:200px;max-height:80px;margin:0 0 8px;"><button type="button" class="button" data-smoothentree-media="smoothentree-logo" data-title="%5$s" data-button="%6$s">%7$s</button> <button type="button" class="button-link" data-smoothentree-media-clear="smoothentree-logo">%8$s</button><p class="description">%9$s</p></td></tr>',
+            esc_html__('Logo', 'smooth-entree'),
+            esc_attr($logoId > 0 ? (string) $logoId : ''),
+            esc_url($logoUrl),
+            '' === $logoUrl ? ' hidden' : '',
+            esc_attr__('Choose a logo', 'smooth-entree'),
+            esc_attr__('Use this logo', 'smooth-entree'),
+            esc_html__('Choose logo', 'smooth-entree'),
+            esc_html__('Remove', 'smooth-entree'),
+            esc_html__('Shown at the top of the email instead of the name of your venue. A wide logo on a white or transparent background works best.', 'smooth-entree')
+        );
+
+        printf(
+            '<tr><th>%s</th><td><input type="color" name="mail_accent" value="%s"><p class="description">%s</p></td></tr>',
+            esc_html__('Colour', 'smooth-entree'),
+            esc_attr(Branding::accent()),
+            esc_html__('For the button in the email, a line at the top of the email and the stripe on the PDF ticket. The text on the button turns black or white, whichever reads best.', 'smooth-entree')
+        );
+
+        printf(
+            '<tr><th>%s</th><td><textarea name="mail_intro" rows="3" class="large-text">%s</textarea><p class="description">%s</p></td></tr>',
+            esc_html__('Own text at the top', 'smooth-entree'),
+            esc_textarea(Settings::string('mail_intro')),
+            esc_html__('Below the greeting. For example: Great that you are coming! Dressing up is encouraged. For text that belongs to one event, use the field on that event.', 'smooth-entree')
+        );
+
+        printf(
+            '<tr><th>%s</th><td><textarea name="mail_footer" rows="3" class="large-text">%s</textarea><p class="description">%s</p></td></tr>',
+            esc_html__('Own text at the bottom', 'smooth-entree'),
+            esc_textarea(Settings::string('mail_footer')),
+            esc_html__('At the bottom of the email and the PDF ticket. For example your address, opening hours or a sponsor.', 'smooth-entree')
+        );
+
+        printf(
+            '<tr><th>%s</th><td><label><input type="checkbox" name="pdf_attach" value="1"%s> %s</label><p class="description">%s</p></td></tr>',
+            esc_html__('PDF ticket', 'smooth-entree'),
+            checked(Branding::attachPdf(), true, false),
+            esc_html__('Also attach the tickets as a PDF', 'smooth-entree'),
+            esc_html__('One page per ticket, to print or save. The QR code works at the door just like the one in the email. An attachment makes the email a little heavier, so leave this off if your guests mostly show their phone.', 'smooth-entree')
+        );
+
+        echo '</tbody></table>';
+    }
+
+    /**
+     * Het voorbeeld onder het formulier: de mail zoals een gast hem ziet,
+     * met de opgeslagen instellingen, plus een proefmail en een proef-pdf.
+     */
+    private function renderTicketMailPreview(): void
+    {
+        $email = (string) wp_get_current_user()->user_email;
+        $message = (new TicketsMessage())->sample($email);
+        $html = $message->html;
+
+        // In een browser bestaat cid: niet; daar komen de plaatjes zelf.
+        foreach ($message->inlineImages as $image) {
+            $data = @file_get_contents($image['path']);
+
+            if (false !== $data) {
+                $type = wp_check_filetype($image['name'])['type'];
+                $html = str_replace(
+                    'src="cid:' . $image['cid'] . '"',
+                    'src="data:' . ($type ? $type : 'image/png') . ';base64,' . base64_encode($data) . '"',
+                    $html
+                );
+            }
+        }
+
+        // Het voorbeeld wordt niet verstuurd, dus de tijdelijke bestanden
+        // ruimen we hier zelf op.
+        foreach (array_merge(array_column($message->inlineImages, 'path'), array_values($message->attachments)) as $path) {
+            if (str_starts_with((string) $path, get_temp_dir()) && file_exists((string) $path)) {
+                wp_delete_file((string) $path);
+            }
+        }
+
+        echo '<h2>' . esc_html__('Preview', 'smooth-entree') . '</h2>';
+        echo '<p class="smoothentree-muted">' . esc_html__('With the saved settings and made-up details. Save first to see a change here.', 'smooth-entree') . '</p>';
+
+        echo '<div class="smoothentree-inline-form">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        Menu::printFormFields('settings_testmail');
+        printf(
+            '<button class="button">%s</button>',
+            esc_html(
+                sprintf(
+                    /* translators: %s: email address */
+                    __('Send a test email to %s', 'smooth-entree'),
+                    $email
+                )
+            )
+        );
+        echo '</form>';
+
+        printf(
+            '<a class="button" href="%s" target="_blank" rel="noopener">%s</a>',
+            esc_url(wp_nonce_url(admin_url('admin-post.php?action=smoothentree_sample_pdf'), 'smoothentree_sample_pdf')),
+            esc_html__('View a sample PDF ticket', 'smooth-entree')
+        );
+        echo '</div>';
+
+        printf(
+            '<iframe class="smoothentree-mail-preview" title="%s" sandbox="" srcdoc="%s"></iframe>',
+            esc_attr__('Preview', 'smooth-entree'),
+            esc_attr($html)
+        );
+    }
+
+    /** De proef-pdf, via admin-post.php. */
+    public static function downloadSamplePdf(): void
+    {
+        if (! current_user_can(Menu::CAPABILITY)) {
+            wp_die(esc_html__('You do not have access to this.', 'smooth-entree'));
+        }
+
+        check_admin_referer('smoothentree_sample_pdf');
+
+        TicketPdf::send((new TicketPdf())->sample(), TicketPdf::filename('2026-000123'));
     }
 
     private function renderGeneral(): void
@@ -490,9 +639,36 @@ final class SettingsScreen
 
     public function handle(string $task): string
     {
+        if ('settings_testmail' === $task) {
+            $email = (string) wp_get_current_user()->user_email;
+            $logId = (new Mailer())->send((new TicketsMessage())->sample($email));
+            $sent = $logId > 0 && 'failed' !== (string) (new Mailer())->logStatus($logId);
+
+            return Menu::notice(
+                'smoothentree-settings',
+                $sent
+                    /* translators: %s: email address */
+                    ? sprintf(__('Test email sent to %s.', 'smooth-entree'), $email)
+                    : __('The test email could not be sent. Check the sending method on the Email tab.', 'smooth-entree'),
+                $sent ? 'success' : 'error',
+                ['tab' => 'ticketmail']
+            );
+        }
+
         $tab = substr($task, strlen('settings_'));
 
         $values = [];
+
+        if ('ticketmail' === $tab) {
+            $logo = isset($_POST['mail_logo_id']) ? absint(wp_unslash($_POST['mail_logo_id'])) : 0;
+            $accent = isset($_POST['mail_accent']) ? sanitize_hex_color((string) wp_unslash($_POST['mail_accent'])) : '';
+
+            $values['mail_logo_id'] = $logo > 0 && wp_attachment_is_image($logo) ? $logo : 0;
+            $values['mail_accent'] = is_string($accent) ? $accent : '';
+            $values['mail_intro'] = isset($_POST['mail_intro']) ? sanitize_textarea_field((string) wp_unslash($_POST['mail_intro'])) : '';
+            $values['mail_footer'] = isset($_POST['mail_footer']) ? sanitize_textarea_field((string) wp_unslash($_POST['mail_footer'])) : '';
+            $values['pdf_attach'] = ! empty($_POST['pdf_attach']);
+        }
 
         foreach (
             [

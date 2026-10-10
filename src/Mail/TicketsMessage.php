@@ -11,6 +11,7 @@ use SmoothEntree\Support\Money;
 use SmoothEntree\Support\Settings;
 use SmoothEntree\Tickets\Codes;
 use SmoothEntree\Tickets\QrCode;
+use SmoothEntree\Tickets\TicketPdf;
 
 /**
  * De belangrijkste mail van de hele plugin: de kaartjes.
@@ -22,8 +23,10 @@ use SmoothEntree\Tickets\QrCode;
  *   Outlook blokkeert externe afbeeldingen standaard.
  * - De code ook als tekst, zodat een gast met blokkeerde afbeeldingen alsnog
  *   naar binnen kan.
- * - Geen PDF-bijlage: bijlagen verhogen de spamscore en de meeste gasten laten
- *   toch gewoon hun telefoon zien.
+ * - Een PDF-bijlage alleen als de zaak daarvoor kiest (Mail\Branding). Een
+ *   bijlage maakt een mail zwaarder en spamfilters iets wantrouwiger, en de
+ *   meeste gasten laten toch gewoon hun telefoon zien. Maar wie leden heeft
+ *   die hun kaartje printen, moet die keuze kunnen maken.
  * - Geen trackingpixel.
  * - Een link naar de kaartjespagina, voor als de mail wel aankomt maar de
  *   afbeeldingen niet.
@@ -56,16 +59,80 @@ final class TicketsMessage
             return null;
         }
 
-        $locale = (string) $order['locale'];
         $eventId = (int) $order['event_id'];
-        $eventTitle = (string) get_the_title($eventId);
         $start = Clock::utcToLocal((string) (\SmoothEntree\Events\EventTable::find($eventId)['start_utc'] ?? null));
+
+        $attachments = Branding::attachPdf() ? ((new TicketPdf())->attachment($orderId) ?? []) : [];
+
+        return $this->compose(
+            [
+                'order' => $order,
+                'event_title' => (string) get_the_title($eventId),
+                'event_start' => $start,
+                'event_url' => (string) get_permalink($eventId),
+                'note' => (string) get_post_meta($eventId, '_smoothentree_mail_note', true),
+                'codes' => array_map(
+                    static fn (array $t): array => ['code' => (string) $t['code'], 'attendee' => (string) ($t['attendee_name'] ?? '')],
+                    $tickets
+                ),
+                'tickets_url' => $this->ticketsUrl($order),
+                'ics_url' => \SmoothEntree\Events\IcsRoute::url($eventId),
+            ],
+            $attachments
+        );
+    }
+
+    /**
+     * Een voorbeeld met verzonnen gegevens, voor het instellingenscherm: als
+     * proefmail en als voorbeeld op het scherm. De QR-codes zijn echt, maar
+     * horen bij geen enkel bestaand kaartje.
+     */
+    public function sample(string $to): Message
+    {
+        $order = [
+            'id' => 0,
+            'number' => '2026-000123',
+            'buyer_name' => __('Sample Guest', 'smooth-entree'),
+            'buyer_email' => $to,
+            'locale' => determine_locale(),
+            'total_cents' => 2500,
+            'currency' => 'EUR',
+        ];
+
+        $attachments = Branding::attachPdf() ? (TicketPdf::writeTemp((new TicketPdf())->sample(), $order['number']) ?? []) : [];
+
+        return $this->compose(
+            [
+                'order' => $order,
+                'event_title' => __('Sample event', 'smooth-entree'),
+                'event_start' => new \DateTimeImmutable('+2 weeks 20:30', wp_timezone()),
+                'event_url' => home_url('/'),
+                'note' => '',
+                'codes' => [['code' => 'SAMPLE0001', 'attendee' => ''], ['code' => 'SAMPLE0002', 'attendee' => '']],
+                'tickets_url' => home_url('/'),
+                'ics_url' => home_url('/'),
+            ],
+            $attachments
+        );
+    }
+
+    /**
+     * Van gegevens naar een mail. Gedeeld door de echte mail en het
+     * voorbeeld, zodat het voorbeeld nooit afwijkt van wat een gast krijgt.
+     *
+     * @param array{order:array<string, mixed>, event_title:string, event_start:?\DateTimeImmutable, event_url:string, note:string, codes:array<int, array{code:string, attendee:string}>, tickets_url:string, ics_url:string} $d
+     * @param array<int, string> $attachments
+     */
+    private function compose(array $d, array $attachments): Message
+    {
+        $order = $d['order'];
+        $locale = (string) $order['locale'];
 
         $inline = [];
         $ticketRows = [];
 
-        foreach ($tickets as $index => $ticket) {
-            $code = (string) $ticket['code'];
+        foreach ($d['codes'] as $index => $ticket) {
+            $code = $ticket['code'];
             $cid = 'qr' . $index;
             $path = QrCode::toTempFile($code, 10);
 
@@ -77,9 +144,17 @@ final class TicketsMessage
                 'code' => $code,
                 'display_code' => Codes::forDisplay($code),
                 'cid' => null !== $path ? $cid : null,
-                'attendee' => (string) ($ticket['attendee_name'] ?? ''),
+                'attendee' => $ticket['attendee'],
             ];
         }
+
+        $logo = Branding::mailLogo();
+        if (null !== $logo) {
+            $inline[] = ['path' => $logo['path'], 'cid' => $logo['cid'], 'name' => $logo['name']];
+        }
+
+        $eventTitle = $d['event_title'];
+        $start = $d['event_start'];
 
         $subject = $this->renderer->inLocale(
             $locale,
@@ -102,14 +177,20 @@ final class TicketsMessage
                     count($ticketRows)
                 ),
                 'venue_name' => (string) Settings::get('venue_name', get_bloginfo('name')),
+                'logo' => $logo,
+                'accent' => Branding::accent(),
+                'on_accent' => Branding::onAccent(),
+                'intro' => Branding::intro(),
+                'note' => trim($d['note']),
                 'order' => $order,
                 'event_title' => $eventTitle,
                 'event_start' => $start,
-                'event_url' => (string) get_permalink($eventId),
+                'event_url' => $d['event_url'],
                 'tickets' => $ticketRows,
                 'total' => Money::format((int) $order['total_cents'], (string) $order['currency']),
-                'tickets_url' => $this->ticketsUrl($order),
-                'ics_url' => \SmoothEntree\Events\IcsRoute::url($eventId),
+                'tickets_url' => $d['tickets_url'],
+                'ics_url' => $d['ics_url'],
+                'pdf_attached' => [] !== $attachments,
                 'footer' => $this->footer(),
             ]
         );
@@ -122,11 +203,13 @@ final class TicketsMessage
             fromName: $this->fromName(),
             fromEmail: $this->fromEmail(),
             replyTo: (string) Settings::get('mail_reply_to', ''),
-            bcc: (string) Settings::get('mail_bcc', ''),
+            bcc: (int) $order['id'] > 0 ? (string) Settings::get('mail_bcc', '') : '',
             inlineImages: $inline,
-            attachments: [],
-            orderId: $orderId,
-            type: 'tickets',
+            attachments: $attachments,
+            // Het voorbeeld hoort bij geen bestelling: een eigen soort in de
+            // maillog, en geen bestelling die op verstuurd springt.
+            orderId: (int) $order['id'] > 0 ? (int) $order['id'] : null,
+            type: (int) $order['id'] > 0 ? 'tickets' : 'test',
         );
     }
 
@@ -156,15 +239,24 @@ final class TicketsMessage
         return is_email($email) ? $email : (string) get_option('admin_email');
     }
 
+    /**
+     * De voettekst: eerst wat de zaak er zelf onder wil (adres, openingstijden,
+     * een sponsor), dan de vaste regel met de link naar de voorwaarden.
+     */
     private function footer(): string
     {
         $venue = (string) Settings::get('venue_name', get_bloginfo('name'));
         $terms = (string) Settings::get('terms_url', '');
+        $own = Branding::footer();
 
-        $footer = sprintf(
-            /* translators: %s: venue name */
-            __('This email was sent by %s because you bought tickets.', 'smooth-entree'),
-            $venue
+        $footer = '' !== $own ? nl2br(esc_html($own)) . '<br><br>' : '';
+
+        $footer .= esc_html(
+            sprintf(
+                /* translators: %s: venue name */
+                __('This email was sent by %s because you bought tickets.', 'smooth-entree'),
+                $venue
+            )
         );
 
         if ('' !== $terms) {

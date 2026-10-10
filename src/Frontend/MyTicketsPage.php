@@ -6,6 +6,7 @@ namespace SmoothEntree\Frontend;
 
 use SmoothEntree\Cache\NoCache;
 use SmoothEntree\Events\EventTable;
+use SmoothEntree\Mail\Branding;
 use SmoothEntree\Orders\OrderRepository;
 use SmoothEntree\Orders\OrderStatus;
 use SmoothEntree\Orders\TicketRepository;
@@ -13,6 +14,7 @@ use SmoothEntree\Support\Assets;
 use SmoothEntree\Support\Clock;
 use SmoothEntree\Tickets\Codes;
 use SmoothEntree\Tickets\QrCode;
+use SmoothEntree\Tickets\TicketPdf;
 
 /**
  * De kaartjespagina met een token in de link.
@@ -35,22 +37,64 @@ final class MyTicketsPage
     public function register(): void
     {
         add_shortcode('smoothentree_tickets', [$this, 'shortcode']);
+        add_action('template_redirect', [$this, 'maybeSendPdf']);
+    }
+
+    /**
+     * De kaartjes als pdf, op hetzelfde adres als de pagina met
+     * &smoothentree_pdf=1 erachter. Dezelfde controle als de pagina zelf: wie
+     * de link uit de mail heeft, mag de kaartjes zien, en verder niemand.
+     */
+    public function maybeSendPdf(): void
+    {
+        if (! isset($_GET['smoothentree_pdf']) || ! Branding::attachPdf()) {
+            return;
+        }
+
+        $order = $this->orderFromLink();
+
+        if (null === $order || ! OrderStatus::grantsAccess((string) $order['status'])) {
+            return;
+        }
+
+        $pdf = (new TicketPdf())->forOrder((int) $order['id']);
+
+        if (null !== $pdf) {
+            TicketPdf::send($pdf, TicketPdf::filename((string) $order['number']));
+        }
+    }
+
+    /**
+     * De bestelling uit ?order=&t=, of null als die er niet is of het token
+     * niet klopt.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function orderFromLink(): ?array
+    {
+        $uuid = isset($_GET['order']) ? sanitize_text_field((string) wp_unslash($_GET['order'])) : '';
+        $token = isset($_GET['t']) ? sanitize_text_field((string) wp_unslash($_GET['t'])) : '';
+
+        if ('' === $uuid || '' === $token) {
+            return null;
+        }
+
+        $order = $this->orders->findByUuid($uuid);
+
+        return null !== $order && hash_equals((string) $order['access_token'], $token) ? $order : null;
     }
 
     public function shortcode(): string
     {
         NoCache::disable();
 
-        $uuid = isset($_GET['order']) ? sanitize_text_field((string) wp_unslash($_GET['order'])) : '';
-        $token = isset($_GET['t']) ? sanitize_text_field((string) wp_unslash($_GET['t'])) : '';
-
-        if ('' === $uuid || '' === $token) {
+        if (empty($_GET['order']) || empty($_GET['t'])) {
             return $this->notice(__('Use the link in your email to see your tickets.', 'smooth-entree'));
         }
 
-        $order = $this->orders->findByUuid($uuid);
+        $order = $this->orderFromLink();
 
-        if (null === $order || ! hash_equals((string) $order['access_token'], $token)) {
+        if (null === $order) {
             return $this->notice(__('This link is no longer valid.', 'smooth-entree'));
         }
 
@@ -87,6 +131,12 @@ final class MyTicketsPage
                 'start' => null !== $event ? Clock::utcToLocal((string) $event['start_utc']) : null,
                 'cancelled' => null !== $event && 'cancelled' === $event['status'],
                 'tickets' => $tickets,
+                'pdf_url' => Branding::attachPdf()
+                    ? add_query_arg(
+                        ['order' => (string) $order['uuid'], 't' => (string) $order['access_token'], 'smoothentree_pdf' => '1'],
+                        (string) get_permalink()
+                    )
+                    : '',
             ]
         );
     }

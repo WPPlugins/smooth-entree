@@ -249,6 +249,16 @@ final class Mailer
         return (int) $wpdb->insert_id;
     }
 
+    /** De status van een logregel: queued, sent, failed of delivered. */
+    public function logStatus(int $id): string
+    {
+        global $wpdb;
+
+        return (string) $wpdb->get_var(
+            $wpdb->prepare('SELECT status FROM %i WHERE id = %d', Db::table('mail_log'), $id)
+        );
+    }
+
     /** @param array<string, mixed> $data */
     private function updateLog(int $id, array $data): void
     {
@@ -271,11 +281,21 @@ final class Mailer
         $wpdb->update(Db::table('orders'), $data, ['id' => $orderId]);
     }
 
+    /**
+     * Wat alleen voor deze mail in de tijdelijke map is gemaakt weer weghalen:
+     * de QR-plaatjes en een pdf-bijlage. Een logo uit de mediabibliotheek
+     * staat daar niet en blijft dus staan.
+     */
     private function cleanupInline(Message $message): void
     {
-        foreach ($message->inlineImages as $image) {
-            if (str_starts_with($image['path'], get_temp_dir()) && file_exists($image['path'])) {
-                wp_delete_file($image['path']);
+        $temp = get_temp_dir();
+        $paths = array_merge(array_column($message->inlineImages, 'path'), array_values($message->attachments));
+
+        foreach ($paths as $path) {
+            $path = (string) $path;
+
+            if (str_starts_with($path, $temp) && file_exists($path)) {
+                wp_delete_file($path);
             }
         }
     }

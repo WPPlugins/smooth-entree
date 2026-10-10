@@ -94,7 +94,8 @@ final class WpMailTransport implements Transport
             }
 
             try {
-                $phpmailer->addEmbeddedImage($image['path'], $image['cid'], $image['name'], 'base64', 'image/png');
+                $type = wp_check_filetype($image['name'])['type'];
+                $phpmailer->addEmbeddedImage($image['path'], $image['cid'], $image['name'], 'base64', is_string($type) && '' !== $type ? $type : 'image/png');
             } catch (\Throwable) {
                 // Zonder QR is de mail nog steeds bruikbaar: de code staat er
                 // ook als tekst in.

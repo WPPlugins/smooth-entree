@@ -68,20 +68,21 @@ final class PostmarkTransport implements Transport
             $attachments[] = [
                 'Name' => $image['name'],
                 'Content' => base64_encode($content),
-                'ContentType' => 'image/png',
+                'ContentType' => (string) (wp_check_filetype($image['name'])['type'] ?: 'image/png'),
                 'ContentID' => 'cid:' . $image['cid'],
             ];
         }
 
-        foreach ($message->attachments as $path) {
+        foreach ($message->attachments as $name => $path) {
             $content = @file_get_contents($path);
             if (false === $content) {
                 continue;
             }
+            $filename = is_string($name) ? $name : basename($path);
             $attachments[] = [
-                'Name' => basename($path),
+                'Name' => $filename,
                 'Content' => base64_encode($content),
-                'ContentType' => 'application/octet-stream',
+                'ContentType' => str_ends_with(strtolower($filename), '.pdf') ? 'application/pdf' : 'application/octet-stream',
             ];
         }
 
