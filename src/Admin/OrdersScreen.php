@@ -135,7 +135,7 @@ final class OrdersScreen
                 esc_html((string) $order['buyer_email']),
                 esc_html((string) get_the_title((int) $order['event_id'])),
                 esc_html(Money::format((int) $order['total_cents'], (string) $order['currency'])),
-                wp_kses_post($this->statusTag((string) $order['status'])),
+                wp_kses_post($this->statusTag((string) $order['status'], $order)),
                 wp_kses_post($this->mailTag((string) $order['mail_status'])),
                 esc_html(null !== $created ? wp_date('j M H:i', $created->getTimestamp()) : '')
             );
@@ -281,12 +281,18 @@ final class OrdersScreen
         Menu::printFormFields('order_door_sale');
         echo '<p><label>' . esc_html__('Which event and which ticket', 'smooth-entree') . '<br><select name="ticket_type_id">';
 
-        foreach ($options as $option) {
-            printf(
-                '<option value="%d">%s</option>',
-                (int) $option['id'],
-                esc_html($option['label'])
-            );
+        foreach ($options as $group) {
+            printf('<optgroup label="%s">', esc_attr($group['label']));
+
+            foreach ($group['types'] as $option) {
+                printf(
+                    '<option value="%d">%s</option>',
+                    (int) $option['id'],
+                    esc_html($option['label'])
+                );
+            }
+
+            echo '</optgroup>';
         }
 
         echo '</select></label></p>';
@@ -330,42 +336,71 @@ final class OrdersScreen
     }
 
     /**
-     * Wat je aan de bar kunt verkopen: de eerstvolgende avonden.
+     * Wat je aan de bar kunt verkopen: de avond van vanavond en alles wat
+     * nog komt, per avond gegroepeerd.
      *
-     * Niet alleen vanavond, want aan de bar wordt ook gevraagd of er alvast
-     * een kaartje voor volgende zondag kan. Twintig avonden vooruit is voor een
-     * cafe met een wekelijkse band ruim een kwartaal.
+     * Vanavond ook als hij al begonnen is: dan lopen juist de mensen zonder
+     * kaartje binnen. Eerst stonden hier de eerstvolgende twintig avonden
+     * vanaf nu, en dan verdween de avond van vanavond op het moment dat de
+     * band begon. En niet alleen vanavond, want aan de bar wordt ook gevraagd
+     * of er alvast een kaartje voor volgende zondag kan.
      *
-     * @return array<int, array{id:int, label:string}>
+     * @return array<int, array{label:string, types:array<int, array{id:int, label:string}>}>
      */
     private function doorSaleOptions(): array
     {
         $types = new \SmoothEntree\Tickets\TicketTypeRepository();
-        $options = [];
+        $groups = [];
 
-        foreach (\SmoothEntree\Events\EventQuery::upcoming(['limit' => 20]) as $event) {
-            if ('cancelled' === ($event['status'] ?? '')) {
+        $since = \SmoothEntree\Support\Clock::now()->modify(
+            sprintf('-%d hours', \SmoothEntree\Tickets\TicketTypeRepository::DOOR_HOURS_AFTER_START)
+        );
+
+        $events = \SmoothEntree\Events\EventQuery::upcoming(
+            [
+                'from' => \SmoothEntree\Support\Clock::sql($since),
+                'status' => ['scheduled'],
+                'limit' => 200,
+            ]
+        );
+
+        foreach ($events as $event) {
+            if (! \SmoothEntree\Tickets\TicketTypeRepository::isOnSaleAtDoor([], $event)) {
                 continue;
             }
 
             $eventId = (int) $event['post_id'];
             $start = \SmoothEntree\Support\Clock::utcToLocal((string) $event['start_utc']);
+            $options = [];
 
             foreach ($types->forEvent($eventId) as $type) {
                 $options[] = [
                     'id' => (int) $type['id'],
                     'label' => sprintf(
-                        '%s %s %s %s',
-                        null !== $start ? wp_date('D j M H:i', $start->getTimestamp()) : '',
-                        get_the_title($eventId),
+                        '%s, %s',
                         (string) $type['name'],
-                        Money::format((int) $type['price_cents'], (string) ($type['currency'] ?: 'EUR'))
+                        0 === (int) $type['price_cents']
+                            ? __('Free', 'smooth-entree')
+                            : Money::format((int) $type['price_cents'], (string) ($type['currency'] ?: 'EUR'))
                     ),
+                ];
+            }
+
+            if ($options) {
+                $groups[] = [
+                    'label' => trim(
+                        sprintf(
+                            '%s %s',
+                            null !== $start ? wp_date('D j M H:i', $start->getTimestamp()) : '',
+                            get_the_title($eventId)
+                        )
+                    ),
+                    'types' => $options,
                 ];
             }
         }
 
-        return $options;
+        return $groups;
     }
 
     /**
@@ -428,6 +463,17 @@ final class OrdersScreen
         }
 
         echo '<h2>' . esc_html__('Paid after all', 'smooth-entree') . '</h2>';
+
+        if (\SmoothEntree\Payments\PayLater::isDeferred($order)) {
+            printf(
+                '<p><strong>%s</strong></p>',
+                esc_html(
+                    ! empty($order['pay_at_door'])
+                        ? __('This guest could not pay online because of a fault at the payment service, and pays at the door. Mark it here when they have paid.', 'smooth-entree')
+                        : __('This guest could not pay because of a fault at the payment service. Their place is reserved, and they get a payment link by email as soon as paying works again.', 'smooth-entree')
+                )
+            );
+        }
         printf(
             '<p class="smoothentree-muted">%s</p>',
             esc_html__(
@@ -654,7 +700,7 @@ final class OrdersScreen
         printf(
             '<h1>%s <span class="smoothentree-muted">%s</span></h1>',
             esc_html((string) $order['number']),
-            wp_kses_post($this->statusTag((string) $order['status']))
+            wp_kses_post($this->statusTag((string) $order['status'], $order))
         );
 
         printf(
@@ -993,7 +1039,8 @@ final class OrdersScreen
         echo '</div></div>';
     }
 
-    private function statusTag(string $status): string
+    /** @param array<string, mixed> $order */
+    private function statusTag(string $status, array $order = []): string
     {
         $kind = match ($status) {
             OrderStatus::PAID => 'good',
@@ -1002,11 +1049,23 @@ final class OrdersScreen
             default => 'neutral',
         };
 
-        return sprintf(
+        $tag = sprintf(
             '<span class="smoothentree-tag is-%s">%s</span>',
             esc_attr($kind),
             esc_html(OrderStatus::label($status))
         );
+
+        // Betalen lukte niet door een storing: zeggen waar de gast op wacht,
+        // of dat hij aan de deur betaalt.
+        if (\SmoothEntree\Payments\PayLater::isDeferred($order)) {
+            $tag .= ' ' . sprintf(
+                '<span class="smoothentree-tag is-%s">%s</span>',
+                ! empty($order['pay_at_door']) ? 'bad' : 'wait',
+                esc_html(! empty($order['pay_at_door']) ? __('pays at the door', 'smooth-entree') : __('waiting to pay', 'smooth-entree'))
+            );
+        }
+
+        return $tag;
     }
 
     private function mailTag(string $status): string

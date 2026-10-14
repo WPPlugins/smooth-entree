@@ -73,6 +73,7 @@ echo esc_html(sprintf(__('Door scan %s', 'smooth-entree'), $venue_name)); ?></ti
         <button id="searchBtn"><?php esc_html_e('Search by name', 'smooth-entree'); ?></button>
       </div>
       <button id="sellBtn" style="margin-top:8px;"><?php esc_html_e('Sell a ticket', 'smooth-entree'); ?></button>
+      <button id="doorPayBtn" style="margin-top:8px;" hidden><?php esc_html_e('To pay at the door', 'smooth-entree'); ?></button>
       <button id="undoBtn" style="margin-top:8px;" hidden><?php esc_html_e('Undo last check-in', 'smooth-entree'); ?></button>
       <button id="syncBtn" style="margin-top:8px;"><?php esc_html_e('Update now', 'smooth-entree'); ?></button>
       <p class="muted" id="status" style="margin:10px 0 0;"></p>
@@ -85,6 +86,11 @@ echo esc_html(sprintf(__('Door scan %s', 'smooth-entree'), $venue_name)); ?></ti
         <button id="sellCard"><?php esc_html_e('Card', 'smooth-entree'); ?></button>
       </div>
       <p class="muted" id="sellStatus" style="margin:10px 0 0;"></p>
+    </div>
+    <div class="panel" id="doorPayPanel" hidden>
+      <div class="muted"><?php esc_html_e('Could not pay online because of a fault at the payment service. Collect the amount, then tap cash or card: the guest is checked in straight away.', 'smooth-entree'); ?></div>
+      <ul class="list" id="doorPayList"></ul>
+      <p class="muted" id="doorPayStatus" style="margin:10px 0 0;"></p>
     </div>
     <div class="panel" id="searchPanel" hidden>
       <input id="searchInput" placeholder="<?php esc_attr_e('Name or order number', 'smooth-entree'); ?>" autocomplete="off">

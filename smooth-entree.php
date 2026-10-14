@@ -3,7 +3,7 @@
  * Plugin Name:       Smooth Entree
  * Plugin URI:        https://smoothentree.com
  * Description:       Events and ticket sales for venues with live music. Calendar, iDEAL checkout, a QR ticket by email and scanning at the door.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            H4IT
@@ -27,7 +27,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 /*
  * Draait er al een kopie van deze plugin, dan hier stoppen.

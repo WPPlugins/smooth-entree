@@ -64,7 +64,9 @@
 .smoothentree-buy__name { font-weight: 600; }
 .smoothentree-buy__desc { font-size: 14px; opacity: .7; }
 .smoothentree-buy__avail { font-size: 13px; color: #8d1b21; }
-.smoothentree-buy__price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.smoothentree-buy__price { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.smoothentree-buy__platform { display: block; font-size: 12px; opacity: .7; }
+.smoothentree-buy__platform[hidden] { display: none; }
 
 .smoothentree-buy__qty { display: flex; align-items: center; gap: 4px; }
 .smoothentree-buy__qty input {

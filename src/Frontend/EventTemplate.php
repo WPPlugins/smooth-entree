@@ -6,6 +6,7 @@ namespace SmoothEntree\Frontend;
 
 use SmoothEntree\Events\EventTable;
 use SmoothEntree\Events\PostType;
+use SmoothEntree\Payments\PlatformFee;
 use SmoothEntree\Support\Assets;
 use SmoothEntree\Support\Clock;
 use SmoothEntree\Support\Money;
@@ -95,6 +96,8 @@ final class EventTemplate
                     'pay' => __('Continue to payment', 'smooth-entree'),
                     'reserve' => __('Reserve', 'smooth-entree'),
                     'fillIn' => __('Enter your name and email address.', 'smooth-entree'),
+                    /* translators: %s: service fee per ticket, such as €0.10 */
+                    'platformFee' => __('+ %s service fee', 'smooth-entree'),
                 ],
             ]
         );
@@ -164,6 +167,7 @@ final class EventTemplate
                             : Money::format((int) $type['price_cents'], (string) $type['currency']),
                         'min' => (int) $type['min_per_order'],
                         'max' => (int) $type['max_per_order'],
+                        'platform_fee_cents' => PlatformFee::forGuest((int) $type['price_cents']),
                     ],
                     $onSale
                 ),

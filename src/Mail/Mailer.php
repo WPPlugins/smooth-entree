@@ -89,7 +89,11 @@ final class Mailer
             ]
         );
 
-        if (null !== $message->orderId) {
+        // Alleen de ticketmail zegt iets over of de gast zijn kaartjes heeft.
+        // Telde een herinnering of een afgelastingsmail hier mee, dan stond
+        // een gast na een mislukte herinnering op het dashboard als "kaartjes
+        // niet ontvangen", met een knop om ze opnieuw te sturen.
+        if (null !== $message->orderId && 'tickets' === $message->type) {
             $this->updateOrderMailStatus($message->orderId, $result->ok ? 'sent' : 'failed');
         }
 

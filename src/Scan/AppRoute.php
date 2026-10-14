@@ -167,6 +167,11 @@ final class AppRoute
             /* translators: 1: number of tickets, 2: amount */
             'sellDone' => __('%1$d ticket(s), %2$s', 'smooth-entree'),
             'sellPick' => __('Choose what the guest is buying.', 'smooth-entree'),
+            'doorPay' => __('To pay at the door', 'smooth-entree'),
+            'cash' => __('Cash', 'smooth-entree'),
+            'card' => __('Card', 'smooth-entree'),
+            /* translators: %d: number of tickets */
+            'doorPayTickets' => __('tickets: %d', 'smooth-entree'),
             'undone' => __('Undone.', 'smooth-entree'),
             'undoFailed' => __('Undo failed.', 'smooth-entree'),
             'noEvent' => __('No event to scan today.', 'smooth-entree'),

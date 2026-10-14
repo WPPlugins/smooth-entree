@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, event calendar, ideal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Built for how a cafe with weekly live music actually works: a band every Sunday,
 
 The plugin does six things, and does those six well:
 
-**Calendar and ticket sales.** Every night is its own page with its own address, so it can be found on its own. Recurring nights are scheduled a quarter ahead automatically. Free nights that still need a reservation are part of the same system.
+**Calendar and ticket sales.** Every night is its own page with its own address, so it can be found on its own. Recurring nights (every week, every two weeks, or every first Thursday of the month) are scheduled a quarter ahead automatically, and you can add or skip dates on a calendar. Free nights that still need a reservation are part of the same system.
 
 **Payment without a middleman account.** The money goes straight from the guest to the venue's own account. Mollie and Stripe are supported; iDEAL works with both, and the provider most used in your country is listed first.
 
@@ -27,6 +27,10 @@ The plugin does six things, and does those six well:
 **A door scanner that works offline.** The tickets live on the device, signed, so the scanner can tell on its own whether a QR code is genuine even without wifi. Scans are sent along as soon as there is a connection again. A ticket for a different night is recognised, and on a second scan it tells you what time the first one was.
 
 **And what happens at the bar.** Someone walks in without a ticket: sell one at the door, cash or card, and let them straight in. Someone transfers the money or pays later: mark that order as paid by hand. Both count normally towards revenue, the VAT return and the head count at the door.
+
+= What it costs =
+
+The plugin is free: no subscription, no monthly costs and no limit on the number of tickets. For each paid ticket the guest pays a small service fee to Smooth Entree on top of the ticket price: €0.10 for a ticket under €20, and €0.25 for a ticket of €20 or more. The guest sees it on the event page before ordering, and as a separate line on the receipt. Free tickets and reservations have no fee at all. If you prefer, you can carry the fee yourself; then the guest pays only the ticket price. The transaction costs of your own payment provider are separate and do not pass through us.
 
 = Migrating from another plugin =
 
@@ -110,11 +114,11 @@ This plugin can connect to the external services below. Nothing is sent anywhere
 
 **Pay. (payment provider, disabled by default).** The adapter for Pay. (pay.nl) ships with the plugin but is not available in the settings; a site only gets it by enabling it with the filter smoothentree_experimental_gateways. If it is enabled and you enter your Pay. credentials, payments and refunds are created through the Pay. API (rest.pay.nl): the order number, the amount, a short description of the event, your Pay. service id and the addresses this site should be sent back to. See the Pay. [terms](https://www.pay.nl/en/terms-conditions) and [privacy policy](https://www.pay.nl/privacybeleid).
 
-**smoothentree.com (the connection service for this plugin).** When you click "Connect with Mollie" or "Connect with Stripe", your browser is sent to smoothentree.com, which forwards you to Mollie and receives the access tokens on your behalf; the tokens are then handed back to your site in encrypted form. After that, your site contacts smoothentree.com once a day and before a payment when the token is about to expire, to refresh the token and to read the current service fee. What is sent: the refresh token (Mollie), your site's URL and a connection id. For Stripe, every payment, status check and refund passes through smoothentree.com, which forwards it to Stripe on behalf of your account. The service keeps a record of which sites are connected and when they were last seen; it does not store your tokens. Without the connection, paid tickets are not possible; free reservations work without any external service. See the [terms](https://smoothentree.com/terms.html) and [privacy statement](https://smoothentree.com/privacy.html).
+**smoothentree.com (the connection service for this plugin).** When you click "Connect with Mollie" or "Connect with Stripe", your browser is sent to smoothentree.com, which forwards you to Mollie and receives the access tokens on your behalf; the tokens are then handed back to your site in encrypted form. After that, your site contacts smoothentree.com once a day and before a payment when the token is about to expire, to refresh the token and to read the current service fee. What is sent: the refresh token (Mollie), your site's URL and a connection id. For Stripe, every payment, status check and refund passes through smoothentree.com, which forwards it to Stripe on behalf of your account. The service keeps a record of which sites are connected, which version of the plugin they run (from the user agent the plugin sends) and when they were last seen; it does not store your tokens. Without the connection, paid tickets are not possible; free reservations work without any external service. See the [terms](https://smoothentree.com/terms.html) and [privacy statement](https://smoothentree.com/privacy.html).
 
 **smoothentree.com (feedback, optional).** Only when someone in the admin sends a message from Ticket sales, Feedback, the plugin sends it to smoothentree.com: the kind of message (problem, idea or question), the text, the reply email address entered in the form, the address of your site, the plugin version and the admin language. Only if the box for technical details is ticked, it also sends the versions of WordPress, PHP and the database, the site language and time zone, the theme, the permalink setting, the state of background tasks, the email sending method, which payment providers are connected (never their keys) and the names and versions of the other active plugins. The screen shows exactly what will be sent before you send it. Nothing about guests or orders is ever included. The message is stored for at most two years and forwarded to the developer by email. See the [terms](https://smoothentree.com/terms.html) and [privacy statement](https://smoothentree.com/privacy.html).
 
-**Service fee.** Each paid ticket carries a small fixed service fee for Smooth Entree, split off during payment. By default the guest pays it and it is shown as a separate line on the receipt, so the venue pays nothing; in the settings the venue can choose to carry it instead. This fee is separate from the transaction costs charged by your own payment provider, which you agree with them and which do not pass through us.
+**Service fee.** Each paid ticket carries a small service fee for Smooth Entree, split off during payment: €0.10 for a ticket under €20 and €0.25 for a ticket of €20 or more. By default the guest pays it on top of the ticket price; it is shown on the event page before ordering and as a separate line on the receipt, so the venue pays nothing. In the settings the venue can choose to carry it instead. Free tickets and reservations have no fee. This fee is separate from the transaction costs charged by your own payment provider, which you agree with them and which do not pass through us.
 
 == Included software ==
 
@@ -124,6 +128,22 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.3.0 =
+* Lower service fee: €0.10 for tickets under €20, €0.25 from €20 (was €0.25 for every ticket).
+* The event page now shows the service fee per ticket and includes it in the total, so the guest sees beforehand what they pay.
+* New: suggested text for your privacy policy, under Settings, Privacy. It follows your settings and only mentions the services you use.
+* New: duplicate an event, with its ticket types, from the event list or the event screen. The copy is a draft, without sales.
+* New: guests with a ticket get an email when you postpone an event or move it to another date, with an optional message from you. Their tickets stay valid.
+* New: an optional reminder email, 3 to 48 hours before the event, with the tickets again. Switch it on under Settings, Ticket email.
+* New: more ways to repeat an event: every week, every two weeks, or every month on the first, second, third, fourth or last weekday, such as a pub quiz on the first Thursday. A calendar shows which events are coming; click a date to add or skip it.
+* Fix: saving the first event of a recurring series created events again that you had moved to the trash.
+* New: if the payment provider (or the connection through smoothentree.com) is temporarily down, guests can still order. Their place is reserved for up to 24 hours, never beyond the start of the event, and they get an email with a payment link as soon as paying works again. If the event starts first, they pay at the door: the guest list, the orders screen and the door scanner show who still has to pay.
+* Fix: a cancellation email marked the order as "tickets sent", so a failed one could show up as a guest who did not get their tickets.
+* Fix: selling at the door, in the admin and in the door scanner, stopped working once the event had started. It now works until the end of the event, and also for hidden ticket types such as a guest list.
+* Fix: the door sale list showed only the next 20 events; it now shows tonight and everything coming, grouped per event.
+* Door sales no longer carry the Smooth Entree service fee.
+* The calendar links are no longer followed by search engines.
 
 = 0.2.0 =
 * New: PDF tickets. Switch them on and the tickets are attached to the ticket email as a PDF, one page per ticket. Guests can also download them from their tickets page, and every order in the admin has a button to open them, for printing a ticket at the bar.

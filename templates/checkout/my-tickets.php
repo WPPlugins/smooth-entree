@@ -27,7 +27,7 @@ if (! defined('ABSPATH')) {
     <?php if ($start instanceof DateTimeImmutable) : ?>
         <p>
             <?php echo esc_html(wp_date('l j F Y, H:i', $start->getTimestamp())); ?>
-            <a class="smoothentree-buy__ics" href="<?php echo esc_url(\SmoothEntree\Events\IcsRoute::url((int) $order['event_id'])); ?>">
+            <a class="smoothentree-buy__ics" rel="nofollow" href="<?php echo esc_url(\SmoothEntree\Events\IcsRoute::url((int) $order['event_id'])); ?>">
                 <?php esc_html_e('Add to calendar', 'smooth-entree'); ?>
             </a>
         </p>
@@ -41,7 +41,7 @@ if (! defined('ABSPATH')) {
 
     <?php if ('' !== (string) ($pdf_url ?? '')) : ?>
         <p>
-            <a class="smoothentree-buy__ics" href="<?php echo esc_url($pdf_url); ?>">
+            <a class="smoothentree-buy__ics" rel="nofollow" href="<?php echo esc_url($pdf_url); ?>">
                 <?php esc_html_e('Download the tickets as a PDF, to print', 'smooth-entree'); ?>
             </a>
         </p>

@@ -10,6 +10,7 @@ use SmoothEntree\Payments\Contracts\PaymentRequest;
 use SmoothEntree\Payments\Contracts\PaymentResult;
 use SmoothEntree\Payments\Contracts\PaymentSnapshot;
 use SmoothEntree\Payments\Contracts\PaymentState;
+use SmoothEntree\Payments\Contracts\PricedPlatformFee;
 use SmoothEntree\Payments\Contracts\RefundRequest;
 use SmoothEntree\Payments\Contracts\RefundResult;
 use SmoothEntree\Payments\Contracts\WebhookRequest;
@@ -32,7 +33,7 @@ use SmoothEntree\Support\Http;
  * opgehaald op de bedankt-pagina en elke vijf minuten door de sync-taak;
  * dat is hetzelfde vangnet dat er voor elke provider al was.
  */
-final class StripeGateway implements Gateway
+final class StripeGateway implements Gateway, PricedPlatformFee
 {
     public function id(): string
     {
@@ -80,7 +81,7 @@ final class StripeGateway implements Gateway
         ]);
 
         if (! $r['ok']) {
-            return PaymentResult::failure($r['error']);
+            return PaymentResult::failure($r['error'], PaymentResult::isUnavailableStatus((int) ($r['status'] ?? 0)));
         }
 
         $payload = $r['json'];
@@ -224,6 +225,11 @@ final class StripeGateway implements Gateway
 
     public function platformFeeCents(): int
     {
-        return StripeConnect::feeCents();
+        return StripeConnect::feeCents(1);
+    }
+
+    public function platformFeeForPrice(int $priceCents): int
+    {
+        return StripeConnect::feeCents($priceCents);
     }
 }

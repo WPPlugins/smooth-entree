@@ -131,6 +131,33 @@ final class SettingsScreen
             esc_html__('One page per ticket, to print or save. The QR code works at the door just like the one in the email. An attachment makes the email a little heavier, so leave this off if your guests mostly show their phone.', 'smooth-entree')
         );
 
+        // De herinnering: dezelfde kaartjes nog een keer, vlak voor de avond.
+        $hours = Settings::int('reminder_hours_before');
+        $choices = '';
+        foreach ([3, 6, 24, 48] as $option) {
+            $choices .= sprintf(
+                '<option value="%d"%s>%s</option>',
+                $option,
+                selected($hours, $option, false),
+                esc_html(
+                    sprintf(
+                        /* translators: %d: number of hours */
+                        _n('%d hour before', '%d hours before', $option, 'smooth-entree'),
+                        $option
+                    )
+                )
+            );
+        }
+
+        printf(
+            '<tr><th>%s</th><td><label><input type="checkbox" name="send_reminder" value="1"%s> %s</label> <select name="reminder_hours_before">%s</select><p class="description">%s</p></td></tr>',
+            esc_html__('Reminder', 'smooth-entree'),
+            checked(Settings::bool('send_reminder'), true, false),
+            esc_html__('Send guests a reminder with their tickets', 'smooth-entree'),
+            wp_kses($choices, ['option' => ['value' => true, 'selected' => true]]),
+            esc_html__('With the same QR codes, so they have them at hand. Not for guests who ordered in those last hours: they just got their tickets.', 'smooth-entree')
+        );
+
         echo '</tbody></table>';
     }
 
@@ -318,6 +345,15 @@ final class SettingsScreen
         }
 
         echo '<table class="form-table"><tbody><tr><th>' . esc_html__('Smooth Entree service fee', 'smooth-entree') . '</th><td>';
+
+        // Het tarief zelf, zodat de zaak niet hoeft te raden wat er bij elk
+        // kaartje afgaat. Zonder koppeling is er nog geen tarief.
+        $tariff = \SmoothEntree\Payments\PlatformFee::describe();
+        if ('' !== $tariff) {
+            echo '<p><strong>' . esc_html($tariff) . '</strong> '
+                . esc_html__('Free tickets and reservations have no service fee.', 'smooth-entree') . '</p>';
+        }
+
         printf(
             '<label><input type="checkbox" name="platform_fee_to_guest" value="1"%s> %s</label><br><span class="description">%s</span>',
             checked(Settings::bool('platform_fee_to_guest'), true, false),
@@ -668,6 +704,10 @@ final class SettingsScreen
             $values['mail_intro'] = isset($_POST['mail_intro']) ? sanitize_textarea_field((string) wp_unslash($_POST['mail_intro'])) : '';
             $values['mail_footer'] = isset($_POST['mail_footer']) ? sanitize_textarea_field((string) wp_unslash($_POST['mail_footer'])) : '';
             $values['pdf_attach'] = ! empty($_POST['pdf_attach']);
+            $values['send_reminder'] = ! empty($_POST['send_reminder']);
+
+            $hours = isset($_POST['reminder_hours_before']) ? absint(wp_unslash($_POST['reminder_hours_before'])) : 24;
+            $values['reminder_hours_before'] = in_array($hours, [3, 6, 24, 48], true) ? $hours : 24;
         }
 
         foreach (

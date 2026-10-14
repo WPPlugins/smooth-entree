@@ -174,6 +174,60 @@ final class TicketTypeRepository
         return true;
     }
 
+    /** Zo lang na aanvang kan er nog aan de deur verkocht worden, zonder eindtijd. */
+    public const DOOR_HOURS_AFTER_START = 12;
+
+    /**
+     * Kan dit kaartje aan de deur verkocht worden, door de bardienst?
+     *
+     * Ruimer dan isOnSale(), en met opzet. Online stopt de verkoop bij de
+     * aanvang, maar aan de deur lopen juist dan de mensen zonder kaartje
+     * binnen. En een verborgen soort (gastenlijst, crew) is er voor de deur,
+     * niet voor de site. Het verkoopvenster van de site geldt hier dus niet,
+     * de voorraad wel: die bewaakt Inventory, net als online.
+     *
+     * Wel dicht: een afgelaste of uitgestelde avond, en een avond die voorbij
+     * is (de eindtijd, of twaalf uur na aanvang als er geen eindtijd is).
+     */
+    public static function isOnSaleAtDoor(array $ticketType, ?array $event = null): bool
+    {
+        if (null === $event) {
+            return true;
+        }
+
+        if (in_array((string) ($event['status'] ?? ''), ['cancelled', 'postponed'], true)) {
+            return false;
+        }
+
+        $closes = self::doorClosesAt($event);
+
+        return null === $closes || $closes >= Clock::sql();
+    }
+
+    /**
+     * Tot wanneer er aan de deur verkocht kan worden, in UTC, of null als
+     * het evenement geen tijd heeft.
+     *
+     * @param array<string, mixed> $event
+     */
+    public static function doorClosesAt(array $event): ?string
+    {
+        $end = (string) ($event['end_utc'] ?? '');
+        if ('' !== $end) {
+            return $end;
+        }
+
+        $start = (string) ($event['start_utc'] ?? '');
+        if ('' === $start) {
+            return null;
+        }
+
+        return Clock::sql(
+            (new \DateTimeImmutable($start, new \DateTimeZone('UTC')))
+                ->modify(sprintf('+%d hours', self::DOOR_HOURS_AFTER_START))
+        );
+    }
+
     /**
      * Extra vragen per bezoeker, zoals de pilotsite die 110 keer gebruikt heeft.
      *

@@ -22,6 +22,7 @@ final class Migrator
     private const MIGRATIONS = [
         1 => Migrations\CreateTables::class,
         2 => Migrations\WidenLineType::class,
+        3 => Migrations\AddPayLater::class,
     ];
 
     public static function currentVersion(): int

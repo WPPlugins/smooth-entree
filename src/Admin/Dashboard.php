@@ -35,6 +35,7 @@ final class Dashboard
         Menu::renderNotice();
 
         $this->renderPaidOnClosedOrders();
+        $this->renderPayLater();
         $this->renderMailProblems();
         (new FirstSteps())->render();
         $this->renderUpcoming();
@@ -85,6 +86,55 @@ final class Dashboard
                 esc_html(Money::format((int) $row['amount_cents'], (string) $row['currency'])),
                 esc_html(\SmoothEntree\Orders\OrderStatus::label((string) $row['order_status'])),
                 esc_url(Menu::url('smoothentree-orders', ['order' => (int) $row['order_id']])),
+                esc_html__('view', 'smooth-entree')
+            );
+        }
+
+        echo '</ul></div>';
+    }
+
+    /**
+     * Gasten die niet konden betalen door een storing bij de betaaldienst.
+     * Ook het eerste teken dat er iets mis is met de koppeling: wie dit ziet,
+     * weet dat er nu niemand kan betalen.
+     */
+    private function renderPayLater(): void
+    {
+        $rows = (new \SmoothEntree\Orders\OrderRepository())->deferredOpen(10);
+
+        if (! $rows) {
+            return;
+        }
+
+        echo '<div class="notice notice-warning"><p><strong>';
+        printf(
+            esc_html(
+                /* translators: %d: number of orders */
+                _n(
+                    '%d guest could not pay because of a fault at the payment service.',
+                    '%d guests could not pay because of a fault at the payment service.',
+                    count($rows),
+                    'smooth-entree'
+                )
+            ),
+            count($rows)
+        );
+        echo '</strong><br>';
+        echo esc_html__('Their places are reserved. They get a payment link by email as soon as paying works again; if the event starts first, they pay at the door and appear on the guest list.', 'smooth-entree');
+        echo '</p><ul style="margin-left:18px;list-style:disc;">';
+
+        foreach ($rows as $row) {
+            printf(
+                '<li>%s &middot; %s &middot; %s &middot; %s <a href="%s">%s</a></li>',
+                esc_html((string) $row['number']),
+                esc_html((string) $row['buyer_name']),
+                esc_html(Money::format((int) $row['total_cents'], (string) $row['currency'])),
+                esc_html(
+                    ! empty($row['pay_at_door'])
+                        ? __('pays at the door', 'smooth-entree')
+                        : (! empty($row['paylink_sent_at']) ? __('payment link sent', 'smooth-entree') : __('waiting to pay', 'smooth-entree'))
+                ),
+                esc_url(Menu::url('smoothentree-orders', ['order' => (int) $row['id']])),
                 esc_html__('view', 'smooth-entree')
             );
         }

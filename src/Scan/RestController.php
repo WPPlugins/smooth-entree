@@ -89,6 +89,117 @@ final class RestController
             '/undo',
             ['methods' => 'POST', 'callback' => [$this, 'undo'], 'permission_callback' => $auth]
         );
+
+        register_rest_route(
+            self::NAMESPACE,
+            '/door-payments',
+            ['methods' => 'GET', 'callback' => [$this, 'doorPayments'], 'permission_callback' => $auth]
+        );
+
+        register_rest_route(
+            self::NAMESPACE,
+            '/door-payments/pay',
+            ['methods' => 'POST', 'callback' => [$this, 'payAtDoor'], 'permission_callback' => $auth]
+        );
+    }
+
+    /**
+     * Wie er vanavond aan de deur nog moet betalen: gasten die online niet
+     * konden betalen door een storing (Payments\PayLater). Alleen online,
+     * net als verkopen.
+     */
+    public function doorPayments(WP_REST_Request $request): WP_REST_Response
+    {
+        NoCache::disable();
+
+        $device = (array) $request->get_param('_smoothentree_device');
+        $eventId = (int) $request->get_param('event_id');
+
+        if (! $this->devices->mayScan($device, $eventId)) {
+            return $this->respond(['error' => 'forbidden'], 403);
+        }
+
+        $orders = new \SmoothEntree\Orders\OrderRepository();
+        $list = [];
+
+        foreach ($orders->payAtDoor($eventId) as $order) {
+            $list[] = [
+                'order_id' => (int) $order['id'],
+                'name' => (string) $order['buyer_name'],
+                'number' => (string) $order['number'],
+                'tickets' => (int) array_sum($orders->quantities((int) $order['id'])),
+                'total' => \SmoothEntree\Support\Money::format((int) $order['total_cents'], (string) $order['currency']),
+            ];
+        }
+
+        return $this->respond(['orders' => $list]);
+    }
+
+    /** Het bedrag is aan de deur betaald: op betaald zetten en meteen binnenlaten. */
+    public function payAtDoor(WP_REST_Request $request): WP_REST_Response
+    {
+        NoCache::disable();
+
+        $device = (array) $request->get_param('_smoothentree_device');
+        $orderId = (int) $request->get_param('order_id');
+        $method = 'card' === $request->get_param('method') ? 'card' : 'cash';
+        $orders = new \SmoothEntree\Orders\OrderRepository();
+        $order = $orders->find($orderId);
+
+        if (null === $order || ! $this->devices->mayScan($device, (int) $order['event_id'])) {
+            return $this->respond(['error' => 'forbidden'], 403);
+        }
+
+        $eventId = (int) $order['event_id'];
+
+        if (\SmoothEntree\Orders\OrderStatus::PENDING !== $order['status'] || empty($order['pay_at_door'])) {
+            return $this->respond(['error' => 'not_payable', 'message' => __('This order cannot be paid at the door (any more).', 'smooth-entree')], 409);
+        }
+
+        $orders->update(
+            $orderId,
+            [
+                'admin_note' => 'cash' === $method
+                    ? __('Paid at the door, cash, after a payment service fault', 'smooth-entree')
+                    : __('Paid at the door, card, after a payment service fault', 'smooth-entree'),
+            ]
+        );
+
+        (new \SmoothEntree\Orders\OrderService())->markPaid($orderId, 'manual');
+
+        $fresh = $orders->find($orderId);
+
+        if (null === $fresh || \SmoothEntree\Orders\OrderStatus::PAID !== $fresh['status']) {
+            return $this->respond(['error' => 'payment_failed', 'message' => __('The sale could not be recorded.', 'smooth-entree')], 500);
+        }
+
+        $admitted = 0;
+
+        foreach ($this->tickets->forOrder($orderId) as $ticket) {
+            $outcome = $this->scans->processOne(
+                [
+                    'client_scan_id' => \SmoothEntree\Support\Uuid::v4(),
+                    'code' => (string) $ticket['code'],
+                    'scanned_at' => Clock::sql(),
+                    'offline' => false,
+                ],
+                $device,
+                $eventId
+            );
+
+            if ('ok' === ($outcome['result'] ?? '')) {
+                $admitted++;
+            }
+        }
+
+        return $this->respond(
+            [
+                'ok' => true,
+                'admitted' => $admitted,
+                'counts' => $this->tickets->counts($eventId),
+                'total' => \SmoothEntree\Support\Money::format((int) $order['total_cents'], (string) $order['currency']),
+            ]
+        );
     }
 
     /** Het apparaat-token in de Authorization-header, of als parameter. */

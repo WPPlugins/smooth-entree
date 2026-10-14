@@ -21,6 +21,7 @@
  * @var string $accent       eigen kleur, voor de knop
  * @var string $on_accent    tekstkleur die op die kleur leesbaar is
  * @var bool   $pdf_attached de kaartjes zitten ook als pdf in de bijlage
+ * @var bool   $reminder     dit is de herinnering vlak voor de avond
  */
 
 declare(strict_types=1);
@@ -40,6 +41,19 @@ if (! defined('ABSPATH')) {
     );
     ?>
 </p>
+
+<?php if (! empty($reminder)) : ?>
+    <p style="margin:0 0 16px;font-size:17px;">
+        <?php
+        printf(
+            /* translators: 1: event name, 2: date and time */
+            esc_html__('A reminder: %1$s is on %2$s. Your tickets are below again, so you have them at hand.', 'smooth-entree'),
+            '<strong>' . esc_html($event_title) . '</strong>',
+            esc_html($event_start instanceof DateTimeImmutable ? wp_date('l j F, H:i', $event_start->getTimestamp()) : '')
+        );
+        ?>
+    </p>
+<?php endif; ?>
 
 <?php if ('' !== (string) ($intro ?? '')) : ?>
     <p style="margin:0 0 16px;"><?php echo nl2br(esc_html((string) $intro)); ?></p>

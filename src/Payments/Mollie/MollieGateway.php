@@ -10,6 +10,7 @@ use SmoothEntree\Payments\Contracts\PaymentRequest;
 use SmoothEntree\Payments\Contracts\PaymentResult;
 use SmoothEntree\Payments\Contracts\PaymentSnapshot;
 use SmoothEntree\Payments\Contracts\PaymentState;
+use SmoothEntree\Payments\Contracts\PricedPlatformFee;
 use SmoothEntree\Payments\Contracts\RefundRequest;
 use SmoothEntree\Payments\Contracts\RefundResult;
 use SmoothEntree\Payments\Contracts\WebhookRequest;
@@ -39,7 +40,7 @@ use SmoothEntree\Support\Settings;
  * organisatie kan meerdere websites hebben) en is testmodus een vlag op het
  * verzoek in plaats van een aparte sleutel.
  */
-final class MollieGateway implements Gateway
+final class MollieGateway implements Gateway, PricedPlatformFee
 {
     private const BASE = 'https://api.mollie.com/v2';
 
@@ -109,6 +110,12 @@ final class MollieGateway implements Gateway
             $body['applicationFee'] = $fee;
         }
 
+        // Geen token betekent: verversen via smoothentree.com lukte niet. Dat
+        // is een storing die overgaat, geen weigering.
+        if ('' === $this->accessToken()) {
+            return PaymentResult::failure(__('The connection with Mollie is temporarily unavailable.', 'smooth-entree'), true);
+        }
+
         $response = Http::postJson(
             self::BASE . '/payments',
             $body,
@@ -116,7 +123,7 @@ final class MollieGateway implements Gateway
         );
 
         if (! $response['ok']) {
-            return PaymentResult::failure($response['error']);
+            return PaymentResult::failure($response['error'], PaymentResult::isUnavailableStatus((int) $response['status']));
         }
 
         $payload = $response['json'];
@@ -335,6 +342,11 @@ final class MollieGateway implements Gateway
 
     public function platformFeeCents(): int
     {
-        return MollieConnect::feeCents();
+        return MollieConnect::feeCents(1);
+    }
+
+    public function platformFeeForPrice(int $priceCents): int
+    {
+        return MollieConnect::feeCents($priceCents);
     }
 }

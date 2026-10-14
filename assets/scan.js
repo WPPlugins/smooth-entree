@@ -376,7 +376,96 @@
     const next = data.next_since || data.server_time;
     state.lastSync = next;
     store.set('lastSync', next);
+
+    loadDoorPayments().catch(() => {});
   }
+
+  // ---- aan de deur betalen na een storing -----------------------------------
+  // Gasten die online niet konden betalen door een storing bij de
+  // betaaldienst. Hun plek staat vast; de deur int het bedrag. Alleen online,
+  // net als verkopen. De knop staat er alleen als er iemand op de lijst staat.
+  state.doorPay = [];
+
+  async function loadDoorPayments() {
+    if (!navigator.onLine || !state.eventId) return;
+
+    const data = await api('/door-payments?event_id=' + state.eventId);
+    state.doorPay = data.orders || [];
+
+    const button = el('doorPayBtn');
+    button.hidden = 0 === state.doorPay.length;
+    button.textContent = T.doorPay + ' (' + state.doorPay.length + ')';
+
+    if (0 === state.doorPay.length) el('doorPayPanel').hidden = true;
+    if (!el('doorPayPanel').hidden) renderDoorPay();
+  }
+
+  function renderDoorPay() {
+    const list = el('doorPayList');
+    list.replaceChildren();
+
+    for (const order of state.doorPay) {
+      const li = document.createElement('li');
+      const who = document.createElement('div');
+      const name = document.createElement('strong');
+      const meta = document.createElement('div');
+      name.textContent = order.name || '?';
+      meta.className = 'muted';
+      meta.textContent = order.number + ' · ' + T.doorPayTickets.replace('%d', order.tickets) + ' · ' + order.total;
+      who.append(name, meta);
+
+      const buttons = document.createElement('div');
+      buttons.className = 'row';
+      for (const method of ['cash', 'card']) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = T[method];
+        if ('cash' === method) b.className = 'primary';
+        b.addEventListener('click', (event) => {
+          event.stopPropagation();
+          payDoor(order.order_id, method);
+        });
+        buttons.appendChild(b);
+      }
+
+      li.append(who, buttons);
+      list.appendChild(li);
+    }
+  }
+
+  async function payDoor(orderId, method) {
+    if (!navigator.onLine) {
+      el('doorPayStatus').textContent = T.sellOffline;
+      return;
+    }
+
+    el('doorPayStatus').textContent = T.sellBusy;
+
+    try {
+      const data = await api('/door-payments/pay', {
+        method: 'POST',
+        body: JSON.stringify({ order_id: orderId, method }),
+      });
+
+      state.counts = data.counts;
+      updateCount();
+      el('doorPayStatus').textContent = T.sellDone.replace('%1$d', data.admitted).replace('%2$s', data.total);
+      showVerdict('ok', '', '');
+      await pull();
+    } catch (error) {
+      el('doorPayStatus').textContent = (error.body && error.body.message) || T.sellFailed;
+    }
+  }
+
+  el('doorPayBtn').addEventListener('click', () => {
+    const panel = el('doorPayPanel');
+    panel.hidden = !panel.hidden;
+
+    if (!panel.hidden) {
+      el('doorPayStatus').textContent = navigator.onLine ? '' : T.sellOffline;
+      renderDoorPay();
+    }
+  });
 
   // ---- QR lezen -----------------------------------------------------------
   // Twee wegen. Chrome op Android heeft BarcodeDetector ingebouwd: snel, geen

@@ -7,6 +7,7 @@ namespace SmoothEntree\Admin;
 use SmoothEntree\Events\EventTable;
 use SmoothEntree\Orders\TicketRepository;
 use SmoothEntree\Support\Clock;
+use SmoothEntree\Support\Money;
 use SmoothEntree\Tickets\Codes;
 
 /**
@@ -85,6 +86,8 @@ final class GuestListScreen
             esc_html__('Alphabetical, with a box to tick. Handy when the phone battery is dead.', 'smooth-entree')
         );
 
+        $this->renderPayAtDoor($eventId);
+
         if (! $rows) {
             echo '<p>' . esc_html__('No tickets sold yet.', 'smooth-entree') . '</p></div>';
 
@@ -136,5 +139,50 @@ final class GuestListScreen
         }
 
         echo '</tbody></table></div>';
+    }
+
+    /**
+     * Wie er aan de deur nog moet betalen: gasten die online niet konden
+     * betalen door een storing bij de betaaldienst (Payments\PayLater). Hun
+     * plek staat vast; de deur int het bedrag en zet de bestelling op betaald.
+     */
+    private function renderPayAtDoor(int $eventId): void
+    {
+        $orders = new \SmoothEntree\Orders\OrderRepository();
+        $atDoor = $orders->payAtDoor($eventId);
+
+        if (! $atDoor) {
+            return;
+        }
+
+        echo '<h2>' . esc_html__('To pay at the door', 'smooth-entree') . '</h2>';
+        echo '<p class="smoothentree-muted">'
+            . esc_html__('These guests could not pay online because of a fault at the payment service. Their place is reserved: collect the amount, then mark the order as paid.', 'smooth-entree')
+            . '</p>';
+
+        echo '<table class="widefat smoothentree-list"><thead><tr>';
+        printf(
+            '<th class="vink">%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th>',
+            esc_html__('Paid', 'smooth-entree'),
+            esc_html__('Name', 'smooth-entree'),
+            esc_html__('Tickets', 'smooth-entree'),
+            esc_html__('Amount', 'smooth-entree'),
+            esc_html__('Order', 'smooth-entree')
+        );
+        echo '</tr></thead><tbody>';
+
+        foreach ($atDoor as $order) {
+            printf(
+                '<tr><td class="vink">&#9744;</td><td>%s</td><td>%d</td><td>%s</td><td><a href="%s">%s</a></td></tr>',
+                esc_html((string) $order['buyer_name']),
+                (int) array_sum($orders->quantities((int) $order['id'])),
+                esc_html(Money::format((int) $order['total_cents'], (string) $order['currency'])),
+                esc_url(Menu::url('smoothentree-orders', ['order' => (int) $order['id']])),
+                esc_html((string) $order['number'])
+            );
+        }
+
+        echo '</tbody></table>';
+        echo '<h2>' . esc_html__('Tickets', 'smooth-entree') . '</h2>';
     }
 }

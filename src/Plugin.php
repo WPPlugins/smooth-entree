@@ -103,6 +103,8 @@ final class Plugin
             $modules[] = new \SmoothEntree\Payments\Stripe\StripeConnect();
             $modules[] = new Notices();
             $modules[] = new \SmoothEntree\Admin\Export();
+            $modules[] = new \SmoothEntree\Privacy\PolicyText();
+            $modules[] = new \SmoothEntree\Events\Duplicate();
         }
 
         foreach ($modules as $module) {

@@ -44,7 +44,7 @@
     // Een kaartje is snel gekocht en net zo snel vergeten; in de agenda blijft
     // het staan.
     const agenda = data.ics_url
-      ? `<div><a class="smoothentree-buy__ics" href="${esc(data.ics_url)}">${esc(cfg.i18n.calendar)}</a></div>`
+      ? `<div><a class="smoothentree-buy__ics" rel="nofollow" href="${esc(data.ics_url)}">${esc(cfg.i18n.calendar)}</a></div>`
       : '';
 
     return `<div class="smoothentree-order__event"><h3>${title}</h3>${lines}${agenda}</div>`;
@@ -87,6 +87,50 @@
     if (!data || !data.event_url) return '';
 
     return `<p><a href="${esc(data.event_url)}">${esc(cfg.i18n.backToEvent)}</a></p>`;
+  }
+
+  /**
+   * Betalen lukte niet door een storing, en de plek staat vast. Zeggen tot
+   * wanneer, en een knop om het nu te proberen; lukt dat nog niet, dan zegt
+   * de server dat ook.
+   */
+  function renderDeferred(data) {
+    let text = cfg.i18n.deferred.replace('%s', data.held_until || '');
+    if (data.pay_at_door) text = cfg.i18n.deferredDoor;
+    else if (data.paylink_sent) text = cfg.i18n.deferredAgain;
+
+    box.innerHTML = `
+      ${eventHeader(data)}
+      <p>${esc(text)}</p>
+      <button type="button" id="smoothentree-retry" class="smoothentree-buy__submit">${esc(cfg.i18n.payNow)}</button>
+      <p id="smoothentree-retry-note" hidden></p>`;
+
+    document.getElementById('smoothentree-retry').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      const note = document.getElementById('smoothentree-retry-note');
+      button.disabled = true;
+
+      try {
+        const res = await fetch(`${cfg.api}/orders/${cfg.uuid}/retry?t=${encodeURIComponent(cfg.token)}`, {
+          method: 'POST',
+          cache: 'no-store',
+        });
+        const result = await res.json();
+
+        if (result.checkout_url) {
+          window.location.assign(result.checkout_url);
+          return;
+        }
+
+        note.textContent = result.message || cfg.i18n.retryFailed;
+        note.hidden = false;
+      } catch (e) {
+        note.textContent = cfg.i18n.retryFailed;
+        note.hidden = false;
+      }
+
+      button.disabled = false;
+    });
   }
 
   function renderFailed(data) {
@@ -137,6 +181,14 @@
       if (data.status === 'expired' || data.status === 'cancelled') {
         clearInterval(timer);
         box.innerHTML = `${eventHeader(data)}<p>${esc(cfg.i18n.expired)}</p>${backLink(data)}`;
+        return;
+      }
+
+      // Betalen lukte niet door een storing: de plek staat vast. Eerst dit,
+      // want er loopt dan ook geen betaling.
+      if (data.deferred) {
+        clearInterval(timer);
+        renderDeferred(data);
         return;
       }
 

@@ -80,7 +80,7 @@ if (! $events) {
 </ul>
 
 <p class="smoothentree-agenda__subscribe">
-    <a href="<?php echo esc_url(\SmoothEntree\Events\IcsRoute::feedUrl()); ?>">
+    <a rel="nofollow" href="<?php echo esc_url(\SmoothEntree\Events\IcsRoute::feedUrl()); ?>">
         <?php esc_html_e('Add our calendar to your phone', 'smooth-entree'); ?>
     </a>
 </p>

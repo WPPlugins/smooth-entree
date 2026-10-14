@@ -162,6 +162,9 @@ final class IcsRoute
         status_header(200);
         header('Content-Type: text/calendar; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . sanitize_title($naam) . '.ics"');
+        // Voor agenda's, niet voor zoekmachines: een crawler die per avond
+        // ook het agendabestand ophaalt, belast de server voor niets.
+        header('X-Robots-Tag: noindex, nofollow');
         nocache_headers();
 
         // Een agendabestand is geen HTML: het gaat als download naar buiten,

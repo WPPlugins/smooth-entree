@@ -40,7 +40,12 @@ final class TicketsMessage
     ) {
     }
 
-    public function build(int $orderId): ?Message
+    /**
+     * De ticketmail, of met $reminder de herinnering vlak voor de avond: dezelfde
+     * kaartjes, zodat de gast ze bij de hand heeft, met een eigen onderwerp en
+     * een regel bovenaan.
+     */
+    public function build(int $orderId, bool $reminder = false): ?Message
     {
         $order = $this->orders->find($orderId);
 
@@ -77,6 +82,7 @@ final class TicketsMessage
                 ),
                 'tickets_url' => $this->ticketsUrl($order),
                 'ics_url' => \SmoothEntree\Events\IcsRoute::url($eventId),
+                'reminder' => $reminder,
             ],
             $attachments
         );
@@ -111,6 +117,7 @@ final class TicketsMessage
                 'codes' => [['code' => 'SAMPLE0001', 'attendee' => ''], ['code' => 'SAMPLE0002', 'attendee' => '']],
                 'tickets_url' => home_url('/'),
                 'ics_url' => home_url('/'),
+                'reminder' => false,
             ],
             $attachments
         );
@@ -156,14 +163,23 @@ final class TicketsMessage
         $eventTitle = $d['event_title'];
         $start = $d['event_start'];
 
+        $reminder = ! empty($d['reminder']);
+
         $subject = $this->renderer->inLocale(
             $locale,
-            static fn (): string => sprintf(
-                /* translators: 1: event name, 2: date */
-                __('Your tickets for %1$s on %2$s', 'smooth-entree'),
-                $eventTitle,
-                null !== $start ? wp_date('j F', $start->getTimestamp()) : ''
-            )
+            static fn (): string => $reminder
+                ? sprintf(
+                    /* translators: 1: event name, 2: date */
+                    __('Reminder: %1$s on %2$s', 'smooth-entree'),
+                    $eventTitle,
+                    null !== $start ? wp_date('j F', $start->getTimestamp()) : ''
+                )
+                : sprintf(
+                    /* translators: 1: event name, 2: date */
+                    __('Your tickets for %1$s on %2$s', 'smooth-entree'),
+                    $eventTitle,
+                    null !== $start ? wp_date('j F', $start->getTimestamp()) : ''
+                )
         );
 
         $rendered = $this->renderer->render(
@@ -171,11 +187,14 @@ final class TicketsMessage
             $locale,
             [
                 'subject' => $subject,
-                'preheader' => sprintf(
-                    /* translators: %d: number of tickets */
-                    _n('%d ticket, show the QR code at the door.', '%d tickets, show the QR code at the door.', count($ticketRows), 'smooth-entree'),
-                    count($ticketRows)
-                ),
+                'preheader' => $reminder
+                    ? __('See you soon. Your tickets are in this email.', 'smooth-entree')
+                    : sprintf(
+                        /* translators: %d: number of tickets */
+                        _n('%d ticket, show the QR code at the door.', '%d tickets, show the QR code at the door.', count($ticketRows), 'smooth-entree'),
+                        count($ticketRows)
+                    ),
+                'reminder' => $reminder,
                 'venue_name' => (string) Settings::get('venue_name', get_bloginfo('name')),
                 'logo' => $logo,
                 'accent' => Branding::accent(),
@@ -203,13 +222,13 @@ final class TicketsMessage
             fromName: $this->fromName(),
             fromEmail: $this->fromEmail(),
             replyTo: (string) Settings::get('mail_reply_to', ''),
-            bcc: (int) $order['id'] > 0 ? (string) Settings::get('mail_bcc', '') : '',
+            bcc: (int) $order['id'] > 0 && ! $reminder ? (string) Settings::get('mail_bcc', '') : '',
             inlineImages: $inline,
             attachments: $attachments,
             // Het voorbeeld hoort bij geen bestelling: een eigen soort in de
             // maillog, en geen bestelling die op verstuurd springt.
             orderId: (int) $order['id'] > 0 ? (int) $order['id'] : null,
-            type: (int) $order['id'] > 0 ? 'tickets' : 'test',
+            type: (int) $order['id'] > 0 ? ($reminder ? 'reminder' : 'tickets') : 'test',
         );
     }
 

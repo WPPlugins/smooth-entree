@@ -13,8 +13,7 @@ use SmoothEntree\Tax\VatCalculator;
 use SmoothEntree\Tickets\Codes;
 use SmoothEntree\Tickets\Inventory;
 use SmoothEntree\Tickets\TicketTypeRepository;
-use SmoothEntree\Payments\GatewayRegistry;
-use SmoothEntree\Payments\Mollie\MollieConnect;
+use SmoothEntree\Payments\PlatformFee;
 
 /**
  * Van een winkelwagentje naar een order met gereserveerde voorraad.
@@ -76,12 +75,12 @@ final class Checkout
         }
 
         $types = $this->ticketTypes->findMany(array_column($items, 'ticket_type_id'));
-        $validation = $this->validateItems($items, $types, $eventId, $event);
+        $validation = $this->validateItems($items, $types, $eventId, $event, $atDoor);
         if ($validation instanceof CheckoutResult) {
             return $validation;
         }
 
-        $lines = $this->applyLineFilter($this->buildLines($items, $types), $eventId, $items, $input);
+        $lines = $this->applyLineFilter($this->buildLines($items, $types, $atDoor), $eventId, $items, $input);
         $totals = VatCalculator::calculate($lines);
 
         if ($totals['total_cents'] < 0) {
@@ -336,7 +335,7 @@ final class Checkout
      * @param array<int, array<string, mixed>> $types
      * @param array<string, mixed> $event
      */
-    private function validateItems(array $items, array $types, int $eventId, array $event): ?CheckoutResult
+    private function validateItems(array $items, array $types, int $eventId, array $event, bool $atDoor = false): ?CheckoutResult
     {
         foreach ($items as $item) {
             $type = $types[$item['ticket_type_id']] ?? null;
@@ -348,7 +347,13 @@ final class Checkout
                 );
             }
 
-            if (! TicketTypeRepository::isOnSale($type, $event)) {
+            // Aan de deur gelden de uren van de deur, niet die van de site:
+            // na de aanvang lopen juist de mensen zonder kaartje binnen.
+            $onSale = $atDoor
+                ? TicketTypeRepository::isOnSaleAtDoor($type, $event)
+                : TicketTypeRepository::isOnSale($type, $event);
+
+            if (! $onSale) {
                 return CheckoutResult::failure(
                     'sales_closed',
                     sprintf(
@@ -384,7 +389,7 @@ final class Checkout
      * @param array<int, array<string, mixed>> $types
      * @return array<int, array{qty:int, unit_price_cents:int, vat_rate:float, type:string, description:string, ticket_type_id:int|null}>
      */
-    private function buildLines(array $items, array $types): array
+    private function buildLines(array $items, array $types, bool $atDoor = false): array
     {
         $lines = [];
 
@@ -440,27 +445,34 @@ final class Checkout
         // komt er geen regel op de bon en betaalt de zaak de vergoeding zelf:
         // ze wordt nog steeds bij de betaling afgesplitst, alleen niet meer
         // boven op de kaartprijs. Zie PaymentSync::platformFeeFor().
-        $gateway = GatewayRegistry::forOrder(1);
-        $platformFee = null !== $gateway
-            && $gateway->capabilities()->platformFee
-            && Settings::bool('platform_fee_to_guest')
-            ? $gateway->platformFeeCents()
-            : 0;
-        $paidCount = 0;
+        //
+        // Het bedrag hangt af van de kaartprijs (10 cent onder de 20 euro,
+        // 25 cent vanaf 20 euro), dus per bedrag een regel: wie een kaartje
+        // van 15 en een van 25 euro koopt, ziet 1 x 0,10 en 1 x 0,25.
+        //
+        // Niet aan de deur: contant of met de pin van de zaak valt er niets
+        // af te splitsen, en dan zou de gast een vergoeding betalen die
+        // nergens heen gaat.
+        $gateway = PlatformFee::gateway();
+        $perFee = [];
 
-        foreach ($items as $item) {
-            if ((int) $types[$item['ticket_type_id']]['price_cents'] > 0) {
-                $paidCount += $item['qty'];
+        foreach ($atDoor ? [] : $items as $item) {
+            $fee = PlatformFee::forGuest((int) $types[$item['ticket_type_id']]['price_cents'], $gateway);
+
+            if ($fee > 0) {
+                $perFee[$fee] = ($perFee[$fee] ?? 0) + $item['qty'];
             }
         }
 
-        if ($platformFee > 0 && $paidCount > 0) {
+        ksort($perFee);
+
+        foreach ($perFee as $fee => $qty) {
             $lines[] = [
                 'type' => 'platform_fee',
                 'ticket_type_id' => null,
                 'description' => __('Smooth Entree service fee', 'smooth-entree'),
-                'qty' => $paidCount,
-                'unit_price_cents' => $platformFee,
+                'qty' => $qty,
+                'unit_price_cents' => $fee,
                 'vat_rate' => 21.0,
             ];
         }

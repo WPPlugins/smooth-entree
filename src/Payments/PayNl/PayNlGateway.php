@@ -109,7 +109,7 @@ final class PayNlGateway implements Gateway
         $response = Http::postJson(self::BASE . '/transactions', $body, $this->authHeaders());
 
         if (! $response['ok']) {
-            return PaymentResult::failure($response['error']);
+            return PaymentResult::failure($response['error'], PaymentResult::isUnavailableStatus((int) $response['status']));
         }
 
         $id = (string) ($response['json']['id'] ?? '');

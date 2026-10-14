@@ -72,6 +72,11 @@ final class ThankYouPage
                     /* translators: %s: order number */
                     'order' => __('Order %s', 'smooth-entree'),
                     'calendar' => __('Add to calendar', 'smooth-entree'),
+                    /* translators: %s: date and time until which the place is reserved */
+                    'deferred' => __('Paying is not possible right now, because of a fault at the payment service. Nothing has been charged. Your place is reserved until %s, and you will get an email as soon as you can pay.', 'smooth-entree'),
+                    'deferredAgain' => __('Paying works again. Complete your order with the button below.', 'smooth-entree'),
+                    'deferredDoor' => __('Your place is reserved. Paying online did not work in time, so you pay at the door.', 'smooth-entree'),
+                    'payNow' => __('Pay now', 'smooth-entree'),
                 ],
             ]
         );

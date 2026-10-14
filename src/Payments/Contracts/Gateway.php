@@ -29,6 +29,11 @@ interface Gateway
      * De servicevergoeding per betaald kaartje die deze provider kan
      * afsplitsen, in centen. Nul als hij dat niet kan of niet gekoppeld is.
      * Staat los van de kosten die de zaak zelf rekent.
+     *
+     * Hangt het bedrag af van de kaartprijs, dan implementeert de provider
+     * ook PricedPlatformFee, en is dit het bedrag voor het goedkoopste
+     * kaartje. Zo blijft een gateway van een add-on die alleen deze methode
+     * kent gewoon werken.
      */
     public function platformFeeCents(): int;
 

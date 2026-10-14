@@ -145,6 +145,141 @@ final class OrderRepository
         return is_array($rows) ? $rows : [];
     }
 
+    /**
+     * Vastgehouden bestellingen (betalen lukte niet door een storing) die nog
+     * geen betaallink hebben gekregen en nog niet verlopen zijn. De oudste
+     * eerst: die wacht het langst.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function deferredAwaitingLink(int $limit = 25): array
+    {
+        global $wpdb;
+
+        /** @var array<int, array<string, mixed>>|null $rows */
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT * FROM %i
+                  WHERE status = %s
+                    AND payment_deferred_at IS NOT NULL
+                    AND paylink_sent_at IS NULL
+                    AND pay_at_door = 0
+                    AND reserved_until > %s
+                  ORDER BY payment_deferred_at ASC
+                  LIMIT %d',
+                Db::table('orders'),
+                OrderStatus::PENDING,
+                Clock::sql(),
+                max(1, $limit)
+            ),
+            ARRAY_A
+        );
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    /**
+     * Alle vastgehouden bestellingen die nog open staan, nieuwste eerst: voor
+     * de melding op het dashboard.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function deferredOpen(int $limit = 20): array
+    {
+        global $wpdb;
+
+        /** @var array<int, array<string, mixed>>|null $rows */
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT * FROM %i WHERE status = %s AND payment_deferred_at IS NOT NULL ORDER BY payment_deferred_at DESC LIMIT %d',
+                Db::table('orders'),
+                OrderStatus::PENDING,
+                max(1, $limit)
+            ),
+            ARRAY_A
+        );
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    /**
+     * Wie er aan de deur nog moet betalen, voor een avond: vastgehouden na
+     * een storing, en de avond is begonnen.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function payAtDoor(int $eventId): array
+    {
+        global $wpdb;
+
+        /** @var array<int, array<string, mixed>>|null $rows */
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT * FROM %i WHERE event_id = %d AND status = %s AND pay_at_door = 1 ORDER BY buyer_name ASC',
+                Db::table('orders'),
+                $eventId,
+                OrderStatus::PENDING
+            ),
+            ARRAY_A
+        );
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    /**
+     * Bestellingen die nu een herinnering moeten krijgen: de avond begint
+     * binnen $hours uur, er is nog een geldig kaartje, en er ging nog geen
+     * herinnering heen.
+     *
+     * Wie pas binnen die laatste uren bestelde, krijgt er geen: die heeft de
+     * ticketmail net binnen. Een avond die afgelast of uitgesteld is, en een
+     * avond in concept, slaan we over.
+     *
+     * @return array<int, int>
+     */
+    public function dueForReminder(int $hours, int $limit = 20): array
+    {
+        global $wpdb;
+
+        $now = Clock::now();
+
+        /** @var array<int, string>|null $ids */
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT o.id
+                   FROM %i o
+                   INNER JOIN %i e ON e.post_id = o.event_id
+                   INNER JOIN %i p ON p.ID = o.event_id
+                  WHERE p.post_status = 'publish'
+                    AND e.status = 'scheduled'
+                    AND e.start_utc > %s
+                    AND e.start_utc <= %s
+                    AND o.status IN (%s, %s)
+                    AND o.created_at < DATE_SUB(e.start_utc, INTERVAL %d HOUR)
+                    AND o.buyer_email <> ''
+                    AND o.buyer_email NOT LIKE %s
+                    AND EXISTS (SELECT 1 FROM %i t WHERE t.order_id = o.id AND t.status = 'valid')
+                    AND NOT EXISTS (SELECT 1 FROM %i m WHERE m.order_id = o.id AND m.type = 'reminder')
+                  ORDER BY e.start_utc ASC, o.id ASC
+                  LIMIT %d",
+                Db::table('orders'),
+                Db::table('events'),
+                $wpdb->posts,
+                Clock::sql($now),
+                Clock::sql($now->modify(sprintf('+%d hours', max(1, $hours)))),
+                OrderStatus::PAID,
+                OrderStatus::PARTIALLY_REFUNDED,
+                max(1, $hours),
+                '%@anon.invalid',
+                Db::table('tickets'),
+                Db::table('mail_log'),
+                max(1, $limit)
+            )
+        );
+
+        return array_map('intval', is_array($ids) ? $ids : []);
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function lines(int $orderId): array
     {

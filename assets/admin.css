@@ -84,3 +84,27 @@
   .smoothentree-guestlist tr.is-binnen td { opacity: 1; }
   body:has(.smoothentree-guestlist) { background: #fff; }
 }
+
+/*
+  Herhalen: de kalender in het evenementscherm (assets/repeat.js). Kleur
+  zegt wat er met een dag gebeurt; de titel van elke dag zegt het in woorden.
+*/
+.smoothentree-repeat { margin: 8px 0 4px; max-width: 760px; }
+.smoothentree-repeat__nav { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.smoothentree-repeat__months { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.smoothentree-repeat__title { font-weight: 600; margin-bottom: 4px; text-transform: capitalize; }
+.smoothentree-repeat__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.smoothentree-repeat__dayname { font-size: 11px; color: #646970; text-align: center; padding: 2px 0; }
+.smoothentree-repeat__day { border: 1px solid transparent; background: #f6f7f7; border-radius: 4px; padding: 5px 0; font-size: 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.smoothentree-repeat__day:hover:not(:disabled) { border-color: #2271b1; }
+.smoothentree-repeat__day:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.smoothentree-repeat__day:disabled { cursor: default; }
+.smoothentree-repeat__day.is-off { background: transparent; color: #a7aaad; }
+.smoothentree-repeat__day.is-new, .smoothentree-repeat__swatch.is-new { background: #2271b1; color: #fff; }
+.smoothentree-repeat__day.is-existing, .smoothentree-repeat__swatch.is-existing { background: #c5d9ed; color: #1d2327; }
+.smoothentree-repeat__day.is-start, .smoothentree-repeat__swatch.is-start { background: #1d2327; color: #fff; }
+.smoothentree-repeat__day.is-skipped, .smoothentree-repeat__swatch.is-skipped { background: #fff; color: #b32d2e; text-decoration: line-through; border-color: #dba617; }
+.smoothentree-repeat__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #50575e; margin: 10px 0 4px; }
+.smoothentree-repeat__legend span { display: inline-flex; align-items: center; gap: 5px; }
+.smoothentree-repeat__swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #c3c4c7; }
+.smoothentree-repeat__summary { font-weight: 600; margin: 4px 0 0; }

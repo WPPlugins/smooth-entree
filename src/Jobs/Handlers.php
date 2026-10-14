@@ -6,6 +6,8 @@ namespace SmoothEntree\Jobs;
 
 use SmoothEntree\Events\Series;
 use SmoothEntree\Mail\CancelledMessage;
+use SmoothEntree\Mail\ChangedMessage;
+use SmoothEntree\Mail\DeferredMessage;
 use SmoothEntree\Mail\Mailer;
 use SmoothEntree\Mail\TicketsMessage;
 use SmoothEntree\Orders\OrderRepository;
@@ -37,6 +39,13 @@ final class Handlers
         Scheduler::handle('smoothentree_send_tickets', [$this, 'sendTickets']);
         Scheduler::handle('smoothentree_send_cancelled', [$this, 'sendCancelled']);
         Scheduler::handle('smoothentree_send_refund', [$this, 'sendCancelled']);
+        Scheduler::handle('smoothentree_send_changed', [$this, 'sendChanged']);
+        Scheduler::handle('smoothentree_send_reminder', [$this, 'sendReminders']);
+        Scheduler::handle('smoothentree_send_deferred', [$this, 'sendDeferred']);
+        Scheduler::handle('smoothentree_pay_later', static function (): void {
+            Scheduler::touch();
+            (new \SmoothEntree\Payments\PayLater())->run();
+        });
         Scheduler::handle('smoothentree_expire_reservations', [$this, 'expireReservations']);
         Scheduler::handle('smoothentree_sync_pending_payments', [$this, 'syncPendingPayments']);
         Scheduler::handle('smoothentree_send_pending_tickets', [$this, 'sendPendingTickets']);
@@ -154,6 +163,94 @@ final class Handlers
         }
     }
 
+    /**
+     * De mail als een avond een nieuwe datum krijgt of wordt uitgesteld.
+     *
+     * Een avond kan twee keer verschuiven, en dan hoort de gast het twee
+     * keer. Een taak die twee keer draait mag geen tweede mail opleveren: het
+     * moment van de wijziging is de grens, net als bij een terugbetaling.
+     *
+     * @param array<string, mixed> $args
+     */
+    public function sendChanged(array $args): void
+    {
+        Scheduler::touch();
+
+        $orderId = (int) ($args['order_id'] ?? 0);
+        $since = (string) ($args['since'] ?? '');
+
+        if ($orderId <= 0) {
+            return;
+        }
+
+        $alreadySent = '' !== $since
+            ? $this->mailer->sentSince($orderId, ChangedMessage::TYPE, $since)
+            : $this->mailer->alreadySent($orderId, ChangedMessage::TYPE);
+
+        if ($alreadySent) {
+            return;
+        }
+
+        $message = (new ChangedMessage())->build($orderId);
+
+        if (null !== $message) {
+            $this->mailer->send($message);
+        }
+    }
+
+    /**
+     * De herinnering vlak voor de avond, als de zaak die aan heeft staan.
+     *
+     * Draait elke vijf minuten en pakt een paar bestellingen tegelijk, zodat
+     * een avond met tweehonderd gasten de site niet stil legt. Eén keer per
+     * bestelling: wat al in de maillog staat, komt niet terug.
+     *
+     * @param array<string, mixed> $args
+     */
+    public function sendReminders(array $args = []): void
+    {
+        if (! Settings::bool('send_reminder')) {
+            return;
+        }
+
+        Scheduler::touch();
+
+        $hours = max(1, Settings::int('reminder_hours_before'));
+
+        foreach ($this->orders->dueForReminder($hours, max(1, (int) ($args['limit'] ?? 20))) as $orderId) {
+            $message = (new TicketsMessage())->build($orderId, true);
+
+            if (null !== $message) {
+                $this->mailer->send($message);
+            }
+        }
+    }
+
+    /**
+     * De mails bij betalen na een storing: "je plek staat vast" en "je kunt
+     * nu betalen". Elk een keer per bestelling.
+     *
+     * @param array<string, mixed> $args
+     */
+    public function sendDeferred(array $args): void
+    {
+        Scheduler::touch();
+
+        $orderId = (int) ($args['order_id'] ?? 0);
+        $kind = 'paylink' === ($args['kind'] ?? '') ? 'paylink' : 'held';
+        $type = 'paylink' === $kind ? DeferredMessage::TYPE_PAYLINK : DeferredMessage::TYPE_HELD;
+
+        if ($orderId <= 0 || $this->mailer->alreadySent($orderId, $type)) {
+            return;
+        }
+
+        $message = (new DeferredMessage())->build($orderId, $kind);
+
+        if (null !== $message) {
+            $this->mailer->send($message);
+        }
+    }
+
     /** Wanneer er voor het laatst geld terugging op deze bestelling. */
     private function lastRefundAt(int $orderId): string
     {
@@ -209,6 +306,12 @@ final class Handlers
                 if (null !== $fresh && 'pending' !== $fresh['status']) {
                     continue;
                 }
+            }
+
+            // Vastgehouden na een storing en de avond is begonnen: dan betaalt
+            // de gast aan de deur, in plaats van zijn plek kwijt te raken.
+            if ((new \SmoothEntree\Payments\PayLater($this->orders))->toDoor($order)) {
+                continue;
             }
 
             $this->orderService->expire($orderId);

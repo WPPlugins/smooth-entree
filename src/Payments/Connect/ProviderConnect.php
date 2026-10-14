@@ -32,7 +32,15 @@ abstract class ProviderConnect
     /** De id van de gateway en van de provider op het eindpunt. */
     public const ID = '';
 
-    public const FEE_DEFAULT_CENTS = 25;
+    /**
+     * Het tarief als het eindpunt nog niets heeft gezegd: [vanaf kaartprijs,
+     * fee], beide in centen. 10 cent per kaartje onder de 20 euro, 25 cent
+     * vanaf 20 euro. Het eindpunt stuurt het echte tarief mee bij elke
+     * verversing.
+     *
+     * @var array<int, array{0:int, 1:int}>
+     */
+    public const FEE_SCHEDULE_DEFAULT = [[0, 10], [2000, 25]];
 
     /**
      * Wat het eindpunt ook zegt, hoger dan dit gaat de fee nooit. Een
@@ -139,18 +147,17 @@ abstract class ProviderConnect
     }
 
     /**
-     * De servicevergoeding per betaald kaartje, in centen. Nul zonder
-     * koppeling: dan is er geen application fee mogelijk en hoort de gast er
-     * ook niet voor te betalen.
+     * De servicevergoeding voor een kaartje van deze prijs, in centen. Nul
+     * zonder koppeling: dan is er geen application fee mogelijk en hoort de
+     * gast er ook niet voor te betalen. Nul voor een gratis kaartje.
      */
-    public static function feeCents(): int
+    public static function feeCents(int $priceCents): int
     {
-        if (! static::isConnected()) {
+        if ($priceCents <= 0 || ! static::isConnected()) {
             return 0;
         }
 
-        $s = static::state();
-        $cents = '' === (string) ($s['fee_cents'] ?? '') ? self::FEE_DEFAULT_CENTS : (int) $s['fee_cents'];
+        $cents = self::feeFromSchedule(static::feeSchedule(), $priceCents);
 
         /**
          * Laat een add-on (Pro) de fee uitzetten of aanpassen. Wat terugkomt
@@ -158,10 +165,89 @@ abstract class ProviderConnect
          *
          * @param int    $cents
          * @param string $provider
+         * @param int    $priceCents de prijs van het kaartje
          */
-        $cents = (int) apply_filters('smoothentree_platform_fee_cents', self::capFee($cents), static::ID);
+        $cents = (int) apply_filters('smoothentree_platform_fee_cents', self::capFee($cents), static::ID, $priceCents);
 
         return self::capFee($cents);
+    }
+
+    /**
+     * Het tarief zoals het eindpunt het laatst gaf. Leeg zonder koppeling.
+     *
+     * @return array<int, array{0:int, 1:int}>
+     */
+    public static function feeSchedule(): array
+    {
+        if (! static::isConnected()) {
+            return [];
+        }
+
+        $s = static::state();
+        $schedule = json_decode((string) ($s['fee_schedule'] ?? ''), true);
+
+        if (is_array($schedule) && $schedule) {
+            return self::cleanSchedule($schedule);
+        }
+
+        // Een eindpunt van voor het tarief gaf een bedrag voor elk kaartje.
+        if ('' !== (string) ($s['fee_cents'] ?? '')) {
+            return [[0, self::capFee((int) $s['fee_cents'])]];
+        }
+
+        return self::FEE_SCHEDULE_DEFAULT;
+    }
+
+    /** @param array<int, array{0:int, 1:int}> $schedule */
+    public static function feeFromSchedule(array $schedule, int $priceCents): int
+    {
+        $cents = 0;
+
+        foreach ($schedule as [$from, $fee]) {
+            if ($priceCents >= $from) {
+                $cents = $fee;
+            }
+        }
+
+        return $priceCents > 0 ? self::capFee($cents) : 0;
+    }
+
+    /**
+     * Alleen paren van gehele getallen, elk bedrag binnen de bovengrens,
+     * oplopend op prijs en altijd met een trede vanaf nul. Wat er van het
+     * eindpunt komt, gaat hier doorheen voordat het bewaard wordt.
+     *
+     * @param array<int|string, mixed> $schedule
+     * @return array<int, array{0:int, 1:int}>
+     */
+    public static function cleanSchedule(array $schedule): array
+    {
+        $clean = [];
+
+        foreach ($schedule as $step) {
+            if (! is_array($step) || ! isset($step[0], $step[1]) || ! is_numeric($step[0]) || ! is_numeric($step[1])) {
+                continue;
+            }
+
+            $clean[max(0, (int) $step[0])] = self::capFee((int) $step[1]);
+        }
+
+        if (! $clean) {
+            return self::FEE_SCHEDULE_DEFAULT;
+        }
+
+        ksort($clean);
+
+        if (! isset($clean[0])) {
+            $clean = [0 => reset($clean)] + $clean;
+        }
+
+        $out = [];
+        foreach ($clean as $from => $fee) {
+            $out[] = [(int) $from, $fee];
+        }
+
+        return $out;
     }
 
     public static function capFee(int $cents): int
@@ -417,8 +503,15 @@ abstract class ProviderConnect
             return [];
         }
 
+        // Het tarief per kaartprijs, sinds 0.3.0. Stuurt het eindpunt het
+        // niet mee, dan geldt het ene bedrag weer voor elk kaartje.
+        $schedule = isset($json['fee_schedule']) && is_array($json['fee_schedule']) && $json['fee_schedule']
+            ? (string) wp_json_encode(self::cleanSchedule($json['fee_schedule']))
+            : '';
+
         return [
             'fee_cents' => (string) self::capFee((int) $json['fee_cents']),
+            'fee_schedule' => $schedule,
             'fee_checked_at' => (string) time(),
         ];
     }

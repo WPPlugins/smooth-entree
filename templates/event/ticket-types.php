@@ -9,7 +9,7 @@
  * @var int $event_id
  * @var array<string, mixed> $event
  * @var \DateTimeImmutable|null $start
- * @var array<int, array<string, mixed>> $ticket_types
+ * @var array<int, array<string, mixed>> $ticket_types per soort ook platform_fee_cents
  * @var int $service_fee_cents
  * @var string $service_fee_label
  * @var string $terms_url
@@ -54,7 +54,7 @@ if (! defined('ABSPATH')) {
                     ?>
                 </span>
             <?php endif; ?>
-            <a class="smoothentree-buy__ics" href="<?php echo esc_url(\SmoothEntree\Events\IcsRoute::url($event_id)); ?>">
+            <a class="smoothentree-buy__ics" rel="nofollow" href="<?php echo esc_url(\SmoothEntree\Events\IcsRoute::url($event_id)); ?>">
                 <?php esc_html_e('Add to calendar', 'smooth-entree'); ?>
             </a>
         </p>
@@ -75,7 +75,18 @@ if (! defined('ABSPATH')) {
                     <span class="smoothentree-buy__avail" data-avail></span>
                 </div>
 
-                <div class="smoothentree-buy__price"><?php echo esc_html((string) $soort['price']); ?></div>
+                <div class="smoothentree-buy__price">
+                    <?php echo esc_html((string) $soort['price']); ?>
+                    <span class="smoothentree-buy__platform" data-platform<?php echo (int) $soort['platform_fee_cents'] > 0 ? '' : ' hidden'; ?>>
+                        <?php
+                        printf(
+                            /* translators: %s: service fee per ticket, such as €0.10 */
+                            esc_html__('+ %s service fee', 'smooth-entree'),
+                            esc_html(Money::format((int) $soort['platform_fee_cents']))
+                        );
+                        ?>
+                    </span>
+                </div>
 
                 <div class="smoothentree-buy__qty">
                     <button type="button" class="smoothentree-buy__step" data-step="-1"
@@ -98,6 +109,12 @@ if (! defined('ABSPATH')) {
             </li>
         <?php endforeach; ?>
     </ul>
+
+    <?php if (array_filter(array_column($ticket_types, 'platform_fee_cents'))) : ?>
+        <p class="smoothentree-buy__fee" data-platform-note>
+            <?php esc_html_e('The service fee goes to Smooth Entree, the ticketing system this venue uses.', 'smooth-entree'); ?>
+        </p>
+    <?php endif; ?>
 
     <?php if ($service_fee_cents > 0) : ?>
         <p class="smoothentree-buy__fee">

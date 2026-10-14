@@ -14,6 +14,8 @@ use SmoothEntree\Orders\OrderStatus;
 use SmoothEntree\Orders\TicketRepository;
 use SmoothEntree\Payments\PaymentRepository;
 use SmoothEntree\Payments\PaymentSync;
+use SmoothEntree\Payments\PayLater;
+use SmoothEntree\Payments\PlatformFee;
 use SmoothEntree\Support\Clock;
 use SmoothEntree\Support\Money;
 use SmoothEntree\Support\Settings;
@@ -124,6 +126,7 @@ final class RestRoutes
                 'min' => (int) $type['min_per_order'],
                 'max' => $this->maxSelectable($type, $available),
                 'fields' => TicketTypeRepository::fields($type),
+                'platform_fee_cents' => PlatformFee::forGuest((int) $type['price_cents']),
             ];
         }
 
@@ -201,6 +204,24 @@ final class RestRoutes
         );
 
         if (! $payment['ok']) {
+            // Een storing bij de betaaldienst (of bij smoothentree.com): de
+            // plek vasthouden en de gast later een betaallink mailen. Zie
+            // Payments\PayLater.
+            if (! empty($payment['unavailable']) && (new PayLater($this->orders))->defer((int) $result->orderId)) {
+                $order = $this->orders->find((int) $result->orderId);
+
+                return $this->respond(
+                    [
+                        'order' => $result->uuid,
+                        'token' => (string) ($order['access_token'] ?? ''),
+                        'deferred' => true,
+                        'thankyou_url' => null !== $order ? PaymentSync::thankYouUrl($order) : '',
+                        'status' => OrderStatus::PENDING,
+                    ],
+                    202
+                );
+            }
+
             // De reservering meteen teruggeven. Blijft de order hangen, dan
             // houdt een verkeerd ingestelde betaalprovider bij elke poging
             // twintig minuten lang kaartjes vast, en is een avond binnen een
@@ -285,6 +306,19 @@ final class RestRoutes
         $payment = $this->payments->start((int) $order['id']);
 
         if (! $payment['ok']) {
+            // Nog steeds een storing, en de plek staat al vast: dat zeggen, in
+            // plaats van een kale foutmelding.
+            if (! empty($payment['unavailable']) && PayLater::isDeferred($order)) {
+                return $this->respond(
+                    [
+                        'error' => 'payment_unavailable',
+                        'deferred' => true,
+                        'message' => __('Paying is still not possible. Your place stays reserved, and you will get an email as soon as it works again.', 'smooth-entree'),
+                    ],
+                    503
+                );
+            }
+
             return $this->respond(['error' => 'payment_failed', 'message' => $payment['error']], 502);
         }
 
@@ -318,6 +352,14 @@ final class RestRoutes
             // biedt de bedankt-pagina meteen aan het opnieuw te proberen in
             // plaats van anderhalve minuut te blijven pollen.
             'payment_open' => $this->paymentStillOpen((int) $order['id']),
+            // Betalen lukte niet door een storing en de plek staat vast. De
+            // bedankt-pagina zegt dan tot wanneer, en of het aan de deur kan.
+            'deferred' => PayLater::isDeferred($order),
+            'pay_at_door' => ! empty($order['pay_at_door']),
+            'paylink_sent' => ! empty($order['paylink_sent_at']),
+            'held_until' => PayLater::isDeferred($order) && null !== ($until = Clock::utcToLocal((string) $order['reserved_until']))
+                ? wp_date('l j F, H:i', $until->getTimestamp())
+                : '',
             'tickets' => [],
         ];
 

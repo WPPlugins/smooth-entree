@@ -31,6 +31,17 @@ if (! defined('ABSPATH')) {
 /* translators: %s: buyer name */
 echo esc_html(sprintf(__('Hi %s,', 'smooth-entree'), (string) $order['buyer_name'])) . "\n\n";
 
+if (! empty($reminder)) {
+    echo esc_html(
+        sprintf(
+            /* translators: 1: event name, 2: date and time */
+            __('A reminder: %1$s is on %2$s. Your tickets are below again, so you have them at hand.', 'smooth-entree'),
+            $event_title,
+            $event_start instanceof DateTimeImmutable ? wp_date('l j F, H:i', $event_start->getTimestamp()) : ''
+        )
+    ) . "\n\n";
+}
+
 if ('' !== (string) ($intro ?? '')) {
     echo esc_html((string) $intro) . "\n\n";
 }

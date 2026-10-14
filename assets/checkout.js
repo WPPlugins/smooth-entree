@@ -75,7 +75,7 @@
     for (const item of items) {
       const type = state.types[item.ticket_type_id];
       if (!type) continue;
-      total += type.price_cents * item.qty;
+      total += (type.price_cents + (type.platform_fee_cents || 0)) * item.qty;
       count += item.qty;
     }
 
@@ -111,6 +111,15 @@
 
         const input = row.querySelector('[data-qty]');
         const label = row.querySelector('[data-avail]');
+
+        // De vergoeding van Smooth Entree per kaartje, live: kwam de pagina
+        // uit de cache van voor een tariefwijziging, dan klopt het zo toch.
+        const platform = row.querySelector('[data-platform]');
+        if (platform) {
+          const fee = type.platform_fee_cents || 0;
+          platform.textContent = fee > 0 ? cfg.i18n.platformFee.replace('%s', money(fee)) : '';
+          platform.hidden = fee <= 0;
+        }
 
         if (!type.on_sale) {
           row.classList.add('is-closed');
@@ -225,7 +234,9 @@
         return;
       }
 
-      window.location.assign(data.checkout_url);
+      // Betalen lukt even niet, maar de plek staat vast: de bedankt-pagina
+      // legt uit hoe het verder gaat.
+      window.location.assign(data.deferred && data.thankyou_url ? data.thankyou_url : data.checkout_url);
     } catch (e) {
       show(cfg.i18n.error, 'error');
     } finally {

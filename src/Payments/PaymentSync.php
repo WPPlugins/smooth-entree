@@ -40,7 +40,7 @@ final class PaymentSync
      * deurscanner: daarmee kan "aan de deur betaald" gekozen worden, en dat
      * mag een bezoeker vanzelfsprekend niet zelf.
      *
-     * @return array{ok:bool, checkout_url:string, payment_id:int, error:string}
+     * @return array{ok:bool, checkout_url:string, payment_id:int, error:string, unavailable?:bool}
      */
     public function start(int $orderId, ?string $preferredGateway = null, bool $allowInternal = false): array
     {
@@ -96,7 +96,7 @@ final class PaymentSync
         if (! $result->ok) {
             $this->payments->update($paymentId, ['status' => PaymentState::FAILED, 'raw_json' => $result->errorMessage]);
 
-            return $this->startError($result->errorMessage);
+            return $this->startError($result->errorMessage, $result->unavailable);
         }
 
         $this->payments->update(
@@ -257,6 +257,17 @@ final class PaymentSync
     /** @param array<string, mixed> $order */
     private function returnUrl(array $order): string
     {
+        return self::thankYouUrl($order);
+    }
+
+    /**
+     * De bedankt-pagina van een bestelling: daar komt de gast terug na het
+     * betalen, en daar kan hij een betaling opnieuw beginnen.
+     *
+     * @param array<string, mixed> $order
+     */
+    public static function thankYouUrl(array $order): string
+    {
         $pageId = Settings::pageId('thankyou');
         $base = $pageId > 0 ? (string) get_permalink($pageId) : home_url('/');
 
@@ -293,21 +304,21 @@ final class PaymentSync
 
         // Geen regel op de bon, maar wel doorbetalen: dat is de zaak die de
         // vergoeding voor eigen rekening neemt. Het bedrag komt dan van de
-        // provider die deze order doet, maal het aantal betaalde kaartjes,
+        // provider die deze order doet, per betaald kaartje naar zijn prijs,
         // net zoals het bij het afrekenen berekend zou zijn.
         if (! Settings::bool('platform_fee_to_guest')) {
             $gateway = GatewayRegistry::get((string) ($order['gateway'] ?? ''));
 
             if (null !== $gateway && $gateway->capabilities()->platformFee) {
-                $betaald = 0;
+                $fee = 0;
 
                 foreach ($this->orders->lines((int) $order['id']) as $line) {
-                    if ('ticket' === (string) ($line['type'] ?? '') && (int) $line['unit_price_cents'] > 0) {
-                        $betaald += (int) $line['qty'];
+                    if ('ticket' === (string) ($line['type'] ?? '')) {
+                        $fee += (int) $line['qty'] * PlatformFee::perTicket($gateway, (int) $line['unit_price_cents']);
                     }
                 }
 
-                return $gateway->platformFeeCents() * $betaald;
+                return $fee;
             }
         }
 
@@ -320,9 +331,12 @@ final class PaymentSync
         return $perTicket * (int) array_sum($this->orders->quantities((int) $order['id']));
     }
 
-    /** @return array{ok:bool, checkout_url:string, payment_id:int, error:string} */
-    private function startError(string $message): array
+    /**
+     * @param bool $unavailable de betaaldienst was onbereikbaar, niet weigerachtig
+     * @return array{ok:bool, checkout_url:string, payment_id:int, error:string, unavailable:bool}
+     */
+    private function startError(string $message, bool $unavailable = false): array
     {
-        return ['ok' => false, 'checkout_url' => '', 'payment_id' => 0, 'error' => $message];
+        return ['ok' => false, 'checkout_url' => '', 'payment_id' => 0, 'error' => $message, 'unavailable' => $unavailable];
     }
 }
