@@ -240,6 +240,16 @@ final class RefundService
             if ($quantities) {
                 \SmoothEntree\Tickets\Inventory::restock((int) $order['event_id'], $quantities);
             }
+
+            // En hun stoelen weer vrij, net als de voorraad.
+            \SmoothEntree\Tickets\Seats::releaseTickets(
+                array_values(
+                    array_filter(
+                        $ticketIds,
+                        fn (int $id): bool => TicketStatus::REFUNDED === (string) ($this->tickets->find($id)['status'] ?? '')
+                    )
+                )
+            );
         }
 
         do_action('smoothentree_refund_applied', $refundId, $orderId);

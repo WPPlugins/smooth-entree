@@ -275,6 +275,8 @@ final class RestController
                 // Alleen een naam, geen e-mailadres. Een telefoon die
                 // achterblijft op de bar is dan geen adressenbestand.
                 'name' => (string) ($row['attendee_name'] ?: $row['buyer_name']),
+                // De stoel, zodat de deur de gast meteen de weg kan wijzen.
+                'seat' => \SmoothEntree\Tickets\Seats::label($row),
                 'order_number' => (string) $row['order_number'],
                 'checked_in_at' => $row['checked_in_at'],
                 'updated_at' => (string) $row['updated_at'],
@@ -504,6 +506,7 @@ final class RestController
                 'code' => (string) $row['code'],
                 'status' => (string) $row['status'],
                 'name' => (string) ($row['attendee_name'] ?: $row['buyer_name']),
+                'seat' => \SmoothEntree\Tickets\Seats::label($row),
                 'order_number' => (string) $row['order_number'],
             ],
             $rows

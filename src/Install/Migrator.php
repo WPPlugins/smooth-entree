@@ -23,6 +23,7 @@ final class Migrator
         1 => Migrations\CreateTables::class,
         2 => Migrations\WidenLineType::class,
         3 => Migrations\AddPayLater::class,
+        4 => Migrations\AddSeats::class,
     ];
 
     public static function currentVersion(): int
@@ -147,7 +148,9 @@ final class Migrator
     {
         global $wpdb;
 
-        foreach (array_reverse(Migrations\CreateTables::TABLES) as $table) {
+        // De plaatsentabel kwam later (migratie 4) en staat dus niet in de
+        // lijst van het oorspronkelijke schema.
+        foreach (array_merge(['seats'], array_reverse(Migrations\CreateTables::TABLES)) as $table) {
             $wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', Db::table($table)));
         }
 

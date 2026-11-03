@@ -21,6 +21,8 @@ use SmoothEntree\Support\Money;
 use SmoothEntree\Support\Settings;
 use SmoothEntree\Tickets\Codes;
 use SmoothEntree\Tickets\Inventory;
+use SmoothEntree\Tickets\SeatPlan;
+use SmoothEntree\Tickets\Seats;
 use SmoothEntree\Tickets\TicketTypeRepository;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -141,8 +143,30 @@ final class RestRoutes
                 'service_fee_cents' => Settings::int('service_fee_cents'),
                 'service_fee_label' => Settings::serviceFeeLabel(),
                 'reservation_minutes' => Settings::int('reservation_minutes'),
+                'seating' => $this->seating($eventId),
             ]
         );
+    }
+
+    /**
+     * De plattegrond voor de bestelwidget: de rijen, en welke stoelen bezet
+     * zijn. Wie er zit staat er niet in, alleen dat de stoel niet vrij is.
+     * Null als het evenement geen genummerde plaatsen heeft.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, taken: array<int, string>}|null
+     */
+    private function seating(int $eventId): ?array
+    {
+        $plan = SeatPlan::forEvent($eventId);
+
+        if (null === $plan) {
+            return null;
+        }
+
+        return [
+            'rows' => SeatPlan::forDisplay($plan),
+            'taken' => array_keys(Seats::taken($eventId)),
+        ];
     }
 
     public function createOrder(WP_REST_Request $request): WP_REST_Response
@@ -167,6 +191,7 @@ final class RestRoutes
             'items' => (array) $request->get_param('items'),
             'buyer' => (array) $request->get_param('buyer'),
             'locale' => (string) ($request->get_param('locale') ?? ''),
+            'seats' => (array) ($request->get_param('seats') ?? []),
         ];
 
         /*
@@ -377,6 +402,7 @@ final class RestRoutes
                 'display_code' => Codes::forDisplay((string) $ticket['code']),
                 'qr' => \SmoothEntree\Tickets\QrCode::dataUri((string) $ticket['code'], 10),
                 'attendee' => (string) ($ticket['attendee_name'] ?? ''),
+                'seat' => Seats::label($ticket),
                 'used' => 'used' === $ticket['status'],
             ];
         }

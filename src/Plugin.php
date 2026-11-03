@@ -79,6 +79,7 @@ final class Plugin
             new \SmoothEntree\Events\DeleteGuard(),
             new \SmoothEntree\Events\IcsRoute(),
             new MetaBoxes(),
+            new \SmoothEntree\Events\SeatPlanBox(),
             new NoCache(),
             new WebhookEndpoint(),
             new BounceWebhook(),

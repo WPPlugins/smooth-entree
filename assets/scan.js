@@ -109,11 +109,14 @@
   const setStatus = (text) => { el('status').textContent = text; };
   const setNet = () => { el('net').classList.toggle('online', navigator.onLine); };
 
-  function showVerdict(kind, who, why) {
+  function showVerdict(kind, who, why, seat) {
     const v = el('verdict');
     v.className = 'show ' + (kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'bad');
     el('vMark').textContent = kind === 'ok' ? '✓' : kind === 'warn' ? '!' : '✕';
     el('vWho').textContent = who || '';
+    // Bij genummerde plaatsen: waar de gast heen moet.
+    const seatEl = el('vSeat');
+    if (seatEl) seatEl.textContent = seat || '';
     el('vWhy').textContent = why || '';
     if (navigator.vibrate) navigator.vibrate(kind === 'ok' ? 60 : [80, 60, 80]);
     clearTimeout(showVerdict.timer);
@@ -267,8 +270,9 @@
   async function handleScan(payload) {
     const verdict = await decide(payload);
     const name = verdict.ticket ? verdict.ticket.name : '';
+    const seat = verdict.ticket ? verdict.ticket.seat : '';
 
-    showVerdict(verdict.kind, name, verdict.kind === 'ok' ? '' : reason(verdict));
+    showVerdict(verdict.kind, name, verdict.kind === 'ok' ? '' : reason(verdict), seat);
 
     // Een code die niet leesbaar of niet van deze zaal is, gaat nergens
     // naartoe. Anders zou elke mislezing van de camera de outbox vullen.
@@ -737,7 +741,7 @@
 
       for (const t of local) {
         const li = document.createElement('li');
-        li.innerHTML = '<div><strong>' + (t.name || '?') + '</strong><div class="muted">' + t.order_number + '</div></div>'
+        li.innerHTML = '<div><strong>' + (t.name || '?') + '</strong><div class="muted">' + t.order_number + (t.seat ? ', ' + t.seat : '') + '</div></div>'
           + '<span class="badge">' + t.status + '</span>';
         li.addEventListener('click', () => handleScan(t.code));
         results.appendChild(li);

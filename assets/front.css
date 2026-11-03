@@ -164,3 +164,97 @@
   .smoothentree-ticket { flex-direction: column; align-items: center; text-align: center; }
   .smoothentree-ticket img { width: min(280px, 70vw); height: auto; aspect-ratio: 1; }
 }
+
+/* Plattegrond --------------------------------------------------------------- */
+
+/* Zes kleuren voor de prijsvakken. Gekozen om ook voor wie kleuren slecht
+   onderscheidt uit elkaar te liggen, en de legenda noemt altijd de naam. */
+.smoothentree-seatmap,
+.smoothentree-seatmap__legend,
+.smoothentree-seats {
+  --smoothentree-zone-0: #2b62a8;
+  --smoothentree-zone-1: #b4532a;
+  --smoothentree-zone-2: #24805f;
+  --smoothentree-zone-3: #7348a6;
+  --smoothentree-zone-4: #94741c;
+  --smoothentree-zone-5: #a83a68;
+}
+
+.smoothentree-seats { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(0, 0, 0, .08); }
+.smoothentree-seats[hidden] { display: none; }
+.smoothentree-seats__title { margin: 0 0 4px; font-size: 18px; }
+.smoothentree-seats__help { margin: 0 0 12px; font-size: 14px; opacity: .75; }
+
+/* Een telefoon is smaller dan een zaal: dan schuift de plattegrond opzij in
+   plaats van dat de stoelen onklikbaar klein worden. */
+.smoothentree-seatmap__scroll {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 10px; margin: 0 -2px;
+}
+.smoothentree-seatmap { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: max-content; }
+
+.smoothentree-seatmap__stage {
+  align-self: stretch; margin: 0 8% 14px; padding: 7px 0 9px;
+  text-align: center; font-size: 13px; letter-spacing: .08em;
+  background: rgba(0, 0, 0, .07); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.smoothentree-seatmap__section { margin: 10px 0 2px; font-size: 13px; font-weight: 600; opacity: .8; }
+
+.smoothentree-seatmap__row { display: flex; align-items: center; gap: 4px; }
+.smoothentree-seatmap__label {
+  flex: 0 0 26px; text-align: center; font-size: 12px; font-weight: 600; opacity: .6;
+  font-variant-numeric: tabular-nums;
+}
+.smoothentree-seatmap__aisle { flex: 0 0 16px; }
+.smoothentree-seatmap__gap { flex: 0 0 30px; height: 30px; }
+
+/* Een stoel: rugleuning boven, iets ronder dan onder. */
+.smoothentree-seat {
+  --zone: var(--smoothentree-zone-0);
+  box-sizing: border-box; flex: 0 0 30px; width: 30px; height: 30px; padding: 0;
+  border: 2px solid var(--zone); border-radius: 9px 9px 5px 5px;
+  background: #fff; /* voor een browser zonder color-mix */
+  background: color-mix(in srgb, var(--zone) 12%, #fff); color: #1d2327;
+  font: 600 11px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.smoothentree-seat:hover { background: color-mix(in srgb, var(--zone) 28%, #fff); }
+.smoothentree-seat:focus-visible { outline: 3px solid #1d2327; outline-offset: 2px; }
+.smoothentree-seat.is-picked { background: var(--zone); color: #fff; }
+.smoothentree-seat.is-taken,
+.smoothentree-seat:disabled {
+  border-color: transparent; color: transparent; cursor: not-allowed;
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .16) 0 3px, rgba(0, 0, 0, .07) 3px 6px);
+}
+.smoothentree-seat.is-wheelchair { border-style: dashed; }
+.smoothentree-seat.is-wheelchair::after { content: "\267F"; font-size: 12px; }
+.smoothentree-seat.is-wheelchair:not(.is-picked) { font-size: 0; }
+.smoothentree-seat.is-wheelchair.is-picked { font-size: 0; }
+.smoothentree-seat.is-blocked {
+  border: 2px dotted rgba(0, 0, 0, .3); background: transparent; color: rgba(0, 0, 0, .35);
+}
+.smoothentree-seat.is-untyped { --zone: #8c8f94; }
+
+.smoothentree-seat--dot { display: inline-block; width: 16px; height: 16px; flex: none; vertical-align: -3px; margin-right: 6px; cursor: default; }
+.smoothentree-seat--dot.is-wheelchair::after { font-size: 9px; }
+
+.smoothentree-seatmap__legend {
+  list-style: none; margin: 10px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px;
+}
+.smoothentree-seatmap__legend li { display: flex; align-items: center; }
+
+.smoothentree-seats__picked { margin: 12px 0 0; font-size: 15px; }
+.smoothentree-seats__picked[hidden] { display: none; }
+.smoothentree-seats__clear {
+  margin-left: 8px; padding: 0; border: 0; background: none; color: inherit;
+  text-decoration: underline; cursor: pointer; font-size: 14px;
+}
+.smoothentree-buy__type.is-seated-picked [data-step] { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .smoothentree-seat { transition: background-color .12s ease; }
+}
+
+/* De stoel op het kaartje: het eerste waar de zaalwacht naar kijkt. */
+.smoothentree-ticket__seat { font-size: 18px; font-weight: 700; margin-bottom: 2px; }

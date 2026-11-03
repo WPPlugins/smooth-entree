@@ -118,6 +118,7 @@ final class MyTicketsPage
                 'display_code' => Codes::forDisplay((string) $ticket['code']),
                 'qr' => QrCode::dataUri((string) $ticket['code'], 10),
                 'attendee' => (string) ($ticket['attendee_name'] ?? ''),
+                'seat' => \SmoothEntree\Tickets\Seats::label($ticket),
                 'used' => 'used' === $ticket['status'],
             ];
         }

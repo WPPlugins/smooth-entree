@@ -25,6 +25,7 @@
   #verdict.ok { background:var(--ok); } #verdict.bad { background:var(--bad); } #verdict.warn { background:var(--warn); }
   #verdict .mark { font-size:88px; line-height:1; }
   #verdict .who { font-size:30px; font-weight:700; margin-top:10px; }
+  #verdict .seat { font-size:24px; font-weight:600; margin-top:6px; }
   #verdict .why { font-size:19px; margin-top:8px; opacity:.95; }
   #verdict .act { margin-top:26px; width:auto; padding:12px 22px; background:rgba(0,0,0,.28); }
   ul.list { list-style:none; margin:0; padding:0; }

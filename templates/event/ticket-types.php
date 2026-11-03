@@ -110,6 +110,9 @@ if (! defined('ABSPATH')) {
         <?php endforeach; ?>
     </ul>
 
+    <?php // De plattegrond, als het evenement genummerde plaatsen heeft. Het script vult hem met wat er vrij is. ?>
+    <div class="smoothentree-seats" id="smoothentree-seats" hidden></div>
+
     <?php if (array_filter(array_column($ticket_types, 'platform_fee_cents'))) : ?>
         <p class="smoothentree-buy__fee" data-platform-note>
             <?php esc_html_e('The service fee goes to Smooth Entree, the ticketing system this venue uses.', 'smooth-entree'); ?>

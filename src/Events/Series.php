@@ -462,8 +462,9 @@ final class Series
         }
 
         $repository = new TicketTypeRepository();
+        $typeMap = [];
         foreach ($ticketTypes as $type) {
-            $repository->create(
+            $typeMap[(int) $type['id']] = $repository->create(
                 [
                     'event_id' => $postId,
                     'name' => (string) $type['name'],
@@ -480,6 +481,9 @@ final class Series
                 ]
             );
         }
+
+        // Elke avond van de reeks dezelfde zaal, met lege stoelen.
+        \SmoothEntree\Tickets\SeatPlan::copy($template->ID, $postId, $typeMap);
 
         (new EventTable())->syncFromPost($postId);
 

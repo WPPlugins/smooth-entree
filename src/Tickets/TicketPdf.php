@@ -67,6 +67,7 @@ final class TicketPdf
                 'code' => (string) $t['code'],
                 'attendee' => (string) ($t['attendee_name'] ?? ''),
                 'type' => (string) ($types[(int) $t['ticket_type_id']]['name'] ?? ''),
+                'seat' => Seats::label($t),
             ],
             $rows
         );
@@ -262,6 +263,13 @@ final class TicketPdf
                     self::GREY
                 );
                 $y += 18;
+            }
+
+            // De stoel, groot: daar zoekt de zaalwacht naar.
+            if ('' !== ($ticket['seat'] ?? '')) {
+                $y += 8;
+                $pdf->text($page, $left + 28, $y, (string) $ticket['seat'], 16, 'bold', self::INK);
+                $y += 12;
             }
 
             // Soort kaartje en naam, als die er zijn.

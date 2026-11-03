@@ -327,6 +327,9 @@ final class Export
                 __('Order', 'smooth-entree'),
                 __('Email', 'smooth-entree'),
                 __('Checked in', 'smooth-entree'),
+                // Achteraan, zodat een bestaande koppeling met een
+                // spreadsheet blijft kloppen.
+                __('Seat', 'smooth-entree'),
             ],
         ];
 
@@ -339,6 +342,7 @@ final class Export
                 (string) $ticket['number'],
                 (string) $ticket['buyer_email'],
                 null !== $checkedIn ? $checkedIn->format('H:i') : '',
+                \SmoothEntree\Tickets\Seats::label($ticket),
             ];
         }
 

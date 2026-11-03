@@ -9,6 +9,7 @@ use SmoothEntree\Support\Clock;
 use SmoothEntree\Support\Db;
 use SmoothEntree\Support\Settings;
 use SmoothEntree\Tickets\Inventory;
+use SmoothEntree\Tickets\Seats;
 
 /**
  * De enige plek waar een order van status verandert.
@@ -73,6 +74,10 @@ final class OrderService
                         $ticketStatus
                     );
                 }
+
+                // Na de kaartjes, want een late betaling zoekt stoelen voor
+                // kaartjes die dan weer geldig zijn.
+                $this->applySeats($order, $from, $to, $restock);
 
                 if (OrderStatus::PAID === $to) {
                     $update['fee_owed_cents'] = $this->feeOwedFor($order);
@@ -187,6 +192,37 @@ final class OrderService
         return null;
     }
 
+    /**
+     * Genummerde plaatsen volgen de voorraad. Komt een kaartje terug in de
+     * verkoop, dan ook zijn stoel; blijft de plek bezet (afgelaste avond,
+     * of "niet terug in de verkoop" bij een terugbetaling), dan de stoel ook.
+     *
+     * @param array<string, mixed> $order
+     */
+    private function applySeats(array $order, string $from, string $to, bool $restock): void
+    {
+        switch (OrderStateMachine::inventoryEffect($from, $to)) {
+            case 'release':
+                Seats::releaseOrder((int) $order['id']);
+
+                return;
+
+            case 'restock':
+                if ($restock) {
+                    Seats::releaseOrder((int) $order['id']);
+                }
+
+                return;
+
+            case 'claim':
+                // Toen de bestelling verliep is de stoel vrijgegeven. Dezelfde
+                // terug als dat kan, anders een andere in hetzelfde vak.
+                Seats::reclaimOrder((int) $order['id'], (int) $order['event_id']);
+
+                return;
+        }
+    }
+
     /** @return array<string, string> */
     private function timestampsFor(string $to): array
     {
@@ -221,8 +257,12 @@ final class OrderService
      */
     private function ticketStatusesToReplace(string $to, bool $restock = true): array
     {
+        // Een betaling die binnenkomt nadat de bestelling verliep: de
+        // kaartjes stonden toen op ongeldig en worden nu weer geldig. Zonder
+        // VOID hier kreeg de gast een mail met kaartjes die de scanner
+        // weigert.
         return match ($to) {
-            OrderStatus::PAID => [TicketStatus::PENDING],
+            OrderStatus::PAID => [TicketStatus::PENDING, TicketStatus::VOID],
             OrderStatus::EXPIRED, OrderStatus::CANCELLED => [TicketStatus::PENDING, TicketStatus::VALID],
             OrderStatus::REFUNDED => $restock
                 ? [TicketStatus::VALID, TicketStatus::USED]

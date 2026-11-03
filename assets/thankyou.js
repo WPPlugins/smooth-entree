@@ -59,6 +59,7 @@
       <div class="smoothentree-ticket${t.used ? ' is-used' : ''}">
         ${t.qr ? `<img src="${esc(t.qr)}" alt="" width="180" height="180">` : ''}
         <div>
+          ${t.seat ? `<div class="smoothentree-ticket__seat">${esc(t.seat)}</div>` : ''}
           ${t.attendee ? `<div><strong>${esc(t.attendee)}</strong></div>` : ''}
           <div class="smoothentree-ticket__code">${esc(t.display_code)}</div>
           ${t.used ? `<div>${esc(cfg.i18n.used)}</div>` : ''}

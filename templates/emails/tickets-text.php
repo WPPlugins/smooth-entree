@@ -11,7 +11,7 @@
  * @var array<string, mixed> $order
  * @var string $event_title
  * @var \DateTimeImmutable|null $event_start
- * @var array<int, array{code:string, display_code:string, cid:?string, attendee:string}> $tickets
+ * @var array<int, array{code:string, display_code:string, cid:?string, attendee:string, seat?:string}> $tickets
  * @var string $total
  * @var string $tickets_url
  * @var string $ics_url
@@ -69,6 +69,10 @@ foreach ($tickets as $index => $ticket) {
             count($tickets)
         )
     ) . "\n";
+
+    if ('' !== ($ticket['seat'] ?? '')) {
+        echo esc_html($ticket['seat']) . "\n";
+    }
 
     if ('' !== $ticket['attendee']) {
         echo esc_html($ticket['attendee']) . "\n";

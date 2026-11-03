@@ -185,8 +185,9 @@ final class Duplicate
         }
 
         $repository = new TicketTypeRepository();
+        $typeMap = [];
         foreach ($repository->forEvent($postId) as $type) {
-            $repository->create(
+            $typeMap[(int) $type['id']] = $repository->create(
                 [
                     'event_id' => $copy,
                     'name' => (string) $type['name'],
@@ -203,6 +204,9 @@ final class Duplicate
                 ]
             );
         }
+
+        // De zaalindeling gaat mee, de bezette stoelen niet.
+        \SmoothEntree\Tickets\SeatPlan::copy($postId, $copy, $typeMap);
 
         (new EventTable())->syncFromPost($copy);
 

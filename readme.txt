@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, event calendar, ideal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,9 +12,9 @@ Event calendar and ticket sales for venues with live music. iDEAL, a QR ticket i
 
 == Description ==
 
-Built for how a cafe with weekly live music actually works: a band every Sunday, a pub quiz once a month, tickets that cost a few euros, and bar staff scanning at the door with a phone.
+Built for how a cafe with weekly live music actually works: a band every Sunday, a pub quiz once a month, tickets that cost a few euros, and bar staff scanning at the door with a phone. A theatre or a concert hall with numbered rows works too.
 
-The plugin does six things, and does those six well:
+The plugin does seven things, and does those seven well:
 
 **Calendar and ticket sales.** Every night is its own page with its own address, so it can be found on its own. Recurring nights (every week, every two weeks, or every first Thursday of the month) are scheduled a quarter ahead automatically, and you can add or skip dates on a calendar. Free nights that still need a reservation are part of the same system.
 
@@ -28,6 +28,8 @@ The plugin does six things, and does those six well:
 
 **And what happens at the bar.** Someone walks in without a ticket: sell one at the door, cash or card, and let them straight in. Someone transfers the money or pays later: mark that order as paid by hand. Both count normally towards revenue, the VAT return and the head count at the door.
 
+**Numbered seats, for a theatre or a concert hall.** Lay out the hall as rows with numbered seats, with aisles, seats that are not for sale and wheelchair spaces, and a price per row or section. Guests pick their seats on a seating plan, on a phone too, or get the best seats next to each other. A seat can never be sold twice. Save the hall once and use it again for the next performance.
+
 = What it costs =
 
 The plugin is free: no subscription, no monthly costs and no limit on the number of tickets. For each paid ticket the guest pays a small service fee to Smooth Entree on top of the ticket price: €0.10 for a ticket under €20, and €0.25 for a ticket of €20 or more. The guest sees it on the event page before ordering, and as a separate line on the receipt. Free tickets and reservations have no fee at all. If you prefer, you can carry the fee yourself; then the guest pays only the ticket price. The transaction costs of your own payment provider are separate and do not pass through us.
@@ -40,7 +42,7 @@ Selling with Event Tickets Plus through WooCommerce? That comes along too: there
 
 = What it deliberately does not do =
 
-No seat maps, no time slots, no subscriptions. This is built for nights where people walk in, not for theatres with numbered rows.
+No time slots, no subscriptions, no table reservations. Numbered seats are in, see above; tables and time slots are not.
 
 == Installation ==
 
@@ -128,6 +130,11 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.4.0 =
+* New: numbered seats. Lay out a hall as rows with numbered seats, aisles, seats that are not for sale and wheelchair spaces, with a ticket type (and so a price) per row. Guests pick their seats on a seating plan or get the best seats next to each other. The seat is on the ticket email, the PDF, the guest list, the export and the door scanner. Save a hall as a layout and use it again.
+* New: move a guest to another seat from the order screen.
+* Fix: a payment that came in after the order had expired left the tickets invalid, so the door scanner refused them.
 
 = 0.3.0 =
 * Lower service fee: €0.10 for tickets under €20, €0.25 from €20 (was €0.25 for every ticket).

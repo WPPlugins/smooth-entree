@@ -98,6 +98,21 @@ final class EventTemplate
                     'fillIn' => __('Enter your name and email address.', 'smooth-entree'),
                     /* translators: %s: service fee per ticket, such as €0.10 */
                     'platformFee' => __('+ %s service fee', 'smooth-entree'),
+                    'seatsTitle' => __('Choose your seats', 'smooth-entree'),
+                    'seatsHelp' => __('Tap the seats you want. Or only choose the number of tickets: then you get the best seats next to each other.', 'smooth-entree'),
+                    'stage' => __('Stage', 'smooth-entree'),
+                    /* translators: 1: row name, such as B, 2: seat number */
+                    'seat' => __('Row %1$s, seat %2$s', 'smooth-entree'),
+                    /* translators: 1: section of the hall, such as Balcony, 2: row name, such as B, 3: seat number */
+                    'sectionSeat' => __('%1$s, row %2$s, seat %3$s', 'smooth-entree'),
+                    'taken' => __('taken', 'smooth-entree'),
+                    'wheelchair' => __('wheelchair space', 'smooth-entree'),
+                    'yourChoice' => __('your choice', 'smooth-entree'),
+                    /* translators: %s: list of seats */
+                    'picked' => __('Your seats: %s', 'smooth-entree'),
+                    'clear' => __('Clear choice', 'smooth-entree'),
+                    /* translators: %d: maximum number of tickets */
+                    'maxSeats' => __('You can choose at most %d seats of this kind.', 'smooth-entree'),
                 ],
             ]
         );

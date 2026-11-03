@@ -7,7 +7,7 @@
  * @var string $event_url
  * @var \DateTimeImmutable|null $start
  * @var bool $cancelled
- * @var array<int, array{code:string, display_code:string, qr:?string, attendee:string, used:bool}> $tickets
+ * @var array<int, array{code:string, display_code:string, qr:?string, attendee:string, seat?:string, used:bool}> $tickets
  * @var string $pdf_url leeg als de zaak geen pdf-kaartjes aanbiedt
  */
 
@@ -59,6 +59,9 @@ if (! defined('ABSPATH')) {
                 <img src="<?php echo esc_attr($ticket['qr']); ?>" alt="" width="128" height="128">
             <?php endif; ?>
             <div>
+                <?php if ('' !== ($ticket['seat'] ?? '')) : ?>
+                    <div class="smoothentree-ticket__seat"><?php echo esc_html($ticket['seat']); ?></div>
+                <?php endif; ?>
                 <?php if ('' !== $ticket['attendee']) : ?>
                     <div><strong><?php echo esc_html($ticket['attendee']); ?></strong></div>
                 <?php endif; ?>

@@ -102,6 +102,7 @@ echo esc_html(sprintf(__('Door scan %s', 'smooth-entree'), $venue_name)); ?></ti
 <div id="verdict">
   <div class="mark" id="vMark"></div>
   <div class="who" id="vWho"></div>
+  <div class="seat" id="vSeat"></div>
   <div class="why" id="vWhy"></div>
   <button class="act" id="vClose"><?php esc_html_e('Next', 'smooth-entree'); ?></button>
 </div>

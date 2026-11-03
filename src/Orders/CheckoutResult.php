@@ -42,7 +42,7 @@ final class CheckoutResult
         }
 
         return match ($this->errorCode) {
-            'sold_out', 'not_enough_left' => 409,
+            'sold_out', 'not_enough_left', 'seat_taken', 'no_seats' => 409,
             'rate_limited' => 429,
             'event_cancelled', 'sales_closed' => 410,
             default => 400,

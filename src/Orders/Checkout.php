@@ -12,6 +12,9 @@ use SmoothEntree\Support\Uuid;
 use SmoothEntree\Tax\VatCalculator;
 use SmoothEntree\Tickets\Codes;
 use SmoothEntree\Tickets\Inventory;
+use SmoothEntree\Tickets\SeatPlan;
+use SmoothEntree\Tickets\Seats;
+use SmoothEntree\Tickets\SeatUnavailable;
 use SmoothEntree\Tickets\TicketTypeRepository;
 use SmoothEntree\Payments\PlatformFee;
 
@@ -36,7 +39,7 @@ final class Checkout
      *   event_id:int,
      *   items: array<int, array{ticket_type_id:int, qty:int, attendees?:array<int, array<string,mixed>>}>,
      *   buyer: array{name:string, email:string, phone?:string, marketing_optin?:bool},
-     *   locale?:string, source?:string
+     *   locale?:string, source?:string, seats?:array<int, string>
      * } $input
      */
     public function create(array $input): CheckoutResult
@@ -80,6 +83,12 @@ final class Checkout
             return $validation;
         }
 
+        $chosenSeats = $this->sanitizeSeats($input['seats'] ?? []);
+        $validation = $this->validateSeats($chosenSeats, $items, $eventId);
+        if ($validation instanceof CheckoutResult) {
+            return $validation;
+        }
+
         $lines = $this->applyLineFilter($this->buildLines($items, $types, $atDoor), $eventId, $items, $input);
         $totals = VatCalculator::calculate($lines);
 
@@ -99,9 +108,55 @@ final class Checkout
             $quantities[$item['ticket_type_id']] = ($quantities[$item['ticket_type_id']] ?? 0) + $item['qty'];
         }
 
+        /*
+         * Bij genummerde plaatsen kan een automatisch gekozen stoel net door
+         * een ander zijn vastgezet tussen kijken en vastzetten. Dan draait de
+         * hele bestelling terug en zoeken we opnieuw; de tweede keer ziet de
+         * zoektocht die stoel wel als bezet.
+         */
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $this->placeOrder($event, $eventId, $items, $types, $lines, $totals, $buyer, $locale, $quantities, $input, $chosenSeats);
+            } catch (SeatUnavailable $e) {
+                if (SeatUnavailable::RACE === $e->reason && $attempt < 3) {
+                    continue;
+                }
+
+                return $this->seatFailure($e, $types);
+            }
+        }
+    }
+
+    /**
+     * De bestelling zelf, in een transactie: voorraad, order, regels, kaartjes
+     * en stoelen lukken samen of niet.
+     *
+     * @param array<string, mixed> $event
+     * @param array<int, array{ticket_type_id:int, qty:int, attendees:array<int, array<string,mixed>>}> $items
+     * @param array<int, array<string, mixed>> $types
+     * @param array<int, array<string, mixed>> $lines
+     * @param array<string, mixed> $totals
+     * @param array<string, mixed> $buyer
+     * @param array<int, int> $quantities
+     * @param array<string, mixed> $input
+     * @param array<int, string> $chosenSeats
+     */
+    private function placeOrder(
+        array $event,
+        int $eventId,
+        array $items,
+        array $types,
+        array $lines,
+        array $totals,
+        array $buyer,
+        string $locale,
+        array $quantities,
+        array $input,
+        array $chosenSeats
+    ): CheckoutResult {
         try {
             return Db::transaction(
-                function () use ($event, $eventId, $items, $types, $lines, $totals, $buyer, $locale, $quantities, $input): CheckoutResult {
+                function () use ($event, $eventId, $items, $types, $lines, $totals, $buyer, $locale, $quantities, $input, $chosenSeats): CheckoutResult {
                     $reserved = Inventory::reserve($eventId, $quantities);
 
                     if (true !== $reserved) {
@@ -141,7 +196,11 @@ final class Checkout
                         ]
                     );
 
-                    $this->persistLinesAndTickets($orderId, $eventId, $items, $types, $lines, $totals);
+                    $created = $this->persistLinesAndTickets($orderId, $eventId, $items, $types, $lines, $totals);
+
+                    // Stoelen in dezelfde transactie: lukt er een niet, dan
+                    // draait ook de voorraad hierboven terug.
+                    Seats::assignNew($eventId, $orderId, $created, $chosenSeats);
 
                     return CheckoutResult::success(
                         $orderId,
@@ -157,6 +216,111 @@ final class Checkout
                 ['ticket_type_id' => $e->ticketTypeId, 'available' => $e->available]
             );
         }
+    }
+
+    /**
+     * Wat de gast hoort als een stoel niet lukt.
+     *
+     * @param array<int, array<string, mixed>> $types
+     */
+    private function seatFailure(SeatUnavailable $e, array $types): CheckoutResult
+    {
+        if (SeatUnavailable::NO_SEATS === $e->reason) {
+            $name = (string) ($types[$e->ticketTypeId]['name'] ?? '');
+
+            return CheckoutResult::failure(
+                'no_seats',
+                sprintf(
+                    /* translators: %s: ticket type name */
+                    __('There are not enough seats left for "%s" that can be assigned automatically. Choose your seats on the seating plan.', 'smooth-entree'),
+                    $name
+                ),
+                ['ticket_type_id' => $e->ticketTypeId, 'seats' => []]
+            );
+        }
+
+        return CheckoutResult::failure(
+            'seat_taken',
+            __('Someone else has just taken one of your seats. Choose another seat.', 'smooth-entree'),
+            ['ticket_type_id' => $e->ticketTypeId, 'seats' => $e->seats]
+        );
+    }
+
+    /**
+     * Gekozen stoelen uit de invoer: een lijst sleutels, elk maar een keer.
+     *
+     * @param mixed $raw
+     * @return array<int, string>
+     */
+    private function sanitizeSeats($raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($raw as $seat) {
+            if (! is_scalar($seat)) {
+                continue;
+            }
+
+            $seat = mb_substr(sanitize_text_field((string) $seat), 0, 60);
+            if ('' !== $seat) {
+                $out[$seat] = $seat;
+            }
+        }
+
+        return array_slice(array_values($out), 0, 200);
+    }
+
+    /**
+     * Klopt wat de gast op de plattegrond koos? Elke stoel bestaat, is te
+     * koop, hoort bij een kaartsoort uit het mandje, en per kaartsoort zijn er
+     * niet meer stoelen gekozen dan kaartjes. Minder mag: de rest wijzen we
+     * dan zelf toe.
+     *
+     * Of de stoel nog vrij is, zegt pas de database bij het vastzetten.
+     *
+     * @param array<int, string> $chosen
+     * @param array<int, array{ticket_type_id:int, qty:int}> $items
+     */
+    private function validateSeats(array $chosen, array $items, int $eventId): ?CheckoutResult
+    {
+        if (! $chosen) {
+            return null;
+        }
+
+        $plan = SeatPlan::forEvent($eventId);
+        $seats = null !== $plan ? SeatPlan::seats($plan) : [];
+
+        $qty = [];
+        foreach ($items as $item) {
+            $qty[$item['ticket_type_id']] = ($qty[$item['ticket_type_id']] ?? 0) + $item['qty'];
+        }
+
+        $perType = [];
+        foreach ($chosen as $key) {
+            $seat = $seats[$key] ?? null;
+
+            if (null === $seat || $seat['blocked'] || ! isset($qty[$seat['type']])) {
+                return CheckoutResult::failure(
+                    'unknown_seat',
+                    __('One of the chosen seats is not available. Choose your seats again.', 'smooth-entree'),
+                    ['seats' => [$key]]
+                );
+            }
+
+            $perType[$seat['type']] = ($perType[$seat['type']] ?? 0) + 1;
+
+            if ($perType[$seat['type']] > $qty[$seat['type']]) {
+                return CheckoutResult::failure(
+                    'too_many_seats',
+                    __('You chose more seats than tickets.', 'smooth-entree')
+                );
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -210,6 +374,7 @@ final class Checkout
      * @param array<int, array<string, mixed>> $types
      * @param array<int, array{qty:int, unit_price_cents:int, vat_rate:float, type:string, description:string, ticket_type_id:int|null}> $lines
      * @param array{lines: array<int, array{total_cents:int, vat_cents:int}>} $totals
+     * @return array<int, array{id:int, ticket_type_id:int}> de kaartjes die erbij kwamen
      */
     private function persistLinesAndTickets(
         int $orderId,
@@ -218,7 +383,9 @@ final class Checkout
         array $types,
         array $lines,
         array $totals
-    ): void {
+    ): array {
+        $created = [];
+
         foreach ($lines as $index => $line) {
             $lineId = $this->orders->insertLine(
                 [
@@ -246,7 +413,7 @@ final class Checkout
                 $attendeeName = isset($answers['name']) ? (string) $answers['name'] : null;
                 unset($answers['name']);
 
-                $this->tickets->insert(
+                $ticketId = $this->tickets->insert(
                     [
                         'order_id' => $orderId,
                         'order_line_id' => $lineId,
@@ -258,8 +425,12 @@ final class Checkout
                         'answers_json' => $answers ? (string) wp_json_encode($answers) : null,
                     ]
                 );
+
+                $created[] = ['id' => $ticketId, 'ticket_type_id' => (int) $line['ticket_type_id']];
             }
         }
+
+        return $created;
     }
 
     /**

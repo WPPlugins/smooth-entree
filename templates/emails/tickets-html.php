@@ -12,7 +12,7 @@
  * @var string $event_title
  * @var \DateTimeImmutable|null $event_start
  * @var string $event_url
- * @var array<int, array{code:string, display_code:string, cid:?string, attendee:string}> $tickets
+ * @var array<int, array{code:string, display_code:string, cid:?string, attendee:string, seat?:string}> $tickets
  * @var string $total
  * @var string $tickets_url
  * @var string $ics_url
@@ -137,6 +137,11 @@ if (! defined('ABSPATH')) {
                     );
                     ?>
                 </div>
+                <?php if ('' !== ($ticket['seat'] ?? '')) : ?>
+                    <div style="font-size:18px;font-weight:700;margin-top:2px;">
+                        <?php echo esc_html($ticket['seat']); ?>
+                    </div>
+                <?php endif; ?>
                 <?php if ('' !== $ticket['attendee']) : ?>
                     <div style="font-size:16px;font-weight:600;margin-top:2px;">
                         <?php echo esc_html($ticket['attendee']); ?>

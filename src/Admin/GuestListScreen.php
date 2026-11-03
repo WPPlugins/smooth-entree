@@ -111,11 +111,15 @@ final class GuestListScreen
             }
         );
 
+        // Een kolom voor de stoel, alleen als er stoelen zijn.
+        $seated = (bool) array_filter(array_column($rows, 'seat'));
+
         echo '<table class="widefat smoothentree-list"><thead><tr>';
         printf(
-            '<th class="vink">%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th>',
+            '<th class="vink">%s</th><th>%s</th>%s<th>%s</th><th>%s</th><th>%s</th>',
             esc_html__('Checked in', 'smooth-entree'),
             esc_html__('Name', 'smooth-entree'),
+            $seated ? '<th>' . esc_html__('Seat', 'smooth-entree') . '</th>' : '',
             esc_html__('Code', 'smooth-entree'),
             esc_html__('Order', 'smooth-entree'),
             esc_html__('Status', 'smooth-entree')
@@ -126,12 +130,13 @@ final class GuestListScreen
             $checkedIn = Clock::utcToLocal((string) $row['checked_in_at']);
 
             printf(
-                '<tr class="%s"><td class="vink">%s</td><td>%s</td><td><code>%s</code></td><td>%s</td><td>%s</td></tr>',
+                '<tr class="%s"><td class="vink">%s</td><td>%s</td>%s<td><code>%s</code></td><td>%s</td><td>%s</td></tr>',
                 'used' === $row['status'] ? 'is-binnen' : '',
                 'used' === $row['status'] && null !== $checkedIn
                     ? esc_html(wp_date('H:i', $checkedIn->getTimestamp()))
                     : '&#9744;',
                 esc_html((string) ($row['attendee_name'] ?: $row['buyer_name'])),
+                $seated ? '<td>' . esc_html(\SmoothEntree\Tickets\Seats::label($row)) . '</td>' : '',
                 esc_html(Codes::forDisplay((string) $row['code'])),
                 esc_html((string) $row['order_number']),
                 esc_html(\SmoothEntree\Orders\TicketStatus::label((string) $row['status']))

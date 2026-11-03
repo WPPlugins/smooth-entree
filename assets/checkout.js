@@ -22,7 +22,10 @@
   const totalEl = document.getElementById('smoothentree-total');
   const submit = document.getElementById('smoothentree-submit');
 
-  const state = { types: {}, fee: 0, currency: 'EUR', busy: false };
+  const seatsBox = document.getElementById('smoothentree-seats');
+
+  // picked: de stoelen die de gast op de plattegrond aanklikte, stoel => soort.
+  const state = { types: {}, fee: 0, currency: 'EUR', busy: false, seating: null, picked: new Map() };
 
   const money = (cents) =>
     new Intl.NumberFormat(document.documentElement.lang || 'nl-NL', {
@@ -156,6 +159,9 @@
         rows().forEach(lock);
       }
 
+      state.seating = data.seating || null;
+      renderSeats();
+      syncSteppers();
       recalc();
     } catch (e) {
       // Zonder voorraadgegevens toch laten kopen: de server controleert het
@@ -164,12 +170,223 @@
     }
   }
 
+  /* Plattegrond ------------------------------------------------------------
+
+     Alleen als het evenement genummerde plaatsen heeft. Een klik op een stoel
+     zet hem in de keuze; het aantal bij die kaartsoort volgt dan de keuze en
+     de plus en min gaan weg. Wie niets aanklikt, kiest gewoon een aantal en
+     krijgt van de server de beste stoelen naast elkaar. */
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  const typeOrder = () => rows().map((row) => parseInt(row.dataset.type, 10));
+  const zone = (typeId) => Math.max(0, typeOrder().indexOf(typeId)) % 6;
+
+  const buyable = (typeId) => {
+    const type = state.types[typeId];
+    return !!type && type.on_sale && !type.sold_out;
+  };
+
+  const seatName = (section, row, n) =>
+    section
+      ? cfg.i18n.sectionSeat.replace('%1$s', section).replace('%2$s', row).replace('%3$s', n)
+      : cfg.i18n.seat.replace('%1$s', row).replace('%2$s', n);
+
+  const pickedOf = (typeId) => [...state.picked.values()].filter((id) => id === typeId).length;
+
+  /** Het aantal bij een kaartsoort volgt de stoelen die gekozen zijn. */
+  function syncSteppers() {
+    if (!state.seating) return;
+
+    rows().forEach((row) => {
+      const typeId = parseInt(row.dataset.type, 10);
+      const input = row.querySelector('[data-qty]');
+      if (!input || input.disabled) return;
+
+      const count = pickedOf(typeId);
+      if (count > 0) {
+        row.classList.add('is-seated-picked');
+        input.readOnly = true;
+        input.value = count;
+      } else if (row.classList.contains('is-seated-picked')) {
+        row.classList.remove('is-seated-picked');
+        input.readOnly = false;
+        input.value = 0;
+      }
+    });
+  }
+
+  function renderSeats(focusKey) {
+    const seating = state.seating;
+
+    if (!seatsBox || !seating || !seating.rows || !seating.rows.length) {
+      if (seatsBox) seatsBox.hidden = true;
+      return;
+    }
+
+    const taken = new Set(seating.taken || []);
+
+    // Wat intussen door een ander is genomen, valt uit de keuze.
+    for (const [key, typeId] of state.picked) {
+      if (taken.has(key) || !buyable(typeId)) state.picked.delete(key);
+    }
+
+    seatsBox.hidden = false;
+    seatsBox.textContent = '';
+    seatsBox.append(el('h3', 'smoothentree-seats__title', cfg.i18n.seatsTitle));
+    seatsBox.append(el('p', 'smoothentree-seats__help', cfg.i18n.seatsHelp));
+
+    const map = el('div', 'smoothentree-seatmap');
+    map.append(el('div', 'smoothentree-seatmap__stage', cfg.i18n.stage));
+
+    let section = null;
+    const zones = new Set();
+    let wheelchairs = false;
+
+    seating.rows.forEach((row) => {
+      if (row.section !== section) {
+        section = row.section;
+        if (section) map.append(el('div', 'smoothentree-seatmap__section', section));
+      }
+
+      const line = el('div', 'smoothentree-seatmap__row');
+      line.append(el('span', 'smoothentree-seatmap__label', row.label));
+
+      row.seats.forEach((seat) => {
+        if (!seat.key) {
+          // Een stoel die niet verkocht wordt: een lege plek, zodat de rest
+          // van de rij op zijn plaats blijft.
+          line.append(el('span', 'smoothentree-seatmap__gap'));
+        } else {
+          const button = el('button', 'smoothentree-seat', String(seat.n));
+          button.type = 'button';
+          button.dataset.seat = seat.key;
+          button.dataset.seatType = String(seat.type);
+          button.style.setProperty('--zone', `var(--smoothentree-zone-${zone(seat.type)})`);
+
+          const type = state.types[seat.type];
+          const isTaken = taken.has(seat.key) || !buyable(seat.type);
+          const isPicked = state.picked.has(seat.key);
+          const parts = [seatName(row.section, row.label, seat.n)];
+
+          if (seat.wheelchair) {
+            button.classList.add('is-wheelchair');
+            parts.push(cfg.i18n.wheelchair);
+            wheelchairs = true;
+          }
+          if (isTaken) {
+            button.classList.add('is-taken');
+            button.disabled = true;
+            parts.push(cfg.i18n.taken);
+          } else if (type) {
+            parts.push(`${type.name}, ${type.price}`);
+            zones.add(seat.type);
+          }
+          if (isPicked) {
+            button.classList.add('is-picked');
+            parts.push(cfg.i18n.yourChoice);
+          }
+
+          button.setAttribute('aria-pressed', isPicked ? 'true' : 'false');
+          button.setAttribute('aria-label', parts.join(', '));
+          button.title = parts.join(', ');
+          line.append(button);
+        }
+
+        if (seat.aisle) line.append(el('span', 'smoothentree-seatmap__aisle'));
+      });
+
+      line.append(el('span', 'smoothentree-seatmap__label', row.label));
+      map.append(line);
+    });
+
+    const scroll = el('div', 'smoothentree-seatmap__scroll');
+    scroll.append(map);
+    seatsBox.append(scroll);
+
+    const legend = el('ul', 'smoothentree-seatmap__legend');
+    typeOrder()
+      .filter((id) => zones.has(id))
+      .forEach((id) => {
+        const item = el('li', '', `${state.types[id].name} (${state.types[id].price})`);
+        const dot = el('span', 'smoothentree-seat smoothentree-seat--dot');
+        dot.style.setProperty('--zone', `var(--smoothentree-zone-${zone(id)})`);
+        item.prepend(dot);
+        legend.append(item);
+      });
+    const extra = [['is-picked', cfg.i18n.yourChoice], ['is-taken', cfg.i18n.taken]];
+    if (wheelchairs) extra.splice(1, 0, ['is-wheelchair', cfg.i18n.wheelchair]);
+    extra.forEach(([cls, label]) => {
+      const item = el('li', '', label);
+      item.prepend(el('span', `smoothentree-seat smoothentree-seat--dot ${cls}`));
+      legend.append(item);
+    });
+    seatsBox.append(legend);
+
+    if (state.picked.size) {
+      const names = [];
+      seating.rows.forEach((row) =>
+        row.seats.forEach((seat) => {
+          if (seat.key && state.picked.has(seat.key)) names.push(seatName(row.section, row.label, seat.n));
+        }),
+      );
+      const picked = el('p', 'smoothentree-seats__picked', cfg.i18n.picked.replace('%s', names.join('; ')));
+      const clear = el('button', 'smoothentree-seats__clear', cfg.i18n.clear);
+      clear.type = 'button';
+      clear.dataset.seatClear = '1';
+      picked.append(clear);
+      seatsBox.append(picked);
+    }
+
+    if (focusKey) {
+      const again = seatsBox.querySelector(`[data-seat="${CSS.escape(focusKey)}"]`);
+      if (again) again.focus();
+    }
+  }
+
+  seatsBox?.addEventListener('click', (event) => {
+    if (event.target.closest('[data-seat-clear]')) {
+      state.picked.clear();
+      syncSteppers();
+      renderSeats();
+      recalc();
+      return;
+    }
+
+    const button = event.target.closest('[data-seat]');
+    if (!button || button.disabled) return;
+
+    const key = button.dataset.seat;
+    const typeId = parseInt(button.dataset.seatType, 10);
+
+    if (state.picked.has(key)) {
+      state.picked.delete(key);
+    } else {
+      const max = state.types[typeId] ? state.types[typeId].max : 10;
+      if (pickedOf(typeId) >= max) {
+        show(cfg.i18n.maxSeats.replace('%d', max), 'warn');
+        return;
+      }
+      state.picked.set(key, typeId);
+    }
+
+    show('');
+    syncSteppers();
+    renderSeats(key);
+    recalc();
+  });
+
   root.addEventListener('click', (event) => {
     const step = event.target.closest('[data-step]');
     if (!step) return;
 
     const input = step.closest('.smoothentree-buy__type').querySelector('[data-qty]');
-    if (!input || input.disabled) return;
+    if (!input || input.disabled || input.readOnly) return;
 
     const delta = parseInt(step.dataset.step, 10);
 
@@ -218,6 +435,7 @@
           event_id: eventId,
           items,
           buyer: { name, email },
+          seats: [...state.picked.keys()],
           website: value('smoothentree-website'),
           locale: document.documentElement.lang || '',
         }),

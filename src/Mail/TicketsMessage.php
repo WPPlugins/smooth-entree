@@ -77,7 +77,11 @@ final class TicketsMessage
                 'event_url' => (string) get_permalink($eventId),
                 'note' => (string) get_post_meta($eventId, '_smoothentree_mail_note', true),
                 'codes' => array_map(
-                    static fn (array $t): array => ['code' => (string) $t['code'], 'attendee' => (string) ($t['attendee_name'] ?? '')],
+                    static fn (array $t): array => [
+                        'code' => (string) $t['code'],
+                        'attendee' => (string) ($t['attendee_name'] ?? ''),
+                        'seat' => \SmoothEntree\Tickets\Seats::label($t),
+                    ],
                     $tickets
                 ),
                 'tickets_url' => $this->ticketsUrl($order),
@@ -152,6 +156,7 @@ final class TicketsMessage
                 'display_code' => Codes::forDisplay($code),
                 'cid' => null !== $path ? $cid : null,
                 'attendee' => $ticket['attendee'],
+                'seat' => (string) ($ticket['seat'] ?? ''),
             ];
         }
 

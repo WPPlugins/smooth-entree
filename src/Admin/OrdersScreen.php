@@ -750,13 +750,17 @@ final class OrdersScreen
         echo '<h2>' . esc_html__('Tickets', 'smooth-entree') . '</h2>';
         echo '<table class="widefat striped"><tbody>';
 
+        $seatPlan = \SmoothEntree\Tickets\SeatPlan::forEvent((int) $order['event_id']);
+        $seatedTypes = \SmoothEntree\Tickets\SeatPlan::seatedTypes($seatPlan);
+
         foreach ($tickets as $ticket) {
             $checkedIn = Clock::utcToLocal((string) $ticket['checked_in_at']);
 
             printf(
-                '<tr><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>',
+                '<tr><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                 esc_html(Codes::forDisplay((string) $ticket['code'])),
                 esc_html((string) ($ticket['attendee_name'] ?? '')),
+                $this->seatCell($ticket, $seatedTypes), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- seatCell escapet alles zelf.
                 esc_html(TicketStatus::label((string) $ticket['status'])),
                 esc_html(null !== $checkedIn ? wp_date('j M H:i', $checkedIn->getTimestamp()) : '')
             );
@@ -944,10 +948,75 @@ final class OrdersScreen
         echo '</form>';
     }
 
+    /**
+     * De stoel van een kaartje, met een keuzelijst om de gast te verplaatsen:
+     * een stel dat toch naast elkaar wil, of iemand die niet goed ter been is.
+     * Alleen bij een kaartje dat meetelt; een terugbetaald kaartje laat
+     * alleen zien waar het zat.
+     *
+     * @param array<string, mixed> $ticket
+     * @param array<int, int> $seatedTypes
+     */
+    private function seatCell(array $ticket, array $seatedTypes): string
+    {
+        $label = \SmoothEntree\Tickets\Seats::label($ticket);
+        $active = in_array((string) $ticket['status'], [TicketStatus::VALID, TicketStatus::USED, TicketStatus::PENDING], true);
+
+        if (! $active || ! in_array((int) $ticket['ticket_type_id'], $seatedTypes, true)) {
+            return esc_html($label);
+        }
+
+        $free = \SmoothEntree\Tickets\Seats::freeFor((int) $ticket['event_id'], (int) $ticket['ticket_type_id']);
+
+        if ('' === $label) {
+            $label = __('no seat', 'smooth-entree');
+        }
+
+        if (! $free) {
+            return esc_html($label);
+        }
+
+        ob_start();
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="smoothentree-inline-form">';
+        Menu::printFormFields('order_move_seat');
+        printf('<input type="hidden" name="order_id" value="%d"><input type="hidden" name="ticket_id" value="%d">', (int) $ticket['order_id'], (int) $ticket['id']);
+        printf('<strong>%s</strong> ', esc_html($label));
+        printf('<select name="seat" aria-label="%s"><option value="">%s</option>', esc_attr__('Move to seat', 'smooth-entree'), esc_html__('Move to...', 'smooth-entree'));
+        foreach ($free as $key => $name) {
+            printf('<option value="%s">%s</option>', esc_attr($key), esc_html($name));
+        }
+        echo '</select> <button class="button button-small">' . esc_html__('Move', 'smooth-entree') . '</button></form>';
+
+        return (string) ob_get_clean();
+    }
+
     /** Verwerkt de formulieren van dit scherm. */
     public function handle(string $task): string
     {
         $orderId = isset($_POST['order_id']) ? (int) $_POST['order_id'] : 0;
+
+        if ('order_move_seat' === $task) {
+            // phpcs:disable WordPress.Security.NonceVerification.Missing -- Menu controleert de nonce voordat het een order_-taak doorgeeft.
+            $ticketId = isset($_POST['ticket_id']) ? (int) $_POST['ticket_id'] : 0;
+            $seat = isset($_POST['seat']) ? sanitize_text_field((string) wp_unslash($_POST['seat'])) : '';
+            // phpcs:enable WordPress.Security.NonceVerification.Missing
+            $ticket = (new \SmoothEntree\Orders\TicketRepository())->find($ticketId);
+
+            if (null === $ticket || (int) $ticket['order_id'] !== $orderId || '' === $seat) {
+                return Menu::notice('smoothentree-orders', __('Choose a seat first.', 'smooth-entree'), 'error', ['order' => $orderId]);
+            }
+
+            $error = \SmoothEntree\Tickets\Seats::move($ticketId, $seat);
+
+            return Menu::notice(
+                'smoothentree-orders',
+                '' === $error
+                    ? __('The guest has a new seat. Send the tickets again so the email shows it.', 'smooth-entree')
+                    : __('That seat is no longer free. Choose another one.', 'smooth-entree'),
+                '' === $error ? 'success' : 'error',
+                ['order' => $orderId]
+            );
+        }
 
         if ('order_refund' === $task) {
             $ticketIds = array_map('absint', (array) wp_unslash($_POST['tickets'] ?? []));

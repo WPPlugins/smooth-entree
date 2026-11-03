@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Smooth Entree 0.3.0\n"
+"Project-Id-Version: Smooth Entree 0.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-13T22:41:06+00:00\n"
+"POT-Creation-Date: 2026-11-03T08:06:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smooth-entree\n"
@@ -95,7 +95,7 @@ msgid "Their places are reserved. They get a payment link by email as soon as pa
 msgstr ""
 
 #: src/Admin/Dashboard.php:134
-#: src/Admin/OrdersScreen.php:1064
+#: src/Admin/OrdersScreen.php:1133
 msgid "pays at the door"
 msgstr ""
 
@@ -104,7 +104,7 @@ msgid "payment link sent"
 msgstr ""
 
 #: src/Admin/Dashboard.php:135
-#: src/Admin/OrdersScreen.php:1064
+#: src/Admin/OrdersScreen.php:1133
 msgid "waiting to pay"
 msgstr ""
 
@@ -144,13 +144,13 @@ msgstr ""
 #: src/Admin/Dashboard.php:201
 #: src/Events/ListColumns.php:50
 #: src/Events/ListColumns.php:58
-#: src/Events/MetaBoxes.php:291
+#: src/Events/MetaBoxes.php:292
 msgid "Sold"
 msgstr ""
 
 #: src/Admin/Dashboard.php:202
 #: src/Admin/Export.php:329
-#: src/Admin/GuestListScreen.php:117
+#: src/Admin/GuestListScreen.php:120
 msgid "Checked in"
 msgstr ""
 
@@ -220,11 +220,11 @@ msgstr ""
 #: src/Admin/DevicesScreen.php:95
 #: src/Admin/Export.php:254
 #: src/Admin/Export.php:325
-#: src/Admin/GuestListScreen.php:118
-#: src/Admin/GuestListScreen.php:167
-#: src/Events/MetaBoxes.php:286
+#: src/Admin/GuestListScreen.php:121
+#: src/Admin/GuestListScreen.php:172
+#: src/Events/MetaBoxes.php:287
 #: src/Privacy/Retention.php:154
-#: templates/event/ticket-types.php:134
+#: templates/event/ticket-types.php:137
 msgid "Name"
 msgstr ""
 
@@ -234,7 +234,7 @@ msgstr ""
 
 #: src/Admin/DevicesScreen.php:97
 #: src/Admin/Export.php:260
-#: src/Admin/GuestListScreen.php:121
+#: src/Admin/GuestListScreen.php:125
 #: src/Admin/OrdersScreen.php:114
 #: src/Events/MetaBoxes.php:118
 #: src/Privacy/Retention.php:158
@@ -243,7 +243,7 @@ msgstr ""
 
 #: src/Admin/DevicesScreen.php:108
 #: src/Admin/ImportScreen.php:57
-#: src/Admin/OrdersScreen.php:1074
+#: src/Admin/OrdersScreen.php:1143
 msgid "not yet"
 msgstr ""
 
@@ -280,7 +280,7 @@ msgstr ""
 #: src/Admin/Export.php:40
 #: src/Admin/GuestListScreen.php:41
 #: src/Admin/Menu.php:158
-#: src/Admin/OrdersScreen.php:860
+#: src/Admin/OrdersScreen.php:864
 #: src/Admin/SettingsScreen.php:232
 #: src/Events/Duplicate.php:82
 #: src/Payments/Connect/ProviderConnect.php:306
@@ -308,7 +308,7 @@ msgid "Number of tickets"
 msgstr ""
 
 #: src/Admin/Export.php:162
-#: src/Admin/Export.php:453
+#: src/Admin/Export.php:457
 #: src/Admin/ImportScreen.php:43
 #: src/Admin/Menu.php:55
 #: src/Admin/OrdersScreen.php:72
@@ -322,7 +322,7 @@ msgstr ""
 
 #: src/Admin/Export.php:164
 #: src/Admin/Export.php:258
-#: src/Events/MetaBoxes.php:288
+#: src/Events/MetaBoxes.php:289
 msgid "VAT"
 msgstr ""
 
@@ -334,7 +334,7 @@ msgstr ""
 #: src/Admin/Export.php:257
 #: src/Admin/OrdersScreen.php:730
 #: src/Frontend/EventTemplate.php:90
-#: templates/event/ticket-types.php:151
+#: templates/event/ticket-types.php:154
 msgid "Total"
 msgstr ""
 
@@ -380,7 +380,7 @@ msgstr ""
 
 #: src/Admin/Export.php:256
 #: src/Admin/OrdersScreen.php:304
-#: src/Events/MetaBoxes.php:289
+#: src/Events/MetaBoxes.php:290
 msgid "Quantity"
 msgstr ""
 
@@ -389,30 +389,35 @@ msgid "Payment method"
 msgstr ""
 
 #: src/Admin/Export.php:326
-#: src/Admin/GuestListScreen.php:119
+#: src/Admin/GuestListScreen.php:123
 msgid "Code"
 msgstr ""
 
 #: src/Admin/Export.php:327
-#: src/Admin/GuestListScreen.php:120
-#: src/Admin/GuestListScreen.php:170
+#: src/Admin/GuestListScreen.php:124
+#: src/Admin/GuestListScreen.php:175
 #: src/Admin/OrdersScreen.php:716
 msgid "Order"
 msgstr ""
 
-#: src/Admin/Export.php:358
+#: src/Admin/Export.php:332
+#: src/Admin/GuestListScreen.php:122
+msgid "Seat"
+msgstr ""
+
+#: src/Admin/Export.php:362
 msgid "Could not create the file."
 msgstr ""
 
-#: src/Admin/Export.php:452
+#: src/Admin/Export.php:456
 msgid "VAT per rate"
 msgstr ""
 
-#: src/Admin/Export.php:454
+#: src/Admin/Export.php:458
 msgid "Guest list (CSV)"
 msgstr ""
 
-#: src/Admin/Export.php:463
+#: src/Admin/Export.php:467
 msgid "Print guest list"
 msgstr ""
 
@@ -623,23 +628,23 @@ msgstr ""
 msgid "No tickets sold yet."
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:158
+#: src/Admin/GuestListScreen.php:163
 #: src/Scan/AppRoute.php:170
 #: templates/scan/app.php:76
 msgid "To pay at the door"
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:160
+#: src/Admin/GuestListScreen.php:165
 msgid "These guests could not pay online because of a fault at the payment service. Their place is reserved: collect the amount, then mark the order as paid."
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:166
+#: src/Admin/GuestListScreen.php:171
 #: src/Orders/OrderStatus.php:34
 msgid "Paid"
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:168
-#: src/Admin/GuestListScreen.php:186
+#: src/Admin/GuestListScreen.php:173
+#: src/Admin/GuestListScreen.php:191
 #: src/Admin/OrdersScreen.php:750
 #: src/Events/MetaBoxes.php:84
 #: src/Import/ImportReport.php:57
@@ -647,7 +652,7 @@ msgstr ""
 msgid "Tickets"
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:169
+#: src/Admin/GuestListScreen.php:174
 #: src/Admin/OrdersScreen.php:113
 #: src/Privacy/Retention.php:157
 msgid "Amount"
@@ -814,7 +819,7 @@ msgid "General"
 msgstr ""
 
 #: src/Admin/HealthScreen.php:247
-#: templates/event/ticket-types.php:139
+#: templates/event/ticket-types.php:142
 msgid "Email address"
 msgstr ""
 
@@ -1091,7 +1096,7 @@ msgid "Number"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:111
-#: src/Admin/OrdersScreen.php:771
+#: src/Admin/OrdersScreen.php:775
 msgid "Guest"
 msgstr ""
 
@@ -1163,7 +1168,7 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:306
 #: src/Admin/OrdersScreen.php:580
-#: src/Scan/RestController.php:378
+#: src/Scan/RestController.php:380
 msgid "At the door"
 msgstr ""
 
@@ -1205,7 +1210,7 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:383
 #: src/Frontend/EventTemplate.php:91
-#: src/Frontend/EventTemplate.php:166
+#: src/Frontend/EventTemplate.php:181
 msgid "Free"
 msgstr ""
 
@@ -1265,17 +1270,17 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:601
 #: src/Scan/RestController.php:173
-#: src/Scan/RestController.php:398
+#: src/Scan/RestController.php:400
 msgid "The sale could not be recorded."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:611
-#: src/Scan/RestController.php:408
+#: src/Scan/RestController.php:410
 msgid "At the door, cash"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:612
-#: src/Scan/RestController.php:409
+#: src/Scan/RestController.php:411
 msgid "At the door, card"
 msgstr ""
 
@@ -1301,7 +1306,7 @@ msgid "in progress"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:672
-#: src/Admin/OrdersScreen.php:1078
+#: src/Admin/OrdersScreen.php:1147
 msgid "failed"
 msgstr ""
 
@@ -1318,95 +1323,123 @@ msgstr ""
 msgid "of which VAT"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:784
+#: src/Admin/OrdersScreen.php:788
 #: src/Cli/SelfTest.php:251
 msgid "Payment"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:797
+#: src/Admin/OrdersScreen.php:801
 msgid "Refunds"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:819
+#: src/Admin/OrdersScreen.php:823
 msgid "Ticket delivery"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:823
+#: src/Admin/OrdersScreen.php:827
 msgid "Email status:"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:827
+#: src/Admin/OrdersScreen.php:831
 msgid "This link works without logging in. Handy to send through a messaging app if the email does not arrive."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:837
+#: src/Admin/OrdersScreen.php:841
 msgid "Email tickets (again)"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:850
+#: src/Admin/OrdersScreen.php:854
 msgid "Open the tickets as a PDF"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:868
-#: src/Frontend/MyTicketsPage.php:151
+#: src/Admin/OrdersScreen.php:872
+#: src/Frontend/MyTicketsPage.php:152
 msgid "There are no valid tickets for this order."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:900
-#: src/Admin/OrdersScreen.php:943
+#: src/Admin/OrdersScreen.php:904
+#: src/Admin/OrdersScreen.php:947
 #: src/Cli/SelfTest.php:411
 msgid "Refund"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:905
+#: src/Admin/OrdersScreen.php:909
 msgid "Choose what to refund. Ticking nothing means the whole order."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:918
+#: src/Admin/OrdersScreen.php:922
 msgid "(already checked in)"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:924
+#: src/Admin/OrdersScreen.php:928
 msgid "Reason (for yourself)"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:928
+#: src/Admin/OrdersScreen.php:932
 msgid "Tickets back on sale"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:935
+#: src/Admin/OrdersScreen.php:939
 msgid "For a guest who is already inside: on means their place becomes free and their ticket no longer works at the door. Off means they stay and keep their place."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:940
+#: src/Admin/OrdersScreen.php:944
 msgid "You do not get the payment provider's transaction costs back; those stay with the venue."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:987
+#: src/Admin/OrdersScreen.php:972
+msgid "no seat"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:984
+msgid "Move to seat"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:984
+msgid "Move to..."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:988
+msgid "Move"
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:1006
+msgid "Choose a seat first."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:1014
+msgid "The guest has a new seat. Send the tickets again so the email shows it."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:1015
+msgid "That seat is no longer free. Choose another one."
+msgstr ""
+
+#: src/Admin/OrdersScreen.php:1056
 msgid "Refund started. Refresh the page to see the progress."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:1010
+#: src/Admin/OrdersScreen.php:1079
 msgid "Email sent."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:1011
+#: src/Admin/OrdersScreen.php:1080
 msgid "Sending failed. Check the Health screen to see what is wrong with email."
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:1075
+#: src/Admin/OrdersScreen.php:1144
 msgid "queued"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:1076
+#: src/Admin/OrdersScreen.php:1145
 msgid "sent"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:1077
+#: src/Admin/OrdersScreen.php:1146
 msgid "delivered"
 msgstr ""
 
-#: src/Admin/OrdersScreen.php:1079
+#: src/Admin/OrdersScreen.php:1148
 msgid "bounced"
 msgstr ""
 
@@ -1443,6 +1476,7 @@ msgid "Choose logo"
 msgstr ""
 
 #: src/Admin/SettingsScreen.php:101
+#: src/Events/SeatPlanBox.php:138
 msgid "Remove"
 msgstr ""
 
@@ -1600,7 +1634,7 @@ msgid "One is enough. If you want to switch, choose the other one here; the conn
 msgstr ""
 
 #: src/Admin/SettingsScreen.php:347
-#: src/Orders/Checkout.php:473
+#: src/Orders/Checkout.php:644
 msgid "Smooth Entree service fee"
 msgstr ""
 
@@ -1850,7 +1884,7 @@ msgstr ""
 
 #. translators: %s: comma-separated list of missing database tables
 #: src/Cli/SelfTest.php:151
-msgid "all eleven present"
+msgid "all present"
 msgstr ""
 
 #: src/Cli/SelfTest.php:156
@@ -2066,7 +2100,7 @@ msgstr ""
 
 #. translators: %s: time the doors open
 #: src/Events/IcsRoute.php:251
-#: src/Tickets/TicketPdf.php:259
+#: src/Tickets/TicketPdf.php:260
 #, php-format
 msgid "Doors open at %s."
 msgstr ""
@@ -2238,54 +2272,62 @@ msgstr ""
 msgid "Only the dates I click"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:280
+#: src/Events/MetaBoxes.php:281
 msgid "Leave the price at 0 for a free event that guests still need to reserve for."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:287
+#: src/Events/MetaBoxes.php:288
 msgid "Price"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:290
+#: src/Events/MetaBoxes.php:291
 msgid "On sale until"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:292
+#: src/Events/MetaBoxes.php:293
 msgid "Visible"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:325
+#: src/Events/MetaBoxes.php:326
 msgid "For example: presale"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:327
+#: src/Events/MetaBoxes.php:328
 msgid "Line below it on the site, optional"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:351
+#. translators: %d: number of seats in this ticket type.
+#: src/Events/MetaBoxes.php:356
+#, php-format
+msgid "%d seat"
+msgid_plural "%d seats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Events/MetaBoxes.php:363
 msgid "unlimited"
 msgstr ""
 
 #. translators: %d: number of tickets available
-#: src/Events/MetaBoxes.php:383
+#: src/Events/MetaBoxes.php:396
 #, php-format
 msgid "(%d left)"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:395
+#: src/Events/MetaBoxes.php:408
 msgid "on the site"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:403
+#: src/Events/MetaBoxes.php:416
 msgid "Untick \"on the site\" for a guest list: you can still assign the ticket from the admin screen, but it is not on sale."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:406
+#: src/Events/MetaBoxes.php:419
 msgid "\"On sale until\" may stay empty: online sales then run until the start. Selling at the door is still possible after that."
 msgstr ""
 
 #. translators: %s: date and time written out in full
-#: src/Events/MetaBoxes.php:612
+#: src/Events/MetaBoxes.php:625
 #, php-format
 msgid "That is %s."
 msgstr ""
@@ -2336,6 +2378,171 @@ msgstr ""
 msgid "Postponed"
 msgstr ""
 
+#: src/Events/SeatPlanBox.php:42
+msgid "Numbered seats"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:76
+#: src/Frontend/EventTemplate.php:103
+msgid "Stage"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:77
+#: src/Events/SeatPlanBox.php:131
+msgid "Row"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:78
+msgid "Add a row"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:79
+msgid "sold"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:80
+msgid "not for sale"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:81
+#: src/Frontend/EventTemplate.php:109
+#: src/Tickets/Seats.php:417
+msgid "wheelchair space"
+msgstr ""
+
+#. translators: %d: number of seats
+#: src/Events/SeatPlanBox.php:83
+#, php-format
+msgid "Seats for sale: %d"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:84
+msgid "Add a row to see the seating plan."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:85
+msgid "Click a seat to set it to not for sale, then wheelchair space, then back."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:110
+msgid "For a theatre or concert hall with numbered rows. Each row belongs to a ticket type, which sets its price. Guests pick their seats on a seating plan, or get the best seats next to each other. Leave this empty for an event where people walk in."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:113
+msgid "Choose a ticket type"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:119
+msgid "First add a ticket type above and save. Then you can link rows to it."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:130
+msgid "Section"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:132
+msgid "Seats"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:133
+msgid "First number"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:134
+#: src/Events/SeatPlanBox.php:177
+msgid "Ticket type"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:135
+msgid "Aisle after seat"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:136
+msgid "Not for sale"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:137
+msgid "Wheelchair spaces"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:161
+msgid "Put the row closest to the stage first. Seat numbers can be a list or a range, for example 1, 2 or 11-14. \"Right to left\" numbers the row from the other side, as seen from the stage."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:165
+msgid "Add several rows at once"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:171
+msgid "Rows from"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:172
+msgid "to"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:173
+msgid "with seats per row"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:175
+msgid "in section (optional)"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:182
+msgid "Add these rows"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:183
+msgid "Letters (A to H) or numbers (1 to 12). Without JavaScript the rows are added when you save."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:211
+msgid "right to left"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:235
+msgid "Remove this row"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:244
+msgid "Saved layouts"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:245
+msgid "Save this hall once and use it again for the next performance. Ticket types are matched by name; a missing one is added with the saved price."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:248
+msgid "Use a saved layout"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:252
+msgid "Replaces the rows above when you save."
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:254
+msgid "Delete a saved layout"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:264
+msgid "Save these rows as a layout named"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:265
+msgid "For example: Main hall"
+msgstr ""
+
+#: src/Events/SeatPlanBox.php:266
+msgid "A layout with the same name is updated."
+msgstr ""
+
+#. translators: %s: list of seats, such as "Row A, seat 3"
+#: src/Events/SeatPlanBox.php:319
+#, php-format
+msgid "The seating plan was not saved: these seats are sold, so they must stay for sale in the same ticket type: %s"
+msgstr ""
+
 #: src/Frontend/Agenda.php:81
 msgid "Calendar"
 msgstr ""
@@ -2362,7 +2569,7 @@ msgid "Something went wrong. Please try again."
 msgstr ""
 
 #: src/Frontend/EventTemplate.php:94
-#: src/Orders/Checkout.php:74
+#: src/Orders/Checkout.php:77
 msgid "Choose a ticket first."
 msgstr ""
 
@@ -2371,7 +2578,7 @@ msgid "Sales are closed."
 msgstr ""
 
 #: src/Frontend/EventTemplate.php:96
-#: templates/event/ticket-types.php:156
+#: templates/event/ticket-types.php:159
 msgid "Continue to payment"
 msgstr ""
 
@@ -2390,16 +2597,62 @@ msgstr ""
 msgid "+ %s service fee"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:135
-#: src/Orders/Checkout.php:54
+#: src/Frontend/EventTemplate.php:101
+msgid "Choose your seats"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:102
+msgid "Tap the seats you want. Or only choose the number of tickets: then you get the best seats next to each other."
+msgstr ""
+
+#. translators: 1: row name, such as B, 2: seat number
+#: src/Frontend/EventTemplate.php:105
+#: src/Tickets/Seats.php:466
+#, php-format
+msgid "Row %1$s, seat %2$s"
+msgstr ""
+
+#. translators: 1: section of the hall, such as Balcony, 2: row name, such as B, 3: seat number
+#: src/Frontend/EventTemplate.php:107
+#: src/Tickets/Seats.php:470
+#, php-format
+msgid "%1$s, row %2$s, seat %3$s"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:108
+msgid "taken"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:110
+msgid "your choice"
+msgstr ""
+
+#. translators: %s: list of seats
+#: src/Frontend/EventTemplate.php:112
+#, php-format
+msgid "Your seats: %s"
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:113
+msgid "Clear choice"
+msgstr ""
+
+#. translators: %d: maximum number of tickets
+#: src/Frontend/EventTemplate.php:115
+#, php-format
+msgid "You can choose at most %d seats of this kind."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:150
+#: src/Orders/Checkout.php:57
 msgid "This event has been cancelled."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:138
+#: src/Frontend/EventTemplate.php:153
 msgid "This event has been postponed. The new date will follow."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:139
+#: src/Frontend/EventTemplate.php:154
 msgid "Ticket sales are closed."
 msgstr ""
 
@@ -2411,42 +2664,42 @@ msgstr ""
 msgid "This link is no longer valid."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:147
+#: src/Frontend/MyTicketsPage.php:148
 msgid "This order has not been paid yet."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:148
+#: src/Frontend/MyTicketsPage.php:149
 msgid "This reservation has expired."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:149
+#: src/Frontend/MyTicketsPage.php:150
 msgid "This order has been refunded."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:150
+#: src/Frontend/MyTicketsPage.php:151
 msgid "This order has been cancelled."
 msgstr ""
 
-#: src/Frontend/Rest/RestRoutes.php:154
+#: src/Frontend/Rest/RestRoutes.php:178
 msgid "Wait a moment and try again."
 msgstr ""
 
-#: src/Frontend/Rest/RestRoutes.php:231
+#: src/Frontend/Rest/RestRoutes.php:256
 msgid "The payment could not be created."
 msgstr ""
 
-#: src/Frontend/Rest/RestRoutes.php:316
+#: src/Frontend/Rest/RestRoutes.php:341
 msgid "Paying is still not possible. Your place stays reserved, and you will get an email as soon as it works again."
 msgstr ""
 
 #. translators: 1: date, 2: time
-#: src/Frontend/Rest/RestRoutes.php:407
+#: src/Frontend/Rest/RestRoutes.php:433
 #, php-format
 msgid "%1$s at %2$s"
 msgstr ""
 
 #. translators: %s: time the doors open
-#: src/Frontend/Rest/RestRoutes.php:422
+#: src/Frontend/Rest/RestRoutes.php:448
 #: templates/emails/changed-html.php:60
 #: templates/emails/changed-text.php:50
 #: templates/event/ticket-types.php:51
@@ -2498,7 +2751,7 @@ msgstr ""
 
 #: src/Frontend/ThankYouPage.php:69
 #: src/Scan/AppRoute.php:147
-#: templates/checkout/my-tickets.php:67
+#: templates/checkout/my-tickets.php:70
 msgid "Already scanned"
 msgstr ""
 
@@ -2512,14 +2765,14 @@ msgstr ""
 
 #. translators: %s: order number
 #: src/Frontend/ThankYouPage.php:73
-#: templates/checkout/my-tickets.php:78
+#: templates/checkout/my-tickets.php:81
 #, php-format
 msgid "Order %s"
 msgstr ""
 
 #: src/Frontend/ThankYouPage.php:74
 #: templates/checkout/my-tickets.php:31
-#: templates/emails/tickets-html.php:166
+#: templates/emails/tickets-html.php:171
 #: templates/event/ticket-types.php:58
 msgid "Add to calendar"
 msgstr ""
@@ -2866,34 +3119,34 @@ msgstr ""
 msgid "Choose an email service (Postmark or Resend). Then you can also see whether an email arrived."
 msgstr ""
 
-#: src/Mail/TicketsMessage.php:101
-#: src/Tickets/TicketPdf.php:103
+#: src/Mail/TicketsMessage.php:105
+#: src/Tickets/TicketPdf.php:104
 msgid "Sample Guest"
 msgstr ""
 
-#: src/Mail/TicketsMessage.php:113
-#: src/Tickets/TicketPdf.php:98
+#: src/Mail/TicketsMessage.php:117
+#: src/Tickets/TicketPdf.php:99
 msgid "Sample event"
 msgstr ""
 
 #. translators: 1: event name, 2: date
-#: src/Mail/TicketsMessage.php:173
+#: src/Mail/TicketsMessage.php:178
 #, php-format
 msgid "Reminder: %1$s on %2$s"
 msgstr ""
 
 #. translators: 1: event name, 2: date
-#: src/Mail/TicketsMessage.php:179
+#: src/Mail/TicketsMessage.php:184
 #, php-format
 msgid "Your tickets for %1$s on %2$s"
 msgstr ""
 
-#: src/Mail/TicketsMessage.php:191
+#: src/Mail/TicketsMessage.php:196
 msgid "See you soon. Your tickets are in this email."
 msgstr ""
 
 #. translators: %d: number of tickets
-#: src/Mail/TicketsMessage.php:194
+#: src/Mail/TicketsMessage.php:199
 #, php-format
 msgid "%d ticket, show the QR code at the door."
 msgid_plural "%d tickets, show the QR code at the door."
@@ -2901,12 +3154,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: venue name
-#: src/Mail/TicketsMessage.php:276
+#: src/Mail/TicketsMessage.php:281
 #, php-format
 msgid "This email was sent by %s because you bought tickets."
 msgstr ""
 
-#: src/Mail/TicketsMessage.php:283
+#: src/Mail/TicketsMessage.php:288
 msgid "Terms and conditions"
 msgstr ""
 
@@ -2942,20 +3195,38 @@ msgstr ""
 msgid "wp_mail() returned false. Check whether an SMTP plugin is active and whether the sender belongs to the domain."
 msgstr ""
 
-#: src/Orders/Checkout.php:48
+#: src/Orders/Checkout.php:51
 msgid "This event does not exist."
 msgstr ""
 
-#: src/Orders/Checkout.php:68
+#: src/Orders/Checkout.php:71
 msgid "Enter a name and a valid email address."
 msgstr ""
 
-#: src/Orders/Checkout.php:177
+#. translators: %s: ticket type name
+#: src/Orders/Checkout.php:235
+#, php-format
+msgid "There are not enough seats left for \"%s\" that can be assigned automatically. Choose your seats on the seating plan."
+msgstr ""
+
+#: src/Orders/Checkout.php:244
+msgid "Someone else has just taken one of your seats. Choose another seat."
+msgstr ""
+
+#: src/Orders/Checkout.php:308
+msgid "One of the chosen seats is not available. Choose your seats again."
+msgstr ""
+
+#: src/Orders/Checkout.php:318
+msgid "You chose more seats than tickets."
+msgstr ""
+
+#: src/Orders/Checkout.php:341
 msgid "These tickets have just sold out."
 msgstr ""
 
 #. translators: %d: number of places still available
-#: src/Orders/Checkout.php:185
+#: src/Orders/Checkout.php:349
 #, php-format
 msgid "Only %d place left for this event."
 msgid_plural "Only %d places left for this event."
@@ -2963,25 +3234,25 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: quantity, 2: ticket type name
-#: src/Orders/Checkout.php:197
+#: src/Orders/Checkout.php:361
 #, php-format
 msgid "Only %1$d ticket of \"%2$s\" left."
 msgid_plural "Only %1$d tickets of \"%2$s\" left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Orders/Checkout.php:346
+#: src/Orders/Checkout.php:517
 msgid "One of the chosen tickets no longer exists."
 msgstr ""
 
 #. translators: %s: ticket type name
-#: src/Orders/Checkout.php:361
+#: src/Orders/Checkout.php:532
 #, php-format
 msgid "Sales for \"%s\" are closed."
 msgstr ""
 
 #. translators: 1: minimum, 2: maximum, 3: ticket type name
-#: src/Orders/Checkout.php:375
+#: src/Orders/Checkout.php:546
 #, php-format
 msgid "For \"%3$s\" you can order at least %1$d and at most %2$d tickets."
 msgstr ""
@@ -3555,36 +3826,36 @@ msgstr ""
 msgid "0% (exempt or small business scheme)"
 msgstr ""
 
-#: src/Tickets/TicketPdf.php:105
 #: src/Tickets/TicketPdf.php:106
+#: src/Tickets/TicketPdf.php:107
 msgid "Admission"
 msgstr ""
 
 #. translators: %s: order number. Becomes a file name, so keep it short.
-#: src/Tickets/TicketPdf.php:176
+#: src/Tickets/TicketPdf.php:177
 #, php-format
 msgid "tickets-%s"
 msgstr ""
 
 #. translators: 1: number of this ticket, 2: total number
-#: src/Tickets/TicketPdf.php:224
+#: src/Tickets/TicketPdf.php:225
 #: templates/emails/tickets-html.php:134
 #: templates/emails/tickets-text.php:67
 #, php-format
 msgid "Ticket %1$d of %2$d"
 msgstr ""
 
-#: src/Tickets/TicketPdf.php:286
-#: templates/emails/tickets-html.php:150
+#: src/Tickets/TicketPdf.php:294
+#: templates/emails/tickets-html.php:155
 msgid "QR code not working? Give this code at the door."
 msgstr ""
 
-#: src/Tickets/TicketPdf.php:294
+#: src/Tickets/TicketPdf.php:302
 msgid "Show this ticket at the door, printed or on your phone."
 msgstr ""
 
 #. translators: 1: order number, 2: name of the buyer
-#: src/Tickets/TicketPdf.php:307
+#: src/Tickets/TicketPdf.php:315
 #, php-format
 msgid "Order %1$s, %2$s"
 msgstr ""
@@ -3768,8 +4039,8 @@ msgstr ""
 #. translators: 1: order number, 2: total amount
 #: templates/emails/deferred-html.php:103
 #: templates/emails/deferred-text.php:54
-#: templates/emails/tickets-html.php:174
-#: templates/emails/tickets-text.php:97
+#: templates/emails/tickets-html.php:179
+#: templates/emails/tickets-text.php:101
 #, php-format
 msgid "Order %1$s, total %2$s."
 msgstr ""
@@ -3790,11 +4061,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/emails/tickets-html.php:78
-#: templates/emails/tickets-text.php:83
+#: templates/emails/tickets-text.php:87
 msgid "They are also attached as a PDF, if you prefer to print them."
 msgstr ""
 
-#: templates/emails/tickets-html.php:161
+#: templates/emails/tickets-html.php:166
 msgid "View tickets online"
 msgstr ""
 
@@ -3802,15 +4073,15 @@ msgstr ""
 msgid "Your tickets:"
 msgstr ""
 
-#: templates/emails/tickets-text.php:80
+#: templates/emails/tickets-text.php:84
 msgid "Show the QR code or this code at the door."
 msgstr ""
 
-#: templates/emails/tickets-text.php:88
+#: templates/emails/tickets-text.php:92
 msgid "View tickets online:"
 msgstr ""
 
-#: templates/emails/tickets-text.php:91
+#: templates/emails/tickets-text.php:95
 msgid "Add to your calendar:"
 msgstr ""
 
@@ -3828,31 +4099,31 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: templates/event/ticket-types.php:115
+#: templates/event/ticket-types.php:118
 msgid "The service fee goes to Smooth Entree, the ticketing system this venue uses."
 msgstr ""
 
 #. translators: 1: name of the fee, 2: amount per ticket
-#: templates/event/ticket-types.php:124
+#: templates/event/ticket-types.php:127
 #, php-format
 msgid "%1$s: %2$s per ticket."
 msgstr ""
 
-#: templates/event/ticket-types.php:141
+#: templates/event/ticket-types.php:144
 msgid "This is where we send your tickets."
 msgstr ""
 
-#: templates/event/ticket-types.php:146
+#: templates/event/ticket-types.php:149
 msgid "Website"
 msgstr ""
 
 #. translators: %s: link to the terms and conditions
-#: templates/event/ticket-types.php:164
+#: templates/event/ticket-types.php:167
 #, php-format
 msgid "By ordering you agree to the %s."
 msgstr ""
 
-#: templates/event/ticket-types.php:165
+#: templates/event/ticket-types.php:168
 msgid "terms and conditions"
 msgstr ""
 
@@ -3900,6 +4171,6 @@ msgstr ""
 msgid "Name or order number"
 msgstr ""
 
-#: templates/scan/app.php:106
+#: templates/scan/app.php:107
 msgid "Next"
 msgstr ""

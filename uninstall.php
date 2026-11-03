@@ -43,6 +43,7 @@ foreach (
         'smoothentree_sweep_last',
         'smoothentree_setup_dismissed',
         'smoothentree_selftest_result',
+        'smoothentree_seat_layouts',
     ] as $smoothentree_option
 ) {
     delete_option($smoothentree_option);

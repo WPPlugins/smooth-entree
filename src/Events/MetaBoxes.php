@@ -273,6 +273,7 @@ final class MetaBoxes
     public function renderTicketsBox(\WP_Post $post): void
     {
         $types = (new TicketTypeRepository())->forEvent($post->ID);
+        $seated = \SmoothEntree\Tickets\SeatPlan::seatedTypes(\SmoothEntree\Tickets\SeatPlan::forEvent((int) $post->ID));
         $country = Settings::string('venue_country');
         $vatChoices = VatRates::choices($country);
 
@@ -344,12 +345,24 @@ final class MetaBoxes
             }
             echo '</select></td>';
 
-            printf(
-                '<td><input type="number" name="%s[capacity]" value="%s" min="0" size="5" placeholder="%s"></td>',
-                esc_attr($prefix),
-                esc_attr(null === $type['capacity'] ? '' : (string) (int) $type['capacity']),
-                esc_attr__('unlimited', 'smooth-entree')
-            );
+            if (in_array($id, $seated, true)) {
+                // Bij genummerde plaatsen is het aantal het aantal stoelen;
+                // dat zet de zaalindeling hieronder.
+                printf(
+                    '<td><input type="hidden" name="%s[capacity]" value="%d"><span class="smoothentree-muted">%s</span></td>',
+                    esc_attr($prefix),
+                    (int) $type['capacity'],
+                    /* translators: %d: number of seats in this ticket type. */
+                    esc_html(sprintf(_n('%d seat', '%d seats', (int) $type['capacity'], 'smooth-entree'), (int) $type['capacity']))
+                );
+            } else {
+                printf(
+                    '<td><input type="number" name="%s[capacity]" value="%s" min="0" size="5" placeholder="%s"></td>',
+                    esc_attr($prefix),
+                    esc_attr(null === $type['capacity'] ? '' : (string) (int) $type['capacity']),
+                    esc_attr__('unlimited', 'smooth-entree')
+                );
+            }
 
             /*
              * Tot wanneer dit kaartje online te koop is.

@@ -138,7 +138,7 @@ final class SelfTest
         );
 
         $missing = [];
-        foreach (['events', 'orders', 'order_lines', 'tickets', 'payments', 'refunds', 'gateway_events', 'scans', 'scan_devices', 'mail_log', 'ticket_types'] as $table) {
+        foreach (['events', 'orders', 'order_lines', 'tickets', 'payments', 'refunds', 'gateway_events', 'scans', 'scan_devices', 'mail_log', 'ticket_types', 'seats'] as $table) {
             if (! \SmoothEntree\Install\Migrator::hasTable(Db::table($table))) {
                 $missing[] = $table;
             }
@@ -148,7 +148,7 @@ final class SelfTest
             $missing === [],
             __('Tables', 'smooth-entree'),
             /* translators: %s: comma-separated list of missing database tables */
-            $missing ? sprintf(__('missing: %s', 'smooth-entree'), implode(', ', $missing)) : __('all eleven present', 'smooth-entree')
+            $missing ? sprintf(__('missing: %s', 'smooth-entree'), implode(', ', $missing)) : __('all present', 'smooth-entree')
         );
 
         $this->assert(

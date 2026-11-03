@@ -116,6 +116,7 @@ final class TicketRepository
 
         $sql = 'SELECT t.id, t.code, t.status, t.event_id, t.ticket_type_id, t.updated_at,
                        t.checked_in_at, t.attendee_name,
+                       t.seat, t.seat_section, t.seat_row, t.seat_number,
                        o.buyer_name, o.number AS order_number
                   FROM %i t
                   INNER JOIN %i o ON o.id = t.order_id

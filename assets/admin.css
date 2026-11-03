@@ -108,3 +108,17 @@
 .smoothentree-repeat__legend span { display: inline-flex; align-items: center; gap: 5px; }
 .smoothentree-repeat__swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #c3c4c7; }
 .smoothentree-repeat__summary { font-weight: 600; margin: 4px 0 0; }
+
+/* Genummerde plaatsen: de rijentabel en het voorbeeld van de zaal. --------- */
+
+.smoothentree-seatplan__scroll { overflow-x: auto; }
+.smoothentree-seatrows td { vertical-align: top; }
+.smoothentree-seatrows input[type="text"], .smoothentree-seatrows select { max-width: 100%; }
+.smoothentree-seatrows__reverse { display: block; margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.smoothentree-seatplan > .button { margin: 8px 0; }
+.smoothentree-seatgen { margin: 14px 0; padding: 10px 12px; border: 1px solid #dcdcde; border-radius: 6px; }
+.smoothentree-seatgen legend { font-weight: 600; padding: 0 4px; }
+.smoothentree-seatgen label { display: inline-block; margin: 4px 10px 4px 0; }
+.smoothentree-seatpreview { margin: 14px 0; }
+.smoothentree-seatlayouts { margin: 14px 0 4px; }
+.smoothentree-seatlayouts summary { cursor: pointer; font-weight: 600; }
