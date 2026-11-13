@@ -106,6 +106,7 @@ final class Plugin
             $modules[] = new \SmoothEntree\Admin\Export();
             $modules[] = new \SmoothEntree\Privacy\PolicyText();
             $modules[] = new \SmoothEntree\Events\Duplicate();
+            $modules[] = new \SmoothEntree\Admin\PageStates();
         }
 
         foreach ($modules as $module) {

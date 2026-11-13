@@ -86,6 +86,12 @@ final class MyTicketsPage
 
     public function shortcode(): string
     {
+        $misplaced = EditorHint::misplacedShortcode('smoothentree_tickets');
+
+        if (null !== $misplaced) {
+            return $misplaced;
+        }
+
         NoCache::disable();
 
         if (empty($_GET['order']) || empty($_GET['t'])) {

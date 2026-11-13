@@ -29,6 +29,77 @@ final class EventTemplate
     {
         add_filter('the_content', [$this, 'appendTickets'], 20);
         add_action('wp_enqueue_scripts', [$this, 'maybeEnqueue']);
+        add_filter('render_block_core/group', [$this, 'hideEmptyPostByline'], 10, 2);
+        add_filter('wp_list_pages_excludes', [$this, 'excludeSystemPages']);
+        add_filter('get_pages', [$this, 'excludeSystemPagesFromMenu']);
+    }
+
+    /**
+     * Blokthema's zoals Twenty Twenty-Five zetten onder elke titel een regel
+     * "Geschreven door ... in ..." met het blok post-terms voor berichtcategorieen.
+     * Een evenement heeft geen berichtcategorieen, waardoor er letterlijk
+     * "Written by in" boven de kaartverkoop staat.
+     *
+     * @param array<string, mixed> $block
+     */
+    public function hideEmptyPostByline(string $content, array $block): string
+    {
+        if (! is_singular(PostType::POST_TYPE)) {
+            return $content;
+        }
+
+        foreach ($block['innerBlocks'] ?? [] as $inner) {
+            if (
+                is_array($inner)
+                && 'core/post-terms' === ($inner['blockName'] ?? '')
+                && 'category' === ($inner['attrs']['term'] ?? '')
+            ) {
+                return '';
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * De drie systeempagina's (afrekenen, bedankt, mijn kaartjes) werken alleen
+     * met een bestelling en horen niet thuis in een automatisch opgebouwd
+     * paginamenu boven aan de site.
+     *
+     * @param array<int, int> $exclude
+     * @return array<int, int>
+     */
+    public function excludeSystemPages(array $exclude): array
+    {
+        return array_values(array_unique(array_merge($exclude, array_values(Settings::pages()))));
+    }
+
+    /**
+     * Het paginalijstblok van blokthema's roept get_pages() rechtstreeks aan
+     * zonder wp_list_pages_excludes. Aan de voorkant houden we de drie
+     * systeempagina's daar ook buiten; in het beheer en de REST-API blijven ze
+     * gewoon zichtbaar.
+     *
+     * @param array<int, \WP_Post> $pages
+     * @return array<int, \WP_Post>
+     */
+    public function excludeSystemPagesFromMenu(array $pages): array
+    {
+        if (is_admin() || (defined('REST_REQUEST') && REST_REQUEST)) {
+            return $pages;
+        }
+
+        $systemIds = array_values(Settings::pages());
+        if (! $systemIds) {
+            return $pages;
+        }
+
+        return array_values(
+            array_filter(
+                $pages,
+                static fn (\WP_Post $page): bool => ! in_array((int) $page->ID, $systemIds, true)
+            )
+        );
     }
 
     public function appendTickets(string $content): string
@@ -131,8 +202,10 @@ final class EventTemplate
     {
         $types = (new TicketTypeRepository())->forEvent($eventId, true);
 
+        // Een gast ziet hier dan niets. De beheerder krijgt te horen waarom,
+        // anders gaat hij zelf iets op de pagina zetten.
         if (! $types) {
-            return '';
+            return EditorHint::noTicketTypes($eventId);
         }
 
         $onSale = array_values(

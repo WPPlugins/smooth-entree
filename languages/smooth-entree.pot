@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Smooth Entree 0.4.0\n"
+"Project-Id-Version: Smooth Entree 0.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-03T08:06:12+00:00\n"
+"POT-Creation-Date: 2026-11-13T21:16:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smooth-entree\n"
@@ -144,7 +144,7 @@ msgstr ""
 #: src/Admin/Dashboard.php:201
 #: src/Events/ListColumns.php:50
 #: src/Events/ListColumns.php:58
-#: src/Events/MetaBoxes.php:292
+#: src/Events/MetaBoxes.php:306
 msgid "Sold"
 msgstr ""
 
@@ -222,7 +222,7 @@ msgstr ""
 #: src/Admin/Export.php:325
 #: src/Admin/GuestListScreen.php:121
 #: src/Admin/GuestListScreen.php:172
-#: src/Events/MetaBoxes.php:287
+#: src/Events/MetaBoxes.php:301
 #: src/Privacy/Retention.php:154
 #: templates/event/ticket-types.php:137
 msgid "Name"
@@ -236,7 +236,7 @@ msgstr ""
 #: src/Admin/Export.php:260
 #: src/Admin/GuestListScreen.php:125
 #: src/Admin/OrdersScreen.php:114
-#: src/Events/MetaBoxes.php:118
+#: src/Events/MetaBoxes.php:126
 #: src/Privacy/Retention.php:158
 msgid "Status"
 msgstr ""
@@ -322,7 +322,7 @@ msgstr ""
 
 #: src/Admin/Export.php:164
 #: src/Admin/Export.php:258
-#: src/Events/MetaBoxes.php:289
+#: src/Events/MetaBoxes.php:303
 msgid "VAT"
 msgstr ""
 
@@ -333,7 +333,7 @@ msgstr ""
 #: src/Admin/Export.php:200
 #: src/Admin/Export.php:257
 #: src/Admin/OrdersScreen.php:730
-#: src/Frontend/EventTemplate.php:90
+#: src/Frontend/EventTemplate.php:161
 #: templates/event/ticket-types.php:154
 msgid "Total"
 msgstr ""
@@ -380,7 +380,7 @@ msgstr ""
 
 #: src/Admin/Export.php:256
 #: src/Admin/OrdersScreen.php:304
-#: src/Events/MetaBoxes.php:290
+#: src/Events/MetaBoxes.php:304
 msgid "Quantity"
 msgstr ""
 
@@ -646,7 +646,7 @@ msgstr ""
 #: src/Admin/GuestListScreen.php:173
 #: src/Admin/GuestListScreen.php:191
 #: src/Admin/OrdersScreen.php:750
-#: src/Events/MetaBoxes.php:84
+#: src/Events/MetaBoxes.php:92
 #: src/Import/ImportReport.php:57
 #: templates/event/ticket-types.php:63
 msgid "Tickets"
@@ -1209,8 +1209,8 @@ msgid "No email is sent; the guest is standing right in front of you."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:383
-#: src/Frontend/EventTemplate.php:91
-#: src/Frontend/EventTemplate.php:181
+#: src/Frontend/EventTemplate.php:162
+#: src/Frontend/EventTemplate.php:254
 msgid "Free"
 msgstr ""
 
@@ -1353,7 +1353,7 @@ msgid "Open the tickets as a PDF"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:872
-#: src/Frontend/MyTicketsPage.php:152
+#: src/Frontend/MyTicketsPage.php:158
 msgid "There are no valid tickets for this order."
 msgstr ""
 
@@ -1441,6 +1441,18 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:1148
 msgid "bounced"
+msgstr ""
+
+#: src/Admin/PageStates.php:35
+msgid "Smooth Entree checkout"
+msgstr ""
+
+#: src/Admin/PageStates.php:36
+msgid "Smooth Entree thank-you page"
+msgstr ""
+
+#: src/Admin/PageStates.php:37
+msgid "Smooth Entree tickets page for guests"
 msgstr ""
 
 #: src/Admin/SettingsScreen.php:42
@@ -1970,7 +1982,7 @@ msgstr ""
 
 #. translators: %d: number of tickets left
 #: src/Cli/SelfTest.php:295
-#: src/Frontend/EventTemplate.php:89
+#: src/Frontend/EventTemplate.php:160
 #, php-format
 msgid "%d left"
 msgstr ""
@@ -2112,222 +2124,226 @@ msgctxt "event status"
 msgid "Cancelled"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:58
+#: src/Events/MetaBoxes.php:66
 msgid "this event"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:59
+#: src/Events/MetaBoxes.php:67
 msgid "already planned"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:60
+#: src/Events/MetaBoxes.php:68
 msgid "will be added"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:61
+#: src/Events/MetaBoxes.php:69
 msgid "skipped"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:62
+#: src/Events/MetaBoxes.php:70
 msgid "Earlier"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:63
+#: src/Events/MetaBoxes.php:71
 msgid "Later"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:64
+#: src/Events/MetaBoxes.php:72
 msgid "No new events will be added when you save."
 msgstr ""
 
 #. translators: %d: number of events
-#: src/Events/MetaBoxes.php:66
+#: src/Events/MetaBoxes.php:74
 #, php-format
 msgid "New events when you save: %d"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:75
+#: src/Events/MetaBoxes.php:83
 msgid "Date and capacity"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:105
+#: src/Events/MetaBoxes.php:113
 msgid "Starts"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:106
+#: src/Events/MetaBoxes.php:114
 msgid "Ends"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:107
+#: src/Events/MetaBoxes.php:115
 msgid "Doors open"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:113
+#: src/Events/MetaBoxes.php:121
 msgid "Maximum number of guests"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:115
+#: src/Events/MetaBoxes.php:123
 msgid "Leave empty if there is no maximum. This applies to the whole event, across all ticket types."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:128
+#: src/Events/MetaBoxes.php:136
 msgid "If you set this to cancelled, the event stays visible on the calendar with the notice. Refunds are handled under Orders."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:140
+#: src/Events/MetaBoxes.php:148
 msgid "Guests with a ticket"
 msgstr ""
 
 #. translators: %d: number of orders
-#: src/Events/MetaBoxes.php:144
+#: src/Events/MetaBoxes.php:152
 #, php-format
 msgid "Email the guest of %d order when you change the start or postpone this event"
 msgid_plural "Email the guests of %d orders when you change the start or postpone this event"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Events/MetaBoxes.php:153
+#: src/Events/MetaBoxes.php:161
 msgid "Message for your guests (optional)"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:154
+#: src/Events/MetaBoxes.php:162
 msgid "Only sent when the start or the status changes. Their tickets stay valid for the new date. If you cancel the event, they get the cancellation email instead."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:162
+#: src/Events/MetaBoxes.php:170
 msgid "Who is playing"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:164
+#: src/Events/MetaBoxes.php:172
 msgid "Shown on the calendar below the title."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:171
+#: src/Events/MetaBoxes.php:179
 msgid "Extra text in the ticket email"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:173
+#: src/Events/MetaBoxes.php:181
 msgid "For this event only, below the date in the email and on the PDF ticket. For example: dress code, parking, or which entrance to use."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:200
+#: src/Events/MetaBoxes.php:208
 msgid "Repeat"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:231
+#: src/Events/MetaBoxes.php:239
 msgid "Every date becomes its own event with its own page, so you can fill in a different band or price per event. Following the pattern, events are planned a quarter ahead and topped up every day. Click a date to add or skip it; an event that is already planned stays until you move it to the trash."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:240
+#: src/Events/MetaBoxes.php:248
 msgid "Make a copy of this event, for another date"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:253
+#: src/Events/MetaBoxes.php:261
 msgid "weekday"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:256
+#: src/Events/MetaBoxes.php:264
 msgid "Does not repeat"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:257
+#: src/Events/MetaBoxes.php:265
 msgid "Every week"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:258
-msgid "Every two weeks"
-msgstr ""
-
-#. translators: %s: name of a weekday, such as Thursday
-#: src/Events/MetaBoxes.php:260
-#, php-format
-msgid "Every month on the first %s"
-msgstr ""
-
-#. translators: %s: name of a weekday, such as Thursday
-#: src/Events/MetaBoxes.php:262
-#, php-format
-msgid "Every month on the second %s"
-msgstr ""
-
-#. translators: %s: name of a weekday, such as Thursday
-#: src/Events/MetaBoxes.php:264
-#, php-format
-msgid "Every month on the third %s"
-msgstr ""
-
-#. translators: %s: name of a weekday, such as Thursday
 #: src/Events/MetaBoxes.php:266
-#, php-format
-msgid "Every month on the fourth %s"
+msgid "Every two weeks"
 msgstr ""
 
 #. translators: %s: name of a weekday, such as Thursday
 #: src/Events/MetaBoxes.php:268
 #, php-format
+msgid "Every month on the first %s"
+msgstr ""
+
+#. translators: %s: name of a weekday, such as Thursday
+#: src/Events/MetaBoxes.php:270
+#, php-format
+msgid "Every month on the second %s"
+msgstr ""
+
+#. translators: %s: name of a weekday, such as Thursday
+#: src/Events/MetaBoxes.php:272
+#, php-format
+msgid "Every month on the third %s"
+msgstr ""
+
+#. translators: %s: name of a weekday, such as Thursday
+#: src/Events/MetaBoxes.php:274
+#, php-format
+msgid "Every month on the fourth %s"
+msgstr ""
+
+#. translators: %s: name of a weekday, such as Thursday
+#: src/Events/MetaBoxes.php:276
+#, php-format
 msgid "Every month on the last %s"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:269
+#: src/Events/MetaBoxes.php:277
 msgid "Only the dates I click"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:281
+#: src/Events/MetaBoxes.php:289
 msgid "Leave the price at 0 for a free event that guests still need to reserve for."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:288
+#: src/Events/MetaBoxes.php:295
+msgid "Ticket sales appear by themselves on the event page, below the description, as soon as a ticket type has \"on the site\" ticked. You do not need a shortcode for that."
+msgstr ""
+
+#: src/Events/MetaBoxes.php:302
 msgid "Price"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:291
+#: src/Events/MetaBoxes.php:305
 msgid "On sale until"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:293
+#: src/Events/MetaBoxes.php:307
 msgid "Visible"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:326
+#: src/Events/MetaBoxes.php:340
 msgid "For example: presale"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:328
+#: src/Events/MetaBoxes.php:342
 msgid "Line below it on the site, optional"
 msgstr ""
 
 #. translators: %d: number of seats in this ticket type.
-#: src/Events/MetaBoxes.php:356
+#: src/Events/MetaBoxes.php:370
 #, php-format
 msgid "%d seat"
 msgid_plural "%d seats"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Events/MetaBoxes.php:363
+#: src/Events/MetaBoxes.php:377
 msgid "unlimited"
 msgstr ""
 
 #. translators: %d: number of tickets available
-#: src/Events/MetaBoxes.php:396
+#: src/Events/MetaBoxes.php:410
 #, php-format
 msgid "(%d left)"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:408
+#: src/Events/MetaBoxes.php:422
 msgid "on the site"
 msgstr ""
 
-#: src/Events/MetaBoxes.php:416
+#: src/Events/MetaBoxes.php:430
 msgid "Untick \"on the site\" for a guest list: you can still assign the ticket from the admin screen, but it is not on sale."
 msgstr ""
 
-#: src/Events/MetaBoxes.php:419
+#: src/Events/MetaBoxes.php:433
 msgid "\"On sale until\" may stay empty: online sales then run until the start. Selling at the door is still possible after that."
 msgstr ""
 
 #. translators: %s: date and time written out in full
-#: src/Events/MetaBoxes.php:625
+#: src/Events/MetaBoxes.php:639
 #, php-format
 msgid "That is %s."
 msgstr ""
@@ -2341,6 +2357,7 @@ msgid "Add new event"
 msgstr ""
 
 #: src/Events/PostType.php:51
+#: src/Frontend/EditorHint.php:50
 msgid "Edit event"
 msgstr ""
 
@@ -2383,7 +2400,7 @@ msgid "Numbered seats"
 msgstr ""
 
 #: src/Events/SeatPlanBox.php:76
-#: src/Frontend/EventTemplate.php:103
+#: src/Frontend/EventTemplate.php:174
 msgid "Stage"
 msgstr ""
 
@@ -2405,7 +2422,7 @@ msgid "not for sale"
 msgstr ""
 
 #: src/Events/SeatPlanBox.php:81
-#: src/Frontend/EventTemplate.php:109
+#: src/Frontend/EventTemplate.php:180
 #: src/Tickets/Seats.php:417
 msgid "wheelchair space"
 msgstr ""
@@ -2547,136 +2564,154 @@ msgstr ""
 msgid "Calendar"
 msgstr ""
 
-#: src/Frontend/CheckoutPage.php:37
+#: src/Frontend/CheckoutPage.php:43
 msgid "Choose an event from the calendar first."
 msgstr ""
 
-#: src/Frontend/CheckoutPage.php:45
+#: src/Frontend/CheckoutPage.php:51
 msgid "This event no longer exists."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:87
+#: src/Frontend/EditorHint.php:27
+msgid "Ticket sales appear here as soon as this event has a ticket type with \"on the site\" ticked."
+msgstr ""
+
+#: src/Frontend/EditorHint.php:28
+msgid "Add a ticket type"
+msgstr ""
+
+#. translators: %s: a shortcode, such as [smoothentree_tickets]
+#: src/Frontend/EditorHint.php:47
+#, php-format
+msgid "The shortcode %s does not belong on an event page. Ticket sales appear below the description by themselves, so you can remove it."
+msgstr ""
+
+#: src/Frontend/EditorHint.php:67
+msgid "Guests do not see this note."
+msgstr ""
+
+#: src/Frontend/EventTemplate.php:158
 #: templates/agenda/list.php:60
 msgid "Sold out"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:92
+#: src/Frontend/EventTemplate.php:163
 msgid "One moment..."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:93
+#: src/Frontend/EventTemplate.php:164
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:94
+#: src/Frontend/EventTemplate.php:165
 #: src/Orders/Checkout.php:77
 msgid "Choose a ticket first."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:95
+#: src/Frontend/EventTemplate.php:166
 msgid "Sales are closed."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:96
+#: src/Frontend/EventTemplate.php:167
 #: templates/event/ticket-types.php:159
 msgid "Continue to payment"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:97
+#: src/Frontend/EventTemplate.php:168
 msgid "Reserve"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:98
+#: src/Frontend/EventTemplate.php:169
 msgid "Enter your name and email address."
 msgstr ""
 
 #. translators: %s: service fee per ticket, such as €0.10
-#: src/Frontend/EventTemplate.php:100
+#: src/Frontend/EventTemplate.php:171
 #: templates/event/ticket-types.php:84
 #, php-format
 msgid "+ %s service fee"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:101
+#: src/Frontend/EventTemplate.php:172
 msgid "Choose your seats"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:102
+#: src/Frontend/EventTemplate.php:173
 msgid "Tap the seats you want. Or only choose the number of tickets: then you get the best seats next to each other."
 msgstr ""
 
 #. translators: 1: row name, such as B, 2: seat number
-#: src/Frontend/EventTemplate.php:105
+#: src/Frontend/EventTemplate.php:176
 #: src/Tickets/Seats.php:466
 #, php-format
 msgid "Row %1$s, seat %2$s"
 msgstr ""
 
 #. translators: 1: section of the hall, such as Balcony, 2: row name, such as B, 3: seat number
-#: src/Frontend/EventTemplate.php:107
+#: src/Frontend/EventTemplate.php:178
 #: src/Tickets/Seats.php:470
 #, php-format
 msgid "%1$s, row %2$s, seat %3$s"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:108
+#: src/Frontend/EventTemplate.php:179
 msgid "taken"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:110
+#: src/Frontend/EventTemplate.php:181
 msgid "your choice"
 msgstr ""
 
 #. translators: %s: list of seats
-#: src/Frontend/EventTemplate.php:112
+#: src/Frontend/EventTemplate.php:183
 #, php-format
 msgid "Your seats: %s"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:113
+#: src/Frontend/EventTemplate.php:184
 msgid "Clear choice"
 msgstr ""
 
 #. translators: %d: maximum number of tickets
-#: src/Frontend/EventTemplate.php:115
+#: src/Frontend/EventTemplate.php:186
 #, php-format
 msgid "You can choose at most %d seats of this kind."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:150
+#: src/Frontend/EventTemplate.php:223
 #: src/Orders/Checkout.php:57
 msgid "This event has been cancelled."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:153
+#: src/Frontend/EventTemplate.php:226
 msgid "This event has been postponed. The new date will follow."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:154
+#: src/Frontend/EventTemplate.php:227
 msgid "Ticket sales are closed."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:92
+#: src/Frontend/MyTicketsPage.php:98
 msgid "Use the link in your email to see your tickets."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:98
+#: src/Frontend/MyTicketsPage.php:104
 msgid "This link is no longer valid."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:148
+#: src/Frontend/MyTicketsPage.php:154
 msgid "This order has not been paid yet."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:149
+#: src/Frontend/MyTicketsPage.php:155
 msgid "This reservation has expired."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:150
+#: src/Frontend/MyTicketsPage.php:156
 msgid "This order has been refunded."
 msgstr ""
 
-#: src/Frontend/MyTicketsPage.php:151
+#: src/Frontend/MyTicketsPage.php:157
 msgid "This order has been cancelled."
 msgstr ""
 
@@ -2707,70 +2742,70 @@ msgstr ""
 msgid "doors open at %s"
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:38
+#: src/Frontend/ThankYouPage.php:44
 msgid "We cannot find this order. Check your email for the link to your tickets."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:59
+#: src/Frontend/ThankYouPage.php:65
 msgid "We are waiting for confirmation from your bank. This usually takes a few seconds."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:60
+#: src/Frontend/ThankYouPage.php:66
 msgid "This is taking longer than usual. As soon as the bank confirms, you will get your tickets by email."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:61
+#: src/Frontend/ThankYouPage.php:67
 msgid "Done. Your tickets are below."
 msgstr ""
 
 #. translators: %s: partially masked email address
-#: src/Frontend/ThankYouPage.php:63
+#: src/Frontend/ThankYouPage.php:69
 #, php-format
 msgid "We also emailed them to %s."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:64
+#: src/Frontend/ThankYouPage.php:70
 msgid "The email did not arrive. Keep this page or take a screenshot."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:65
+#: src/Frontend/ThankYouPage.php:71
 msgid "The payment did not go through."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:66
+#: src/Frontend/ThankYouPage.php:72
 msgid "Your reservation has expired. The tickets have been released."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:67
+#: src/Frontend/ThankYouPage.php:73
 msgid "Try again"
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:68
+#: src/Frontend/ThankYouPage.php:74
 msgid "Keep this page or take a screenshot: this is your ticket."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:69
+#: src/Frontend/ThankYouPage.php:75
 #: src/Scan/AppRoute.php:147
 #: templates/checkout/my-tickets.php:70
 msgid "Already scanned"
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:70
+#: src/Frontend/ThankYouPage.php:76
 msgid "Back to the event"
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:71
+#: src/Frontend/ThankYouPage.php:77
 msgid "Paying again is no longer possible. Order a new ticket."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Frontend/ThankYouPage.php:73
+#: src/Frontend/ThankYouPage.php:79
 #: templates/checkout/my-tickets.php:81
 #, php-format
 msgid "Order %s"
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:74
+#: src/Frontend/ThankYouPage.php:80
 #: templates/checkout/my-tickets.php:31
 #: templates/emails/tickets-html.php:171
 #: templates/event/ticket-types.php:58
@@ -2778,26 +2813,26 @@ msgid "Add to calendar"
 msgstr ""
 
 #. translators: %s: date and time until which the place is reserved
-#: src/Frontend/ThankYouPage.php:76
+#: src/Frontend/ThankYouPage.php:82
 #, php-format
 msgid "Paying is not possible right now, because of a fault at the payment service. Nothing has been charged. Your place is reserved until %s, and you will get an email as soon as you can pay."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:77
+#: src/Frontend/ThankYouPage.php:83
 msgid "Paying works again. Complete your order with the button below."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:78
+#: src/Frontend/ThankYouPage.php:84
 msgid "Your place is reserved. Paying online did not work in time, so you pay at the door."
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:79
+#: src/Frontend/ThankYouPage.php:85
 #: templates/emails/deferred-html.php:95
 #: templates/emails/deferred-text.php:51
 msgid "Pay now"
 msgstr ""
 
-#: src/Frontend/ThankYouPage.php:85
+#: src/Frontend/ThankYouPage.php:91
 msgid "One moment, we are checking your payment..."
 msgstr ""
 

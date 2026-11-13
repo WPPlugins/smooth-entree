@@ -145,6 +145,16 @@
 .smoothentree-ticket.is-used { opacity: .55; }
 
 .smoothentree-status { padding: 16px; border-radius: 12px; background: rgba(0, 0, 0, .04); }
+
+/* Alleen voor wie het evenement mag bewerken. De streepjesrand zegt: dit hoort
+   niet bij de pagina zelf. currentColor houdt hem zichtbaar op een donker thema. */
+.smoothentree-editor-hint {
+  margin: 32px 0; padding: 16px 20px; font-size: 15px;
+  border: 2px dashed rgba(0, 0, 0, .25); border-radius: 12px;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.smoothentree-editor-hint p { margin: 0 0 8px; }
+.smoothentree-editor-hint p:last-child { margin-bottom: 0; }
 .smoothentree-status__tip { margin-bottom: 0; font-size: 14px; opacity: .75; }
 
 .smoothentree-order__event {

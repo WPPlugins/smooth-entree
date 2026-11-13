@@ -28,6 +28,12 @@ final class ThankYouPage
 
     public function shortcode(): string
     {
+        $misplaced = EditorHint::misplacedShortcode('smoothentree_thankyou');
+
+        if (null !== $misplaced) {
+            return $misplaced;
+        }
+
         NoCache::disable();
 
         $uuid = isset($_GET['order']) ? sanitize_text_field((string) wp_unslash($_GET['order'])) : '';

@@ -28,6 +28,12 @@ final class CheckoutPage
 
     public function shortcode(): string
     {
+        $misplaced = EditorHint::misplacedShortcode('smoothentree_checkout');
+
+        if (null !== $misplaced) {
+            return $misplaced;
+        }
+
         NoCache::disable();
 
         $eventId = isset($_GET['event']) ? (int) $_GET['event'] : 0;

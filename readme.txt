@@ -4,7 +4,7 @@ Tags: events, tickets, ticketing, event calendar, ideal
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,12 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.4.1 =
+* While an event has no ticket type on the site, its page now tells you, and only you, why nothing is on sale yet, with a link straight to the ticket types. Guests see no change.
+* A shortcode of the checkout, thank-you or tickets page placed on an event page now shows guests nothing and tells you it can go: ticket sales appear on the event page by themselves.
+* The three pages the plugin creates have a label in the list of pages, stay out of automatic theme menus, and the Tickets box says that you do not need a shortcode.
+* Fix: in block themes such as Twenty Twenty-Five, the empty "Written by in" post category line no longer appears above the ticket box on event pages.
 
 = 0.4.0 =
 * New: numbered seats. Lay out a hall as rows with numbered seats, aisles, seats that are not for sale and wheelchair spaces, with a ticket type (and so a price) per row. Guests pick their seats on a seating plan or get the best seats next to each other. The seat is on the ticket email, the PDF, the guest list, the export and the door scanner. Save a hall as a layout and use it again.

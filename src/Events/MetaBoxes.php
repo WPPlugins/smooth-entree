@@ -42,6 +42,14 @@ final class MetaBoxes
             true
         );
 
+        // De link "Add a ticket type" op de evenementpagina komt hier uit met
+        // #smoothentree-tickets. De blokeditor springt daar zelf niet heen,
+        // want hij zet de vakken pas neer als het scherm al open is.
+        wp_add_inline_script(
+            'smoothentree-repeat',
+            "(() => { if (location.hash !== '#smoothentree-tickets') { return; } let n = 0; const t = setInterval(() => { const box = document.getElementById('smoothentree-tickets'); const ready = box && null !== box.offsetParent; if (ready || ++n > 80) { clearInterval(t); if (ready) { box.scrollIntoView({ block: 'start' }); const field = box.querySelector('input[type=\"text\"]'); if (field) { field.focus({ preventScroll: true }); } } } }, 100); })();"
+        );
+
         $monthly = [];
         foreach (self::repeatLabels('%s') as $rule => $label) {
             if (str_starts_with($rule, 'monthly-')) {
@@ -279,6 +287,12 @@ final class MetaBoxes
 
         echo '<p class="description">'
             . esc_html__('Leave the price at 0 for a free event that guests still need to reserve for.', 'smooth-entree')
+            . '</p>';
+
+        // Wie van een andere plugin komt, is gewend de kaartverkoop zelf op de
+        // pagina te zetten. Hier hoeft dat niet, en dat moet ergens staan.
+        echo '<p class="description">'
+            . esc_html__('Ticket sales appear by themselves on the event page, below the description, as soon as a ticket type has "on the site" ticked. You do not need a shortcode for that.', 'smooth-entree')
             . '</p>';
 
         echo '<table class="widefat smoothentree-ticket-types"><thead><tr>';
