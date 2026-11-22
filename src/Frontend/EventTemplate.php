@@ -25,6 +25,17 @@ use SmoothEntree\Tickets\TicketTypeRepository;
  */
 final class EventTemplate
 {
+    /**
+     * Blokken die in een regel "Geschreven door ... in ..." thuishoren.
+     */
+    private const BYLINE_BLOCKS = [
+        'core/paragraph',
+        'core/post-author',
+        'core/post-author-name',
+        'core/post-date',
+        'core/post-terms',
+    ];
+
     public function register(): void
     {
         add_filter('the_content', [$this, 'appendTickets'], 20);
@@ -37,8 +48,12 @@ final class EventTemplate
     /**
      * Blokthema's zoals Twenty Twenty-Five zetten onder elke titel een regel
      * "Geschreven door ... in ..." met het blok post-terms voor berichtcategorieen.
-     * Een evenement heeft geen berichtcategorieen, waardoor er letterlijk
-     * "Written by in" boven de kaartverkoop staat.
+     * Een evenement heeft geen auteur en geen berichtcategorieen, waardoor er
+     * letterlijk "Written by in" boven de kaartverkoop staat.
+     *
+     * Alleen een groep die uit niets anders bestaat dan zo'n regel verdwijnt.
+     * Zet een thema de categorie in dezelfde groep als de titel of de inhoud,
+     * dan blijft de groep staan: anders verdwijnt de kaartverkoop mee.
      *
      * @param array<string, mixed> $block
      */
@@ -48,17 +63,21 @@ final class EventTemplate
             return $content;
         }
 
+        $category = false;
+
         foreach ($block['innerBlocks'] ?? [] as $inner) {
-            if (
-                is_array($inner)
-                && 'core/post-terms' === ($inner['blockName'] ?? '')
-                && 'category' === ($inner['attrs']['term'] ?? '')
-            ) {
-                return '';
+            $name = is_array($inner) ? (string) ($inner['blockName'] ?? '') : '';
+
+            if (! in_array($name, self::BYLINE_BLOCKS, true)) {
+                return $content;
+            }
+
+            if ('core/post-terms' === $name && 'category' === ($inner['attrs']['term'] ?? '')) {
+                $category = true;
             }
         }
 
-        return $content;
+        return $category ? '' : $content;
     }
 
     /**
@@ -80,12 +99,15 @@ final class EventTemplate
      * systeempagina's daar ook buiten; in het beheer en de REST-API blijven ze
      * gewoon zichtbaar.
      *
-     * @param array<int, \WP_Post> $pages
-     * @return array<int, \WP_Post>
+     * Geen typehint op $pages: een andere plugin kan in dit filter iets anders
+     * dan een array teruggeven, en dan mag de site niet omvallen.
+     *
+     * @param mixed $pages
+     * @return mixed
      */
-    public function excludeSystemPagesFromMenu(array $pages): array
+    public function excludeSystemPagesFromMenu($pages)
     {
-        if (is_admin() || (defined('REST_REQUEST') && REST_REQUEST)) {
+        if (! is_array($pages) || is_admin() || (defined('REST_REQUEST') && REST_REQUEST)) {
             return $pages;
         }
 

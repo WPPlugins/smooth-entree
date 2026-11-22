@@ -1,14 +1,14 @@
-=== Smooth Entree ===
+=== Smooth Entree: Event Tickets, Seating Chart and Ticket Scanner ===
 Contributors: h4it
-Tags: events, tickets, ticketing, event calendar, ideal
+Tags: tickets, event tickets, ticketing, seating chart, ticket scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Event calendar and ticket sales for venues with live music. iDEAL, a QR ticket in the mail, and a door scanner that keeps working offline.
+Sell event tickets on your own site: calendar, iDEAL and card payments, QR tickets by email, a seating chart and a door scanner that works offline.
 
 == Description ==
 
@@ -32,7 +32,7 @@ The plugin does seven things, and does those seven well:
 
 = What it costs =
 
-The plugin is free: no subscription, no monthly costs and no limit on the number of tickets. For each paid ticket the guest pays a small service fee to Smooth Entree on top of the ticket price: €0.10 for a ticket under €20, and €0.25 for a ticket of €20 or more. The guest sees it on the event page before ordering, and as a separate line on the receipt. Free tickets and reservations have no fee at all. If you prefer, you can carry the fee yourself; then the guest pays only the ticket price. The transaction costs of your own payment provider are separate and do not pass through us.
+The plugin is free: no subscription, no monthly costs and no limit on the number of tickets. For each paid ticket the guest pays a small service fee to Smooth Entree on top of the ticket price: €0.10 for a ticket under €20, and €0.25 for a ticket of €20 or more. The guest sees it on the event page before ordering, and as a separate line on the receipt. Free tickets and reservations have no fee at all. If you prefer, you can carry the fee yourself; then the guest pays only the ticket price. The transaction costs of your own payment provider are separate and do not pass through us. Work out your own numbers with the [ticketing fees calculator](https://smoothentree.com/ticketing-fees-calculator.html).
 
 = Migrating from another plugin =
 
@@ -130,6 +130,9 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.4.2 =
+* Fix: hiding the empty "Written by in" line on event pages could, in a theme that puts the post category in the same group as the title or the content, also hide the title and the ticket box. Now only a line that holds nothing else is hidden.
 
 = 0.4.1 =
 * While an event has no ticket type on the site, its page now tells you, and only you, why nothing is on sale yet, with a link straight to the ticket types. Guests see no change.
