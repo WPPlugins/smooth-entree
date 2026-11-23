@@ -301,6 +301,13 @@ final class RestController
                 // het reist mee met het manifest zodat de scanner er geen
                 // apart verzoek voor hoeft te doen.
                 'types' => $this->sellableTypes($eventId),
+                /*
+                 * Hoeveel andere deurtelefoons er vanavond bij dit evenement
+                 * scannen. Valt de verbinding weg, dan waarschuwt de scanner
+                 * dat die zijn scans nu niet zien; met maar een telefoon aan
+                 * de deur is die waarschuwing alleen verwarrend.
+                 */
+                'other_devices' => $this->devices->othersActive((int) $device['id'], $eventId),
                 'tickets' => $tickets,
                 'server_time' => Clock::sql(),
                 /*
@@ -471,6 +478,9 @@ final class RestController
                 'code' => sanitize_text_field((string) ($entry['code'] ?? '')),
                 'scanned_at' => sanitize_text_field((string) ($entry['scanned_at'] ?? '')),
                 'offline' => (bool) ($entry['offline'] ?? false),
+                // Liet de telefoon de gast binnen? Een oudere scanner stuurt
+                // dit niet mee; dan kan er ook geen conflict uit volgen.
+                'admitted' => isset($entry['admitted']) ? (bool) $entry['admitted'] : null,
             ];
         }
 
@@ -530,7 +540,9 @@ final class RestController
             return $this->respond(['ok' => false, 'error' => 'forbidden'], 403);
         }
 
-        return $this->respond(['ok' => $this->scans->undo($ticketId)]);
+        // Alleen een binnenkomst die dit toestel zelf deed. Bij een conflict
+        // zou de telefoon die verloor anders de andere deur terugdraaien.
+        return $this->respond(['ok' => $this->scans->undo($ticketId, (int) $device['id'])]);
     }
 
     private function tokenFrom(WP_REST_Request $request): string

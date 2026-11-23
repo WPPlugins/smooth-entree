@@ -36,3 +36,12 @@
      staat de tweede in een rij acht pixels lager dan de eerste. */
   .row { display:flex; gap:8px; } .row > * { flex:1; } .row button + button { margin-top:0; }
   .badge { font-size:12px; padding:3px 8px; border-radius:20px; background:#333; }
+  /* Wat de deur moet weten: geen verbinding, of een conflict na het
+     synchroniseren. Oranje en niet rood: niemand hoeft terug naar buiten,
+     het is iets om te weten. */
+  .offline-warn { margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#2b210f; color:#f3c77e; font-size:15px; }
+  .panel.alert { background:#2b210f; border:1px solid var(--warn); }
+  .panel.alert strong { display:block; color:#f3c77e; }
+  .panel.alert ul.list li { display:block; border-bottom-color:#4a3a1c; }
+  .panel.alert ul.list li strong { color:#f4f4f2; }
+  .panel.alert button { margin-top:10px; }

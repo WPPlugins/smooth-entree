@@ -4,7 +4,7 @@ Tags: tickets, event tickets, ticketing, seating chart, ticket scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.2
+Stable tag: 0.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,10 @@ Corrections and improvements are very welcome on translate.wordpress.org.
 
 Yes. That night's tickets are on the device, with a signature the device can use to see for itself whether a QR code comes from this venue. Scans are kept and sent as soon as there is a connection again.
 
+= What if two door phones are offline at the same time? =
+
+Then they cannot see each other's scans, so both may let in the same ticket. The scanner says so while it is offline, and shows when it last synced. Once the phones are back online, the first scan to reach the site counts, and the other phone shows who was let in twice, and when and on which phone the first time. The guest list of the event lists these guests as well.
+
 == Screenshots ==
 
 1. The calendar on the site.
@@ -130,6 +134,12 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.4.3 =
+* New: without a connection the door scanner shows since when it is offline and how many scans are waiting, and warns when other door phones are in use: until they are back online, they cannot see each other's scans.
+* New: if two door phones let in the same ticket while offline, the phone that was second shows it as soon as it is back online: who was let in twice, and when and on which phone the first time. The guest list of the event lists these guests, and the dashboard mentions them for a week.
+* Fix: a scan made while the scanner was still sending the previous one waited half a minute before it was sent. With a connection, the scanner now hears within seconds that a ticket was already used on another phone.
+* Fix: "Undo last check-in" could undo a check-in that another phone had made with the same ticket. It now only undoes a check-in made on this phone.
 
 = 0.4.2 =
 * Fix: hiding the empty "Written by in" line on event pages could, in a theme that puts the post category in the same group as the title or the content, also hide the title and the ticket box. Now only a line that holds nothing else is hidden.

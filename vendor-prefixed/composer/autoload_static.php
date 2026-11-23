@@ -82,6 +82,7 @@ class ComposerStaticInit1309e14598a0de6b88f90b7840c9070b
         'SmoothEntree\\Install\\Migration' => __DIR__ . '/../..' . '/src/Install/Migration.php',
         'SmoothEntree\\Install\\MigrationFailed' => __DIR__ . '/../..' . '/src/Install/MigrationFailed.php',
         'SmoothEntree\\Install\\Migrations\\AddPayLater' => __DIR__ . '/../..' . '/src/Install/Migrations/AddPayLater.php',
+        'SmoothEntree\\Install\\Migrations\\AddScanAdmitted' => __DIR__ . '/../..' . '/src/Install/Migrations/AddScanAdmitted.php',
         'SmoothEntree\\Install\\Migrations\\AddSeats' => __DIR__ . '/../..' . '/src/Install/Migrations/AddSeats.php',
         'SmoothEntree\\Install\\Migrations\\CreateTables' => __DIR__ . '/../..' . '/src/Install/Migrations/CreateTables.php',
         'SmoothEntree\\Install\\Migrations\\WidenLineType' => __DIR__ . '/../..' . '/src/Install/Migrations/WidenLineType.php',

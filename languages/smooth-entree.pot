@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T21:16:32+00:00\n"
+"POT-Creation-Date: 2026-11-23T21:53:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smooth-entree\n"
@@ -65,67 +65,88 @@ msgid "Ticket sales"
 msgstr ""
 
 #. translators: %d: number of payments
-#: src/Admin/Dashboard.php:67
+#: src/Admin/Dashboard.php:68
 #, php-format
 msgid "%d payment came in for an order that was already closed."
 msgid_plural "%d payments came in for orders that were already closed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Dashboard.php:77
+#: src/Admin/Dashboard.php:78
 msgid "These guests paid without getting a ticket. Refund them or give them a ticket after all."
 msgstr ""
 
-#: src/Admin/Dashboard.php:89
-#: src/Admin/Dashboard.php:138
-#: src/Admin/Dashboard.php:179
+#: src/Admin/Dashboard.php:90
+#: src/Admin/Dashboard.php:139
+#: src/Admin/Dashboard.php:180
+#: src/Admin/GuestListScreen.php:243
 msgid "view"
 msgstr ""
 
 #. translators: %d: number of orders
-#: src/Admin/Dashboard.php:113
+#: src/Admin/Dashboard.php:114
 #, php-format
 msgid "%d guest could not pay because of a fault at the payment service."
 msgid_plural "%d guests could not pay because of a fault at the payment service."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Dashboard.php:123
+#: src/Admin/Dashboard.php:124
 msgid "Their places are reserved. They get a payment link by email as soon as paying works again; if the event starts first, they pay at the door and appear on the guest list."
 msgstr ""
 
-#: src/Admin/Dashboard.php:134
+#: src/Admin/Dashboard.php:135
 #: src/Admin/OrdersScreen.php:1133
 msgid "pays at the door"
 msgstr ""
 
-#: src/Admin/Dashboard.php:135
+#: src/Admin/Dashboard.php:136
 msgid "payment link sent"
 msgstr ""
 
-#: src/Admin/Dashboard.php:135
+#: src/Admin/Dashboard.php:136
 #: src/Admin/OrdersScreen.php:1133
 msgid "waiting to pay"
 msgstr ""
 
 #. translators: %d: number of guests
-#: src/Admin/Dashboard.php:161
+#: src/Admin/Dashboard.php:162
 #, php-format
 msgid "%d guest did not receive their tickets."
 msgid_plural "%d guests did not receive their tickets."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Dashboard.php:190
+#. translators: %d: number of guests
+#: src/Admin/Dashboard.php:206
+#, php-format
+msgid "%d guest was let in at the door with a ticket that was not valid after all."
+msgid_plural "%d guests were let in at the door with a ticket that was not valid after all."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Dashboard.php:216
+#: src/Admin/GuestListScreen.php:220
+msgid "This happens when door phones have no connection: until they are back online, they cannot see each other's scans."
+msgstr ""
+
+#: src/Admin/Dashboard.php:225
+#: src/Admin/GuestListScreen.php:50
+#: src/Admin/Menu.php:71
+#: src/Admin/Menu.php:72
+msgid "Guest list"
+msgstr ""
+
+#: src/Admin/Dashboard.php:236
 msgid "Upcoming events"
 msgstr ""
 
-#: src/Admin/Dashboard.php:193
+#: src/Admin/Dashboard.php:239
 #: src/Frontend/Agenda.php:66
 msgid "Nothing on the calendar yet."
 msgstr ""
 
-#: src/Admin/Dashboard.php:199
+#: src/Admin/Dashboard.php:245
 #: src/Admin/Export.php:253
 #: src/Admin/OrdersScreen.php:112
 #: src/Events/PostType.php:48
@@ -133,7 +154,7 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: src/Admin/Dashboard.php:200
+#: src/Admin/Dashboard.php:246
 #: src/Admin/HealthScreen.php:271
 #: src/Admin/OrdersScreen.php:116
 #: src/Events/ListColumns.php:49
@@ -141,42 +162,42 @@ msgstr ""
 msgid "When"
 msgstr ""
 
-#: src/Admin/Dashboard.php:201
+#: src/Admin/Dashboard.php:247
 #: src/Events/ListColumns.php:50
 #: src/Events/ListColumns.php:58
 #: src/Events/MetaBoxes.php:306
 msgid "Sold"
 msgstr ""
 
-#: src/Admin/Dashboard.php:202
+#: src/Admin/Dashboard.php:248
 #: src/Admin/Export.php:329
-#: src/Admin/GuestListScreen.php:120
+#: src/Admin/GuestListScreen.php:127
 msgid "Checked in"
 msgstr ""
 
-#: src/Admin/Dashboard.php:203
+#: src/Admin/Dashboard.php:249
 msgid "Revenue"
 msgstr ""
 
-#: src/Admin/Dashboard.php:217
+#: src/Admin/Dashboard.php:263
 msgid "cancelled"
 msgstr ""
 
-#: src/Admin/Dashboard.php:251
+#: src/Admin/Dashboard.php:297
 msgid "Last twelve months"
 msgstr ""
 
 #. translators: 1: number of orders, 2: amount
-#: src/Admin/Dashboard.php:255
+#: src/Admin/Dashboard.php:301
 #, php-format
 msgid "%1$s orders, %2$s revenue."
 msgstr ""
 
-#: src/Admin/Dashboard.php:270
+#: src/Admin/Dashboard.php:316
 msgid "The email settings are not right yet. Tickets will often end up in the spam folder."
 msgstr ""
 
-#: src/Admin/Dashboard.php:272
+#: src/Admin/Dashboard.php:318
 msgid "See the Health screen"
 msgstr ""
 
@@ -220,8 +241,9 @@ msgstr ""
 #: src/Admin/DevicesScreen.php:95
 #: src/Admin/Export.php:254
 #: src/Admin/Export.php:325
-#: src/Admin/GuestListScreen.php:121
-#: src/Admin/GuestListScreen.php:172
+#: src/Admin/GuestListScreen.php:128
+#: src/Admin/GuestListScreen.php:179
+#: src/Admin/GuestListScreen.php:226
 #: src/Events/MetaBoxes.php:301
 #: src/Privacy/Retention.php:154
 #: templates/event/ticket-types.php:137
@@ -234,7 +256,7 @@ msgstr ""
 
 #: src/Admin/DevicesScreen.php:97
 #: src/Admin/Export.php:260
-#: src/Admin/GuestListScreen.php:125
+#: src/Admin/GuestListScreen.php:132
 #: src/Admin/OrdersScreen.php:114
 #: src/Events/MetaBoxes.php:126
 #: src/Privacy/Retention.php:158
@@ -333,7 +355,7 @@ msgstr ""
 #: src/Admin/Export.php:200
 #: src/Admin/Export.php:257
 #: src/Admin/OrdersScreen.php:730
-#: src/Frontend/EventTemplate.php:161
+#: src/Frontend/EventTemplate.php:183
 #: templates/event/ticket-types.php:154
 msgid "Total"
 msgstr ""
@@ -389,19 +411,20 @@ msgid "Payment method"
 msgstr ""
 
 #: src/Admin/Export.php:326
-#: src/Admin/GuestListScreen.php:123
+#: src/Admin/GuestListScreen.php:130
 msgid "Code"
 msgstr ""
 
 #: src/Admin/Export.php:327
-#: src/Admin/GuestListScreen.php:124
-#: src/Admin/GuestListScreen.php:175
+#: src/Admin/GuestListScreen.php:131
+#: src/Admin/GuestListScreen.php:182
+#: src/Admin/GuestListScreen.php:229
 #: src/Admin/OrdersScreen.php:716
 msgid "Order"
 msgstr ""
 
 #: src/Admin/Export.php:332
-#: src/Admin/GuestListScreen.php:122
+#: src/Admin/GuestListScreen.php:129
 msgid "Seat"
 msgstr ""
 
@@ -600,12 +623,6 @@ msgstr ""
 msgid "go to Door scanners"
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:50
-#: src/Admin/Menu.php:71
-#: src/Admin/Menu.php:72
-msgid "Guest list"
-msgstr ""
-
 #: src/Admin/GuestListScreen.php:51
 msgid "Choose an event under Orders first."
 msgstr ""
@@ -624,27 +641,8 @@ msgstr ""
 msgid "Alphabetical, with a box to tick. Handy when the phone battery is dead."
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:92
-msgid "No tickets sold yet."
-msgstr ""
-
-#: src/Admin/GuestListScreen.php:163
-#: src/Scan/AppRoute.php:170
-#: templates/scan/app.php:76
-msgid "To pay at the door"
-msgstr ""
-
-#: src/Admin/GuestListScreen.php:165
-msgid "These guests could not pay online because of a fault at the payment service. Their place is reserved: collect the amount, then mark the order as paid."
-msgstr ""
-
-#: src/Admin/GuestListScreen.php:171
-#: src/Orders/OrderStatus.php:34
-msgid "Paid"
-msgstr ""
-
-#: src/Admin/GuestListScreen.php:173
-#: src/Admin/GuestListScreen.php:191
+#: src/Admin/GuestListScreen.php:95
+#: src/Admin/GuestListScreen.php:180
 #: src/Admin/OrdersScreen.php:750
 #: src/Events/MetaBoxes.php:92
 #: src/Import/ImportReport.php:57
@@ -652,10 +650,80 @@ msgstr ""
 msgid "Tickets"
 msgstr ""
 
-#: src/Admin/GuestListScreen.php:174
+#: src/Admin/GuestListScreen.php:99
+msgid "No tickets sold yet."
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:170
+#: src/Scan/AppRoute.php:176
+#: templates/scan/app.php:90
+msgid "To pay at the door"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:172
+msgid "These guests could not pay online because of a fault at the payment service. Their place is reserved: collect the amount, then mark the order as paid."
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:178
+#: src/Orders/OrderStatus.php:34
+msgid "Paid"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:181
 #: src/Admin/OrdersScreen.php:113
 #: src/Privacy/Retention.php:157
 msgid "Amount"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:216
+#: templates/scan/app.php:79
+msgid "Let in, but not valid after all"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:218
+msgid "A door phone let these guests in, but the ticket had already been used on another phone or was no longer valid."
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:227
+msgid "Let in"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:228
+msgid "Reason"
+msgstr ""
+
+#. translators: 1: time, 2: name of the door phone
+#: src/Admin/GuestListScreen.php:277
+#: src/Scan/AppRoute.php:159
+#, php-format
+msgid "Already let in at %1$s on %2$s"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:283
+#: src/Scan/AppRoute.php:160
+#: src/Scan/ScanService.php:147
+msgid "This ticket has been refunded."
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:284
+#: src/Scan/AppRoute.php:161
+#: src/Scan/ScanService.php:148
+msgid "This ticket has been cancelled."
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:286
+#: src/Scan/AppRoute.php:154
+msgid "Not paid"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:288
+#: src/Scan/AppRoute.php:153
+msgid "Different event"
+msgstr ""
+
+#: src/Admin/GuestListScreen.php:290
+#: src/Scan/AppRoute.php:150
+msgid "Unknown ticket"
 msgstr ""
 
 #: src/Admin/HealthScreen.php:31
@@ -1154,7 +1222,7 @@ msgid "Happens in the background, in small steps. The tickets do not go back on 
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:279
-#: templates/scan/app.php:82
+#: templates/scan/app.php:96
 msgid "Sell at the door"
 msgstr ""
 
@@ -1168,7 +1236,7 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:306
 #: src/Admin/OrdersScreen.php:580
-#: src/Scan/RestController.php:380
+#: src/Scan/RestController.php:387
 msgid "At the door"
 msgstr ""
 
@@ -1185,14 +1253,14 @@ msgid "Leaving it empty means no email."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:320
-#: src/Scan/AppRoute.php:171
-#: templates/scan/app.php:85
+#: src/Scan/AppRoute.php:177
+#: templates/scan/app.php:99
 msgid "Cash"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:321
-#: src/Scan/AppRoute.php:172
-#: templates/scan/app.php:86
+#: src/Scan/AppRoute.php:178
+#: templates/scan/app.php:100
 msgid "Card"
 msgstr ""
 
@@ -1209,8 +1277,8 @@ msgid "No email is sent; the guest is standing right in front of you."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:383
-#: src/Frontend/EventTemplate.php:162
-#: src/Frontend/EventTemplate.php:254
+#: src/Frontend/EventTemplate.php:184
+#: src/Frontend/EventTemplate.php:276
 msgid "Free"
 msgstr ""
 
@@ -1270,17 +1338,17 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:601
 #: src/Scan/RestController.php:173
-#: src/Scan/RestController.php:400
+#: src/Scan/RestController.php:407
 msgid "The sale could not be recorded."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:611
-#: src/Scan/RestController.php:410
+#: src/Scan/RestController.php:417
 msgid "At the door, cash"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:612
-#: src/Scan/RestController.php:411
+#: src/Scan/RestController.php:418
 msgid "At the door, card"
 msgstr ""
 
@@ -1359,7 +1427,7 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:904
 #: src/Admin/OrdersScreen.php:947
-#: src/Cli/SelfTest.php:411
+#: src/Cli/SelfTest.php:430
 msgid "Refund"
 msgstr ""
 
@@ -1982,7 +2050,7 @@ msgstr ""
 
 #. translators: %d: number of tickets left
 #: src/Cli/SelfTest.php:295
-#: src/Frontend/EventTemplate.php:160
+#: src/Frontend/EventTemplate.php:182
 #, php-format
 msgid "%d left"
 msgstr ""
@@ -1998,7 +2066,7 @@ msgid "%1$d ticket(s), status %2$s"
 msgstr ""
 
 #: src/Cli/SelfTest.php:316
-#: src/Scan/AppRoute.php:161
+#: src/Scan/AppRoute.php:167
 msgid "Ticket code"
 msgstr ""
 
@@ -2054,42 +2122,46 @@ msgstr ""
 msgid "Second scan of the same guest"
 msgstr ""
 
-#: src/Cli/SelfTest.php:397
-msgid "Forged QR code at the door"
+#: src/Cli/SelfTest.php:404
+msgid "Let in on two phones without a connection"
 msgstr ""
 
 #: src/Cli/SelfTest.php:416
+msgid "Forged QR code at the door"
+msgstr ""
+
+#: src/Cli/SelfTest.php:435
 msgid "Order after the refund"
 msgstr ""
 
-#: src/Cli/SelfTest.php:422
+#: src/Cli/SelfTest.php:441
 msgid "Ticket back on sale"
 msgstr ""
 
 #. translators: %d: number of tickets available
-#: src/Cli/SelfTest.php:424
+#: src/Cli/SelfTest.php:443
 #, php-format
 msgid "%d available"
 msgstr ""
 
-#: src/Cli/SelfTest.php:442
-#: src/Cli/SelfTest.php:460
-#: src/Cli/SelfTest.php:466
+#: src/Cli/SelfTest.php:461
+#: src/Cli/SelfTest.php:479
+#: src/Cli/SelfTest.php:485
 msgid "Webhook reachable"
 msgstr ""
 
 #. translators: %s: error message
-#: src/Cli/SelfTest.php:444
+#: src/Cli/SelfTest.php:463
 #, php-format
 msgid "this server cannot reach itself (%s). That says little about what the provider can reach from outside; test with a real transaction."
 msgstr ""
 
-#: src/Cli/SelfTest.php:460
+#: src/Cli/SelfTest.php:479
 msgid "responds the way the provider expects"
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: start of the response
-#: src/Cli/SelfTest.php:468
+#: src/Cli/SelfTest.php:487
 #, php-format
 msgid "http %1$d, response \"%2$s\". A security plugin may be blocking POST requests from outside."
 msgstr ""
@@ -2400,7 +2472,7 @@ msgid "Numbered seats"
 msgstr ""
 
 #: src/Events/SeatPlanBox.php:76
-#: src/Frontend/EventTemplate.php:174
+#: src/Frontend/EventTemplate.php:196
 msgid "Stage"
 msgstr ""
 
@@ -2422,7 +2494,7 @@ msgid "not for sale"
 msgstr ""
 
 #: src/Events/SeatPlanBox.php:81
-#: src/Frontend/EventTemplate.php:180
+#: src/Frontend/EventTemplate.php:202
 #: src/Tickets/Seats.php:417
 msgid "wheelchair space"
 msgstr ""
@@ -2590,104 +2662,104 @@ msgstr ""
 msgid "Guests do not see this note."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:158
+#: src/Frontend/EventTemplate.php:180
 #: templates/agenda/list.php:60
 msgid "Sold out"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:163
+#: src/Frontend/EventTemplate.php:185
 msgid "One moment..."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:164
+#: src/Frontend/EventTemplate.php:186
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:165
+#: src/Frontend/EventTemplate.php:187
 #: src/Orders/Checkout.php:77
 msgid "Choose a ticket first."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:166
+#: src/Frontend/EventTemplate.php:188
 msgid "Sales are closed."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:167
+#: src/Frontend/EventTemplate.php:189
 #: templates/event/ticket-types.php:159
 msgid "Continue to payment"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:168
+#: src/Frontend/EventTemplate.php:190
 msgid "Reserve"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:169
+#: src/Frontend/EventTemplate.php:191
 msgid "Enter your name and email address."
 msgstr ""
 
 #. translators: %s: service fee per ticket, such as €0.10
-#: src/Frontend/EventTemplate.php:171
+#: src/Frontend/EventTemplate.php:193
 #: templates/event/ticket-types.php:84
 #, php-format
 msgid "+ %s service fee"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:172
+#: src/Frontend/EventTemplate.php:194
 msgid "Choose your seats"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:173
+#: src/Frontend/EventTemplate.php:195
 msgid "Tap the seats you want. Or only choose the number of tickets: then you get the best seats next to each other."
 msgstr ""
 
 #. translators: 1: row name, such as B, 2: seat number
-#: src/Frontend/EventTemplate.php:176
+#: src/Frontend/EventTemplate.php:198
 #: src/Tickets/Seats.php:466
 #, php-format
 msgid "Row %1$s, seat %2$s"
 msgstr ""
 
 #. translators: 1: section of the hall, such as Balcony, 2: row name, such as B, 3: seat number
-#: src/Frontend/EventTemplate.php:178
+#: src/Frontend/EventTemplate.php:200
 #: src/Tickets/Seats.php:470
 #, php-format
 msgid "%1$s, row %2$s, seat %3$s"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:179
+#: src/Frontend/EventTemplate.php:201
 msgid "taken"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:181
+#: src/Frontend/EventTemplate.php:203
 msgid "your choice"
 msgstr ""
 
 #. translators: %s: list of seats
-#: src/Frontend/EventTemplate.php:183
+#: src/Frontend/EventTemplate.php:205
 #, php-format
 msgid "Your seats: %s"
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:184
+#: src/Frontend/EventTemplate.php:206
 msgid "Clear choice"
 msgstr ""
 
 #. translators: %d: maximum number of tickets
-#: src/Frontend/EventTemplate.php:186
+#: src/Frontend/EventTemplate.php:208
 #, php-format
 msgid "You can choose at most %d seats of this kind."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:223
+#: src/Frontend/EventTemplate.php:245
 #: src/Orders/Checkout.php:57
 msgid "This event has been cancelled."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:226
+#: src/Frontend/EventTemplate.php:248
 msgid "This event has been postponed. The new date will follow."
 msgstr ""
 
-#: src/Frontend/EventTemplate.php:227
+#: src/Frontend/EventTemplate.php:249
 msgid "Ticket sales are closed."
 msgstr ""
 
@@ -3626,102 +3698,96 @@ msgstr ""
 msgid "Already scanned at %s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:150
-msgid "Unknown ticket"
-msgstr ""
-
 #: src/Scan/AppRoute.php:151
 msgid "Does not belong to this venue"
-msgstr ""
-
-#: src/Scan/AppRoute.php:153
-msgid "Different event"
-msgstr ""
-
-#: src/Scan/AppRoute.php:154
-msgid "Not paid"
 msgstr ""
 
 #: src/Scan/AppRoute.php:155
 msgid "Offline, scans are queued"
 msgstr ""
 
-#: src/Scan/AppRoute.php:156
-msgid "Updated"
-msgstr ""
-
+#. translators: %s: time of the last contact with the website
 #: src/Scan/AppRoute.php:157
-msgid "No camera available. Enter the code."
-msgstr ""
-
-#: src/Scan/AppRoute.php:158
-msgid "This browser cannot read QR codes. Enter the code or search by name."
-msgstr ""
-
-#: src/Scan/AppRoute.php:159
-msgid "Fetching the QR reader once..."
-msgstr ""
-
-#: src/Scan/AppRoute.php:160
-msgid "Starting the camera. Allow access if the phone asks."
+#, php-format
+msgid "Offline since %s"
 msgstr ""
 
 #: src/Scan/AppRoute.php:162
-msgid "scans waiting for a connection"
+msgid "Updated"
 msgstr ""
 
 #: src/Scan/AppRoute.php:163
-msgid "1 scan waiting for a connection"
+msgid "No camera available. Enter the code."
 msgstr ""
 
 #: src/Scan/AppRoute.php:164
-msgid "Selling is only possible with a connection."
+msgid "This browser cannot read QR codes. Enter the code or search by name."
 msgstr ""
 
 #: src/Scan/AppRoute.php:165
-msgid "Working..."
+msgid "Fetching the QR reader once..."
 msgstr ""
 
 #: src/Scan/AppRoute.php:166
+msgid "Starting the camera. Allow access if the phone asks."
+msgstr ""
+
+#: src/Scan/AppRoute.php:168
+msgid "scans waiting for a connection"
+msgstr ""
+
+#: src/Scan/AppRoute.php:169
+msgid "1 scan waiting for a connection"
+msgstr ""
+
+#: src/Scan/AppRoute.php:170
+msgid "Selling is only possible with a connection."
+msgstr ""
+
+#: src/Scan/AppRoute.php:171
+msgid "Working..."
+msgstr ""
+
+#: src/Scan/AppRoute.php:172
 msgid "Sale failed."
 msgstr ""
 
 #. translators: 1: number of tickets, 2: amount
-#: src/Scan/AppRoute.php:168
+#: src/Scan/AppRoute.php:174
 #, php-format
 msgid "%1$d ticket(s), %2$s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:169
+#: src/Scan/AppRoute.php:175
 msgid "Choose what the guest is buying."
 msgstr ""
 
 #. translators: %d: number of tickets
-#: src/Scan/AppRoute.php:174
+#: src/Scan/AppRoute.php:180
 #, php-format
 msgid "tickets: %d"
 msgstr ""
 
-#: src/Scan/AppRoute.php:175
+#: src/Scan/AppRoute.php:181
 msgid "Undone."
 msgstr ""
 
-#: src/Scan/AppRoute.php:176
+#: src/Scan/AppRoute.php:182
 msgid "Undo failed."
 msgstr ""
 
-#: src/Scan/AppRoute.php:177
+#: src/Scan/AppRoute.php:183
 msgid "No event to scan today."
 msgstr ""
 
 #. translators: %s: venue name
-#: src/Scan/AppRoute.php:188
+#: src/Scan/AppRoute.php:194
 #: templates/scan/app.php:45
 #, php-format
 msgid "Door scan %s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:191
+#: src/Scan/AppRoute.php:197
 #: templates/scan/app.php:42
 #: templates/scan/app.php:52
 msgid "Door scan"
@@ -3739,52 +3805,48 @@ msgstr ""
 msgid "Paid at the door, card, after a payment service fault"
 msgstr ""
 
-#: src/Scan/ScanService.php:69
+#: src/Scan/ScanService.php:76
 msgid "Invalid scan ID."
 msgstr ""
 
-#: src/Scan/ScanService.php:82
+#: src/Scan/ScanService.php:91
 msgid "This scan was already processed."
 msgstr ""
 
-#: src/Scan/ScanService.php:94
+#: src/Scan/ScanService.php:104
 msgid "This QR code does not belong to this venue."
 msgstr ""
 
-#: src/Scan/ScanService.php:102
+#: src/Scan/ScanService.php:112
 msgid "Unknown ticket."
 msgstr ""
 
 #. translators: %s: name of the event the ticket does belong to
-#: src/Scan/ScanService.php:114
+#: src/Scan/ScanService.php:124
 #, php-format
 msgid "This ticket is for %s."
 msgstr ""
 
-#: src/Scan/ScanService.php:125
+#: src/Scan/ScanService.php:136
 msgid "Not paid yet."
 msgstr ""
 
-#: src/Scan/ScanService.php:136
-msgid "This ticket has been refunded."
-msgstr ""
-
-#: src/Scan/ScanService.php:137
-msgid "This ticket has been cancelled."
-msgstr ""
-
 #. translators: %s: time
-#: src/Scan/ScanService.php:153
+#: src/Scan/ScanService.php:165
 #, php-format
 msgid "Already scanned at %s."
 msgstr ""
 
-#: src/Scan/ScanService.php:156
+#: src/Scan/ScanService.php:168
 msgid "Already scanned."
 msgstr ""
 
-#: src/Scan/ScanService.php:171
+#: src/Scan/ScanService.php:184
 msgid "Another device was just a moment earlier."
+msgstr ""
+
+#: src/Scan/ScanService.php:446
+msgid "the admin screen"
 msgstr ""
 
 #. translators: %s: VAT percentage
@@ -4178,34 +4240,42 @@ msgstr ""
 msgid "Choose the event"
 msgstr ""
 
-#: templates/scan/app.php:72
+#: templates/scan/app.php:77
+msgid "No connection: this phone and the other door phones cannot see each other's scans."
+msgstr ""
+
+#: templates/scan/app.php:81
+msgid "OK"
+msgstr ""
+
+#: templates/scan/app.php:86
 msgid "Enter code"
 msgstr ""
 
-#: templates/scan/app.php:73
+#: templates/scan/app.php:87
 msgid "Search by name"
 msgstr ""
 
-#: templates/scan/app.php:75
+#: templates/scan/app.php:89
 msgid "Sell a ticket"
 msgstr ""
 
-#: templates/scan/app.php:77
+#: templates/scan/app.php:91
 msgid "Undo last check-in"
 msgstr ""
 
-#: templates/scan/app.php:78
+#: templates/scan/app.php:92
 msgid "Update now"
 msgstr ""
 
-#: templates/scan/app.php:91
+#: templates/scan/app.php:105
 msgid "Could not pay online because of a fault at the payment service. Collect the amount, then tap cash or card: the guest is checked in straight away."
 msgstr ""
 
-#: templates/scan/app.php:96
+#: templates/scan/app.php:110
 msgid "Name or order number"
 msgstr ""
 
-#: templates/scan/app.php:107
+#: templates/scan/app.php:121
 msgid "Next"
 msgstr ""

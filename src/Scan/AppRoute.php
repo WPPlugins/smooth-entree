@@ -153,6 +153,12 @@ final class AppRoute
             'wrong_event' => __('Different event', 'smooth-entree'),
             'not_paid' => __('Not paid', 'smooth-entree'),
             'offline' => __('Offline, scans are queued', 'smooth-entree'),
+            /* translators: %s: time of the last contact with the website */
+            'offlineSince' => __('Offline since %s', 'smooth-entree'),
+            /* translators: 1: time, 2: name of the door phone */
+            'alreadyInOn' => __('Already let in at %1$s on %2$s', 'smooth-entree'),
+            'refunded' => __('This ticket has been refunded.', 'smooth-entree'),
+            'ticketCancelled' => __('This ticket has been cancelled.', 'smooth-entree'),
             'synced' => __('Updated', 'smooth-entree'),
             'noCamera' => __('No camera available. Enter the code.', 'smooth-entree'),
             'noDecoder' => __('This browser cannot read QR codes. Enter the code or search by name.', 'smooth-entree'),

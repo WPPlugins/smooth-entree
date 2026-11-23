@@ -386,6 +386,25 @@ final class SelfTest
             $second['result'] . ': ' . $second['message']
         );
 
+        // Twee telefoons zonder verbinding: deze liet de gast ook binnen,
+        // terwijl hij al binnen was. Dat moet als conflict terugkomen, bij de
+        // gastenlijst staan, en een ander toestel mag de binnenkomst niet
+        // terugdraaien. Een gewone weigering (de tweede scan hierboven, waar
+        // de telefoon zelf al rood gaf) is geen conflict.
+        $offline = $scanner->processOne(
+            ['client_scan_id' => Uuid::v4(), 'code' => $payload, 'scanned_at' => Clock::sql(), 'offline' => true, 'admitted' => true],
+            $device,
+            $this->eventId
+        );
+        $listed = count($scanner->conflicts($this->eventId));
+        $undoneByOther = $scanner->undo((int) $tickets[0]['id'], 0);
+
+        $this->assert(
+            true === $offline['conflict'] && false === $second['conflict'] && 1 === $listed && ! $undoneByOther,
+            __('Let in on two phones without a connection', 'smooth-entree'),
+            sprintf('%s, %d', $offline['result'], $listed)
+        );
+
         $forged = $scanner->processOne(
             ['client_scan_id' => Uuid::v4(), 'code' => $tickets[0]['code'] . '.AAAAAAAA', 'scanned_at' => Clock::sql()],
             $device,

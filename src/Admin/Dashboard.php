@@ -37,6 +37,7 @@ final class Dashboard
         $this->renderPaidOnClosedOrders();
         $this->renderPayLater();
         $this->renderMailProblems();
+        $this->renderDoorConflicts();
         (new FirstSteps())->render();
         $this->renderUpcoming();
         $this->renderTotals();
@@ -177,6 +178,51 @@ final class Dashboard
                 esc_html((string) $order['buyer_email']),
                 esc_url(Menu::url('smoothentree-orders', ['order' => (int) $order['id']])),
                 esc_html__('view', 'smooth-entree')
+            );
+        }
+
+        echo '</ul></div>';
+    }
+
+    /**
+     * Gasten die een deurtelefoon binnenliet terwijl het kaartje toch niet
+     * geldig was, meestal omdat twee telefoons tegelijk zonder verbinding
+     * stonden. De details staan bij de gastenlijst van die avond.
+     */
+    private function renderDoorConflicts(): void
+    {
+        $perEvent = (new \SmoothEntree\Scan\ScanService())->recentConflicts();
+
+        if (! $perEvent) {
+            return;
+        }
+
+        $total = array_sum($perEvent);
+
+        echo '<div class="notice notice-warning"><p><strong>';
+        printf(
+            esc_html(
+                /* translators: %d: number of guests */
+                _n(
+                    '%d guest was let in at the door with a ticket that was not valid after all.',
+                    '%d guests were let in at the door with a ticket that was not valid after all.',
+                    $total,
+                    'smooth-entree'
+                )
+            ),
+            (int) $total
+        );
+        echo '</strong><br>';
+        echo esc_html__('This happens when door phones have no connection: until they are back online, they cannot see each other\'s scans.', 'smooth-entree');
+        echo '</p><ul style="margin-left:18px;list-style:disc;">';
+
+        foreach ($perEvent as $eventId => $count) {
+            printf(
+                '<li>%s (%d) <a href="%s">%s</a></li>',
+                esc_html((string) get_the_title($eventId)),
+                (int) $count,
+                esc_url(GuestListScreen::url($eventId)),
+                esc_html__('Guest list', 'smooth-entree')
             );
         }
 

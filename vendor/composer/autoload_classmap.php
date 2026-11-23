@@ -57,6 +57,7 @@ return array(
     'SmoothEntree\\Install\\Migration' => $baseDir . '/src/Install/Migration.php',
     'SmoothEntree\\Install\\MigrationFailed' => $baseDir . '/src/Install/MigrationFailed.php',
     'SmoothEntree\\Install\\Migrations\\AddPayLater' => $baseDir . '/src/Install/Migrations/AddPayLater.php',
+    'SmoothEntree\\Install\\Migrations\\AddScanAdmitted' => $baseDir . '/src/Install/Migrations/AddScanAdmitted.php',
     'SmoothEntree\\Install\\Migrations\\AddSeats' => $baseDir . '/src/Install/Migrations/AddSeats.php',
     'SmoothEntree\\Install\\Migrations\\CreateTables' => $baseDir . '/src/Install/Migrations/CreateTables.php',
     'SmoothEntree\\Install\\Migrations\\WidenLineType' => $baseDir . '/src/Install/Migrations/WidenLineType.php',

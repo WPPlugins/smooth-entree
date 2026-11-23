@@ -24,6 +24,7 @@ final class Migrator
         2 => Migrations\WidenLineType::class,
         3 => Migrations\AddPayLater::class,
         4 => Migrations\AddSeats::class,
+        5 => Migrations\AddScanAdmitted::class,
     ];
 
     public static function currentVersion(): int

@@ -182,6 +182,30 @@ final class Devices
         return is_array($rows) ? $rows : [];
     }
 
+    /**
+     * Hoeveel andere telefoons de afgelopen twaalf uur bij dit evenement van
+     * zich lieten horen. Dat zijn de deurtelefoons van vanavond; een toestel
+     * dat al weken in een la ligt telt niet mee.
+     */
+    public function othersActive(int $deviceId, int $eventId): int
+    {
+        global $wpdb;
+
+        return (int) $wpdb->get_var(
+            $wpdb->prepare(
+                'SELECT COUNT(*) FROM %i
+                  WHERE revoked_at IS NULL AND name <> %s AND id <> %d
+                    AND (event_scope IS NULL OR event_scope = 0 OR event_scope = %d)
+                    AND last_seen_at >= %s',
+                Db::table('scan_devices'),
+                self::INTERNAL_NAME,
+                $deviceId,
+                $eventId,
+                Clock::sql(Clock::now()->modify('-12 hours'))
+            )
+        );
+    }
+
     /** Mag dit apparaat bij dit evenement? */
     public function mayScan(array $device, int $eventId): bool
     {

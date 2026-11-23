@@ -66,6 +66,20 @@ echo esc_html(sprintf(__('Door scan %s', 'smooth-entree'), $venue_name)); ?></ti
   </section>
 
   <section id="scanner" hidden>
+    <?php
+    /*
+     * Twee dingen die de deur moet weten, boven de camera zodat niemand ze
+     * mist. Zonder verbinding zien de telefoons elkaars scans niet; en liet
+     * deze telefoon toch iemand binnen wiens kaartje al gebruikt was, dan
+     * staat dat hier na het synchroniseren tot iemand op OK tikt.
+     */
+    ?>
+    <p class="offline-warn" id="offlineWarn" hidden><?php esc_html_e('No connection: this phone and the other door phones cannot see each other\'s scans.', 'smooth-entree'); ?></p>
+    <div class="panel alert" id="conflictPanel" hidden>
+      <strong><?php esc_html_e('Let in, but not valid after all', 'smooth-entree'); ?></strong>
+      <ul class="list" id="conflictList"></ul>
+      <button id="conflictSeen"><?php esc_html_e('OK', 'smooth-entree'); ?></button>
+    </div>
     <video id="video" playsinline muted></video>
     <div class="panel" style="margin-top:12px;">
       <div class="row">

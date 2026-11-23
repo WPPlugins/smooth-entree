@@ -86,7 +86,14 @@ final class GuestListScreen
             esc_html__('Alphabetical, with a box to tick. Handy when the phone battery is dead.', 'smooth-entree')
         );
 
-        $this->renderPayAtDoor($eventId);
+        // Wat de deur na de avond moet weten, boven de lijst. Staat er iets,
+        // dan krijgt de lijst zelf een kop, anders loopt het in elkaar over.
+        $conflicts = $this->renderConflicts($eventId);
+        $payAtDoor = $this->renderPayAtDoor($eventId);
+
+        if ($conflicts || $payAtDoor) {
+            echo '<h2>' . esc_html__('Tickets', 'smooth-entree') . '</h2>';
+        }
 
         if (! $rows) {
             echo '<p>' . esc_html__('No tickets sold yet.', 'smooth-entree') . '</p></div>';
@@ -151,13 +158,13 @@ final class GuestListScreen
      * betalen door een storing bij de betaaldienst (Payments\PayLater). Hun
      * plek staat vast; de deur int het bedrag en zet de bestelling op betaald.
      */
-    private function renderPayAtDoor(int $eventId): void
+    private function renderPayAtDoor(int $eventId): bool
     {
         $orders = new \SmoothEntree\Orders\OrderRepository();
         $atDoor = $orders->payAtDoor($eventId);
 
         if (! $atDoor) {
-            return;
+            return false;
         }
 
         echo '<h2>' . esc_html__('To pay at the door', 'smooth-entree') . '</h2>';
@@ -188,6 +195,99 @@ final class GuestListScreen
         }
 
         echo '</tbody></table>';
-        echo '<h2>' . esc_html__('Tickets', 'smooth-entree') . '</h2>';
+
+        return true;
+    }
+
+    /**
+     * Gasten die een deurtelefoon binnenliet terwijl het kaartje toch niet
+     * geldig was: al gebruikt op een andere telefoon, of intussen
+     * terugbetaald. Gebeurt als de telefoons geen verbinding hebben, want dan
+     * zien ze elkaars scans niet. Achteraf wil je weten wie het was en waar.
+     */
+    private function renderConflicts(int $eventId): bool
+    {
+        $conflicts = (new \SmoothEntree\Scan\ScanService())->conflicts($eventId);
+
+        if (! $conflicts) {
+            return false;
+        }
+
+        echo '<h2>' . esc_html__('Let in, but not valid after all', 'smooth-entree') . '</h2>';
+        echo '<p class="smoothentree-muted">'
+            . esc_html__('A door phone let these guests in, but the ticket had already been used on another phone or was no longer valid.', 'smooth-entree')
+            . ' '
+            . esc_html__('This happens when door phones have no connection: until they are back online, they cannot see each other\'s scans.', 'smooth-entree')
+            . '</p>';
+
+        echo '<table class="widefat smoothentree-list"><thead><tr>';
+        printf(
+            '<th>%s</th><th>%s</th><th>%s</th><th>%s</th>',
+            esc_html__('Name', 'smooth-entree'),
+            esc_html__('Let in', 'smooth-entree'),
+            esc_html__('Reason', 'smooth-entree'),
+            esc_html__('Order', 'smooth-entree')
+        );
+        echo '</tr></thead><tbody>';
+
+        foreach ($conflicts as $conflict) {
+            printf(
+                '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+                esc_html('' !== $conflict['name'] ? $conflict['name'] : Codes::forDisplay($conflict['code'])),
+                esc_html(self::timeAndDevice($conflict['scanned_at'], $conflict['device'])),
+                esc_html(self::conflictReason($conflict)),
+                $conflict['order_id'] > 0
+                    ? sprintf(
+                        '<a href="%s">%s</a>',
+                        esc_url(Menu::url('smoothentree-orders', ['order' => $conflict['order_id']])),
+                        esc_html__('view', 'smooth-entree')
+                    )
+                    : ''
+            );
+        }
+
+        echo '</tbody></table>';
+
+        return true;
+    }
+
+    /** "21:14, Telefoon bar". */
+    private static function timeAndDevice(?string $utc, string $device): string
+    {
+        $moment = Clock::utcToLocal((string) $utc);
+        $time = null !== $moment ? wp_date('H:i', $moment->getTimestamp()) : '';
+
+        return implode(', ', array_filter([$time, $device], static fn (string $part): bool => '' !== $part));
+    }
+
+    /**
+     * Waarom het kaartje toch niet geldig was. Dezelfde woorden als op de
+     * telefoon, zodat de bardienst en de beheerder hetzelfde lezen.
+     *
+     * @param array{result:string, first_at:?string, first_device:string, status:string} $conflict
+     */
+    private static function conflictReason(array $conflict): string
+    {
+        switch ($conflict['result']) {
+            case \SmoothEntree\Scan\ScanService::DUPLICATE:
+                $moment = Clock::utcToLocal((string) $conflict['first_at']);
+
+                return sprintf(
+                    /* translators: 1: time, 2: name of the door phone */
+                    __('Already let in at %1$s on %2$s', 'smooth-entree'),
+                    null !== $moment ? wp_date('H:i', $moment->getTimestamp()) : '?',
+                    '' !== $conflict['first_device'] ? $conflict['first_device'] : '?'
+                );
+            case \SmoothEntree\Scan\ScanService::CANCELLED:
+                return \SmoothEntree\Orders\TicketStatus::REFUNDED === $conflict['status']
+                    ? __('This ticket has been refunded.', 'smooth-entree')
+                    : __('This ticket has been cancelled.', 'smooth-entree');
+            case \SmoothEntree\Scan\ScanService::NOT_PAID:
+                return __('Not paid', 'smooth-entree');
+            case \SmoothEntree\Scan\ScanService::WRONG_EVENT:
+                return __('Different event', 'smooth-entree');
+            default:
+                return __('Unknown ticket', 'smooth-entree');
+        }
     }
 }

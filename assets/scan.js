@@ -85,6 +85,17 @@
     // met het manifest en worden bewaard, zodat het paneel ook meteen na het
     // openklappen iets laat zien.
     types: store.get('types', []),
+    // Wanneer de site voor het laatst antwoordde, en of de laatste poging
+    // lukte. navigator.onLine alleen is niet genoeg: op wifi zonder internet
+    // zegt de telefoon dat hij online is.
+    lastOk: store.get('lastOk', 0),
+    reachable: true,
+    // Hoeveel andere deurtelefoons er vanavond scannen (uit het manifest).
+    otherDevices: store.get('otherDevices', 0),
+    // Wat de server na het synchroniseren anders zag: gasten die hier
+    // binnenkwamen terwijl hun kaartje al gebruikt was. Blijft staan tot
+    // iemand op OK tikt, ook als de app tussendoor dichtgaat.
+    conflicts: store.get('conflicts', []),
   };
 
   const el = (id) => document.getElementById(id);
@@ -107,7 +118,107 @@
   });
 
   const setStatus = (text) => { el('status').textContent = text; };
-  const setNet = () => { el('net').classList.toggle('online', navigator.onLine); };
+  const setNet = () => { el('net').classList.toggle('online', navigator.onLine && state.reachable); };
+  // Tijden in de taal van de site, niet die van de telefoon: anders staat er
+  // "10:47 PM" midden in een Nederlandse zin.
+  const LOCALE = document.documentElement.lang || undefined;
+  const hm = (date) => date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+
+  /*
+   * De statusregel onder de knoppen. Met verbinding: wanneer er voor het laatst
+   * bijgewerkt is. Zonder: sinds wanneer niet meer, en hoeveel scans er
+   * wachten. Juist offline is die tijd wat de bardienst wil weten, en vroeger
+   * verdween hij op dat moment.
+   *
+   * Staan er vanavond meer telefoons aan de deur, dan zegt de regel boven de
+   * camera dat ze elkaar nu niet zien.
+   */
+  async function renderStatus() {
+    const waiting = (await getAll('outbox')).length;
+    const queued = waiting ? (1 === waiting ? T.queuedOne : waiting + ' ' + T.queued) : '';
+    const online = navigator.onLine && state.reachable;
+    let text;
+
+    if (online) {
+      text = state.lastOk ? T.synced + ' ' + new Date(state.lastOk).toLocaleTimeString(LOCALE) : '';
+      if (queued) text = text ? text + '. ' + queued : queued;
+    } else if (state.lastOk) {
+      text = T.offlineSince.replace('%s', hm(new Date(state.lastOk)));
+      if (queued) text += '. ' + queued;
+    } else {
+      text = queued || T.offline;
+    }
+
+    setStatus(text);
+    setNet();
+    el('offlineWarn').hidden = online || !(state.otherDevices > 0);
+  }
+
+  // ---- conflicten -----------------------------------------------------------
+  /*
+   * Twee telefoons zonder verbinding weten niet van elkaar. Lieten ze allebei
+   * dezelfde gast binnen, dan hoort de telefoon die als tweede synchroniseert
+   * het van de server, met de naam, en hoe laat en op welk toestel die gast al
+   * binnen was. Hetzelfde als het kaartje intussen terugbetaald was.
+   */
+  function conflictReason(r) {
+    const ticket = r.ticket || {};
+
+    if ('duplicate' === r.result) {
+      const at = asDate(ticket.checked_in_at);
+
+      return T.alreadyInOn.replace('%1$s', at ? hm(at) : '?').replace('%2$s', ticket.checked_in_device || '?');
+    }
+
+    if ('cancelled' === r.result) return 'refunded' === ticket.status ? T.refunded : T.ticketCancelled;
+
+    return T[r.result] || T.invalid;
+  }
+
+  function renderConflicts() {
+    const list = el('conflictList');
+    list.replaceChildren();
+
+    for (const conflict of state.conflicts) {
+      const li = document.createElement('li');
+      const name = document.createElement('strong');
+      const why = document.createElement('div');
+      name.textContent = conflict.name || '?';
+      why.className = 'muted';
+      why.textContent = conflict.why;
+      li.append(name, why);
+      list.appendChild(li);
+    }
+
+    el('conflictPanel').hidden = 0 === state.conflicts.length;
+  }
+
+  function addConflict(r) {
+    if (state.conflicts.some((c) => c.id === r.client_scan_id)) return;
+
+    const name = r.ticket ? r.ticket.name : '';
+    const why = conflictReason(r);
+
+    state.conflicts.push({ id: r.client_scan_id, name, why });
+    store.set('conflicts', state.conflicts);
+    renderConflicts();
+
+    // Terugdraaien kan dan niet meer: de binnenkomst die telt is die van het
+    // andere toestel, en die hoort deze telefoon niet ongedaan te maken.
+    if (lastAdmission && lastAdmission.clientScanId === r.client_scan_id) {
+      lastAdmission = null;
+      el('undoBtn').hidden = true;
+    }
+
+    // Was dit de scan van zojuist (met verbinding, maar de lijst op dit
+    // toestel was nog niet bijgewerkt), dan staat de gast waarschijnlijk nog
+    // aan de deur: dan alsnog rood, met de reden erbij.
+    if (lastScan && lastScan.id === r.client_scan_id && Date.now() - lastScan.at < 10000) {
+      showVerdict('bad', name, why, r.ticket ? r.ticket.seat : '');
+    } else if (navigator.vibrate) {
+      navigator.vibrate([80, 60, 80]);
+    }
+  }
 
   function showVerdict(kind, who, why, seat) {
     const v = el('verdict');
@@ -136,6 +247,9 @@
    * er wel een eindpunt maar niets dat het gebruikte.
    */
   let lastAdmission = null;
+  // De laatste scan, binnengelaten of niet: om te zien of een antwoord van de
+  // server nog over de gast gaat die nu voor de deur staat.
+  let lastScan = null;
 
   async function undoLast() {
     if (!lastAdmission) return;
@@ -248,7 +362,7 @@
     const at = 'duplicate' === verdict.key && verdict.ticket ? asDate(verdict.ticket.checked_in_at) : null;
 
     return at
-      ? T.duplicateAt.replace('%s', at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+      ? T.duplicateAt.replace('%s', hm(at))
       : T[verdict.key];
   }
 
@@ -309,8 +423,13 @@
       client_scan_id: clientScanId,
       code: payload,
       scanned_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
-      offline: !navigator.onLine,
+      offline: !(navigator.onLine && state.reachable),
+      // Of deze telefoon de gast binnenliet. Zegt de server daarna dat het
+      // kaartje al gebruikt was, dan is dat een conflict dat de deur moet zien.
+      admitted,
     }]);
+
+    lastScan = { id: clientScanId, at: Date.now() };
 
     // Wat er terug te draaien valt: alleen de laatste, en alleen als er
     // werkelijk iemand naar binnen ging.
@@ -325,8 +444,27 @@
 
   // ---- synchroniseren -----------------------------------------------------
   let flushing = false;
+  // Een scan die binnenkomt terwijl er al gesynchroniseerd wordt, wachtte
+  // vroeger op de volgende ronde, een halve minuut later. Op een trage site
+  // kreeg de deur dan pas veel te laat te horen dat de gast al binnen was.
+  // Nu volgt er meteen een tweede ronde.
+  let flushAgain = false;
   async function flush() {
-    if (flushing || !navigator.onLine || !state.token || !state.eventId) return;
+    if (!state.token || !state.eventId) return;
+
+    if (flushing) {
+      flushAgain = true;
+
+      return;
+    }
+
+    if (!navigator.onLine) {
+      state.reachable = false;
+      renderStatus();
+
+      return;
+    }
+
     flushing = true;
 
     try {
@@ -336,16 +474,23 @@
           method: 'POST',
           body: JSON.stringify({ event_id: state.eventId, scans: pending }),
         });
-        for (const r of res.results || []) await del('outbox', r.client_scan_id);
+        for (const r of res.results || []) {
+          if (r.conflict) addConflict(r);
+          await del('outbox', r.client_scan_id);
+        }
         if (res.counts) { state.counts = res.counts; updateCount(); }
       }
       await pull();
-      setStatus(T.synced + ' ' + new Date().toLocaleTimeString());
     } catch (e) {
-      const left = (await getAll('outbox')).length;
-      setStatus(left ? (1 === left ? T.queuedOne : left + ' ' + T.queued) : T.offline);
+      state.reachable = false;
     } finally {
       flushing = false;
+      renderStatus();
+
+      if (flushAgain) {
+        flushAgain = false;
+        if (state.reachable) flush();
+      }
     }
   }
 
@@ -380,6 +525,15 @@
     const next = data.next_since || data.server_time;
     state.lastSync = next;
     store.set('lastSync', next);
+
+    if (typeof data.other_devices === 'number') {
+      state.otherDevices = data.other_devices;
+      store.set('otherDevices', data.other_devices);
+    }
+
+    state.reachable = true;
+    state.lastOk = Date.now();
+    store.set('lastOk', state.lastOk);
 
     loadDoorPayments().catch(() => {});
   }
@@ -607,6 +761,9 @@
     store.set('eventId', id);
     store.set('lastSync', '');
     store.set('scannedHere', []);
+    state.conflicts = [];
+    store.set('conflicts', []);
+    renderConflicts();
 
     el('eventName').textContent = title;
     el('picker').hidden = true;
@@ -750,8 +907,13 @@
   });
 
   el('syncBtn').addEventListener('click', flush);
+  el('conflictSeen').addEventListener('click', () => {
+    state.conflicts = [];
+    store.set('conflicts', []);
+    renderConflicts();
+  });
   window.addEventListener('online', () => { setNet(); flush(); });
-  window.addEventListener('offline', setNet);
+  window.addEventListener('offline', () => { state.reachable = false; renderStatus(); });
 
   // ---- start --------------------------------------------------------------
   (async () => {
@@ -778,7 +940,9 @@
       const remembered = store.get('eventTitle', '');
       if (remembered) el('eventName').textContent = remembered;
       updateCount();
-      try { await pull(); } catch { setStatus(T.offline); }
+      renderConflicts();
+      try { await pull(); } catch { state.reachable = false; }
+      renderStatus();
       startCamera();
     } else {
       showEvents();
