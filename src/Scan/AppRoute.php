@@ -14,10 +14,11 @@ use SmoothEntree\Frontend\TemplateLoader;
  * lettertypen van elders en drie analytics-scripts mee. Dat wil je niet in een
  * app die offline moet werken op een telefoon met een half streepje bereik.
  *
- * De route serveert drie dingen:
+ * De route serveert vier dingen:
  *   /smoothentree/scan/               de app
  *   /smoothentree/scan/manifest.json  het PWA-manifest (installeerbaar op het beginscherm)
  *   /smoothentree/scan/sw.js          de service worker
+ *   /smoothentree/scan/config.json    waar de API staat, voor de eigen app (docs/18)
  */
 final class AppRoute
 {
@@ -29,7 +30,7 @@ final class AppRoute
      * flush af op sites waar de plugin al draait; zonder dat geeft de scanner
      * een 404 tot iemand toevallig de permalinks opslaat.
      */
-    private const RULES_VERSION = 1;
+    private const RULES_VERSION = 2;
     private const OPTION_VERSION = 'smoothentree_rewrite_version';
 
     public function register(): void
@@ -48,6 +49,7 @@ final class AppRoute
         add_rewrite_rule('^' . self::PATH . '/?$', 'index.php?' . self::QUERY_VAR . '=app', 'top');
         add_rewrite_rule('^' . self::PATH . '/manifest\.json$', 'index.php?' . self::QUERY_VAR . '=manifest', 'top');
         add_rewrite_rule('^' . self::PATH . '/sw\.js$', 'index.php?' . self::QUERY_VAR . '=sw', 'top');
+        add_rewrite_rule('^' . self::PATH . '/config\.json$', 'index.php?' . self::QUERY_VAR . '=config', 'top');
     }
 
     /**
@@ -90,6 +92,7 @@ final class AppRoute
         match ((string) $what) {
             'manifest' => $this->renderManifest(),
             'sw' => $this->renderServiceWorker(),
+            'config' => $this->renderConfig(),
             default => $this->renderApp(),
         };
 
@@ -182,6 +185,30 @@ final class AppRoute
             'undoFailed' => __('Undo failed.', 'smooth-entree'),
             'noEvent' => __('No event to scan today.', 'smooth-entree'),
         ];
+    }
+
+    /**
+     * Waar de API van deze site staat, voor de eigen app (wens 1 van de app,
+     * docs/18-scanner-api.md). De koppel-QR bevat alleen het adres van de
+     * scanner met het token; de app haalt de query eraf, zet er config.json
+     * achter en weet dan waar hij moet zijn, zonder WordPress-paden te kennen.
+     *
+     * Zonder token en zonder iets geheims: de app kan zo vóór het koppelen al
+     * zeggen dat een site te oud is.
+     */
+    private function renderConfig(): void
+    {
+        header('Cache-Control: no-store, private');
+
+        wp_send_json(
+            [
+                'api_base' => rest_url(RestController::NAMESPACE),
+                'api_version' => RestController::API_VERSION,
+                'features' => RestController::FEATURES,
+                'min_app_version' => '',
+                'venue' => html_entity_decode((string) get_bloginfo('name'), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            ]
+        );
     }
 
     private function renderManifest(): void

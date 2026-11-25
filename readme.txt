@@ -4,7 +4,7 @@ Tags: tickets, event tickets, ticketing, seating chart, ticket scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.3
+Stable tag: 0.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,14 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.4.4 =
+* Fix: after a green check the camera read the same QR code again while the guest was still holding up the phone, and showed red "Already scanned" a second later. The same code is now ignored until it has been out of view for four seconds.
+* Fix: scans still waiting from an earlier event were sent under the event chosen next, and came back as "Different event". Each waiting scan now keeps its own event.
+* Fix: an event with more than 5000 tickets never got the tickets after the first 5000 onto the door phone. The list now comes in parts until it is complete.
+* Fix: "Undo" while a scan was being sent could leave the guest checked in on the site but not on the phone. Undo now waits for the sending to finish. Undoing a ticket bought just before it was scanned also works after it has been sent.
+* Fix: an event title with an ampersand showed as "&#038;" on the door scanner, and searching by order number did not ignore upper and lower case.
+* For apps that work with the door scanner: the address of the scanner API is at /smoothentree/scan/config.json, and every answer says which version of the API the site speaks.
 
 = 0.4.3 =
 * New: without a connection the door scanner shows since when it is offline and how many scans are waiting, and warns when other door phones are in use: until they are back online, they cannot see each other's scans.

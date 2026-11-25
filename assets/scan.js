@@ -79,6 +79,8 @@
     eventId: store.get('eventId', 0),
     secret: store.get('secret', ''),
     lastSync: store.get('lastSync', ''),
+    // Waar het bladeren door het manifest gebleven was, bij gelijke tijd.
+    lastAfterId: store.get('lastAfterId', 0),
     counts: { total: 0, checked_in: 0 },
     scannedHere: new Set(store.get('scannedHere', [])),
     // De kaartsoorten van vanavond, voor het verkopen aan de deur. Komen mee
@@ -118,6 +120,28 @@
   });
 
   const setStatus = (text) => { el('status').textContent = text; };
+
+  /*
+   * Een regel in een lijst: vetgedrukt, een grijze regel eronder en een
+   * label rechts. Alles met textContent: namen van gasten, titels en
+   * kaartsoorten komen van buiten, en horen nooit als HTML in de pagina.
+   */
+  function listRow(title, sub, badge) {
+    const li = document.createElement('li');
+    const box = document.createElement('div');
+    const strong = document.createElement('strong');
+    const muted = document.createElement('div');
+    const label = document.createElement('span');
+    strong.textContent = title;
+    muted.className = 'muted';
+    muted.textContent = sub;
+    label.className = 'badge';
+    label.textContent = badge;
+    box.append(strong, muted);
+    li.append(box, label);
+
+    return li;
+  }
   const setNet = () => { el('net').classList.toggle('online', navigator.onLine && state.reachable); };
   // Tijden in de taal van de site, niet die van de telefoon: anders staat er
   // "10:47 PM" midden in een Nederlandse zin.
@@ -233,7 +257,21 @@
     clearTimeout(showVerdict.timer);
     showVerdict.timer = setTimeout(hideVerdict, kind === 'ok' ? 1400 : 3200);
   }
-  const hideVerdict = () => { el('verdict').className = ''; };
+
+  /*
+   * De laatst gelezen code, en tot wanneer de camera die negeert. Na het
+   * groene scherm houdt de gast zijn telefoon vaak nog omhoog; zonder dit
+   * leest de camera dezelfde QR meteen opnieuw en staat er rood "al gescand".
+   * Zolang dezelfde code in beeld blijft, schuift de grens op; pas als hij
+   * 4 seconden weg is geweest, telt hij weer.
+   */
+  const REPEAT_MS = 4000;
+  const repeat = { value: '', until: 0 };
+
+  const hideVerdict = () => {
+    el('verdict').className = '';
+    repeat.until = Date.now() + REPEAT_MS;
+  };
 
   /*
    * De laatste binnenlating terugdraaien.
@@ -254,8 +292,27 @@
   async function undoLast() {
     if (!lastAdmission) return;
 
-    const { code, ticketId, clientScanId } = lastAdmission;
+    const { code, clientScanId } = lastAdmission;
+    let { ticketId } = lastAdmission;
+
+    // Is de scan net onderweg naar de site, dan eerst dat afwachten. Anders
+    // haalt deze telefoon hem uit de wachtrij terwijl de site hem toch
+    // verwerkt: op de site binnen, op het toestel niet.
+    await flushIdle();
+
     const queued = (await getAll('outbox')).some((row) => row.client_scan_id === clientScanId);
+
+    // Een kaartje dat net gekocht was (oranje) stond nog niet in de lijst,
+    // dus zonder id. Na het synchroniseren staat het er wel: opzoeken op de
+    // code, en zo nodig de lijst eerst bijwerken.
+    if (!queued && !ticketId && navigator.onLine) {
+      let known = await getOne('tickets', code);
+      if (!known) {
+        try { await pull(); } catch {}
+        known = await getOne('tickets', code);
+      }
+      ticketId = known ? Number(known.id) || 0 : 0;
+    }
 
     let ok = false;
 
@@ -421,6 +478,9 @@
     // kaartje aan de deur is aangeboden, wil je terug kunnen zien.
     await putAll('outbox', [{
       client_scan_id: clientScanId,
+      // Bij welke avond deze scan hoort. Kiest iemand met wachtende scans een
+      // andere avond, dan gaan deze nog steeds onder de goede avond naar de site.
+      event_id: state.eventId,
       code: payload,
       scanned_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
       offline: !(navigator.onLine && state.reachable),
@@ -468,17 +528,47 @@
     flushing = true;
 
     try {
+      // Per avond versturen: een scan van een vorige avond die nog wachtte,
+      // hoort niet onder de avond van nu (dan zou hij "andere avond" krijgen).
       const pending = await getAll('outbox');
-      if (pending.length) {
-        const res = await api('/scans', {
-          method: 'POST',
-          body: JSON.stringify({ event_id: state.eventId, scans: pending }),
-        });
+      const perEvent = new Map();
+      for (const row of pending) {
+        const { event_id: eventId, ...scan } = row;
+        const key = eventId || state.eventId;
+        if (!perEvent.has(key)) perEvent.set(key, []);
+        perEvent.get(key).push(scan);
+      }
+
+      // De avond van nu eerst: een oude stapel die blijft haperen, mag de
+      // scans van vanavond niet ophouden.
+      const order = [...perEvent.keys()].sort((a, b) => (String(b) === String(state.eventId)) - (String(a) === String(state.eventId)));
+
+      for (const eventId of order) {
+        const scans = perEvent.get(eventId);
+        const current = String(eventId) === String(state.eventId);
+        let res;
+        try {
+          res = await api('/scans', {
+            method: 'POST',
+            body: JSON.stringify({ event_id: eventId, scans }),
+          });
+        } catch (error) {
+          // Mag dit toestel niet meer bij die oude avond (de beheerder heeft
+          // het aan een andere avond gekoppeld), dan komen deze scans nooit
+          // meer aan. Weggooien in plaats van elke keer opnieuw proberen.
+          if (!current && error.message === 'HTTP 403') {
+            for (const scan of scans) await del('outbox', scan.client_scan_id);
+            continue;
+          }
+          throw error;
+        }
         for (const r of res.results || []) {
-          if (r.conflict) addConflict(r);
+          // Een conflict van een vorige avond staat al in de gastenlijst; aan
+          // de deur van vanavond zou het alleen verwarren.
+          if (r.conflict && current) addConflict(r);
           await del('outbox', r.client_scan_id);
         }
-        if (res.counts) { state.counts = res.counts; updateCount(); }
+        if (res.counts && current) { state.counts = res.counts; updateCount(); }
       }
       await pull();
     } catch (e) {
@@ -491,8 +581,17 @@
         flushAgain = false;
         if (state.reachable) flush();
       }
+
+      if (!flushing) flushWaiters.splice(0).forEach((resolve) => resolve());
     }
   }
+
+  // Wie wacht tot er niet meer gesynchroniseerd wordt (ongedaan maken).
+  const flushWaiters = [];
+  const flushIdle = () => new Promise((resolve) => {
+    if (!flushing) resolve();
+    else flushWaiters.push(resolve);
+  });
 
   async function pull() {
     /*
@@ -502,13 +601,37 @@
      * websitegegevens) terwijl het tijdstip van de laatste synchronisatie
      * gewoon blijft staan. Dan zou de scanner alleen naar wijzigingen vragen,
      * niets terugkrijgen, en met een lege lijst aan de deur staan.
+     *
+     * Een grote avond komt in stukken (more). Waar het bladeren is, wordt na
+     * elk stuk bewaard, zodat een verbinding die halverwege wegvalt daarna
+     * verder gaat waar hij was.
      */
     const stored = (await getAll('tickets')).length;
-    const since = state.lastSync && stored > 0 ? '&updated_since=' + encodeURIComponent(state.lastSync) : '';
-    const data = await api('/manifest?event_id=' + state.eventId + since);
+    let since = state.lastSync && stored > 0 ? state.lastSync : '';
+    let afterId = since ? Number(state.lastAfterId) || 0 : 0;
+    let data = null;
+
+    for (let page = 0; page < 100; page++) {
+      let path = '/manifest?event_id=' + state.eventId;
+      if (since) path += '&updated_since=' + encodeURIComponent(since) + (afterId ? '&after_id=' + afterId : '');
+
+      data = await api(path);
+
+      if (data.tickets && data.tickets.length) await putAll('tickets', data.tickets);
+
+      // next_since loopt een minuut achter op de servertijd, zodat een
+      // kaartje dat tijdens de vorige query gewijzigd werd alsnog meekomt.
+      since = data.next_since || data.server_time;
+      afterId = Number(data.next_after_id) || 0;
+      state.lastSync = since;
+      state.lastAfterId = afterId;
+      store.set('lastSync', since);
+      store.set('lastAfterId', afterId);
+
+      if (!data.more) break;
+    }
 
     if (data.secret) { state.secret = data.secret; store.set('secret', data.secret); }
-    if (data.tickets && data.tickets.length) await putAll('tickets', data.tickets);
     if (data.types) { state.types = data.types; store.set('types', data.types); }
 
     if (data.event) {
@@ -519,12 +642,6 @@
       // uur weer openklapt moet meteen zien welke avond erin zit.
       if (data.event.title) { el('eventName').textContent = data.event.title; store.set('eventTitle', data.event.title); }
     }
-
-    // next_since loopt een minuut achter op de servertijd, zodat een kaartje
-    // dat tijdens de vorige query gewijzigd werd alsnog meekomt.
-    const next = data.next_since || data.server_time;
-    state.lastSync = next;
-    store.set('lastSync', next);
 
     if (typeof data.other_devices === 'number') {
       state.otherDevices = data.other_devices;
@@ -721,7 +838,14 @@
         busy = true;
         try {
           const value = await decode();
-          if (value) await handleScan(value);
+          if (value && value === repeat.value && Date.now() < repeat.until) {
+            // Nog dezelfde telefoon in beeld: niet opnieuw beoordelen.
+            repeat.until = Date.now() + REPEAT_MS;
+          } else if (value) {
+            repeat.value = value;
+            repeat.until = 0;
+            await handleScan(value);
+          }
         } catch {}
         busy = false;
       }
@@ -739,12 +863,13 @@
     try {
       const data = await api('/events');
       if (!data.events.length) {
-        list.innerHTML = '<li class="muted">' + T.noEvent + '</li>';
+        const li = document.createElement('li');
+        li.className = 'muted';
+        li.textContent = T.noEvent;
+        list.appendChild(li);
       }
       for (const ev of data.events) {
-        const li = document.createElement('li');
-        li.innerHTML = '<div><strong>' + ev.title + '</strong><div class="muted">' + ev.start_label + '</div></div>'
-          + '<span class="badge">' + ev.checked_in + '/' + ev.total + '</span>';
+        const li = listRow(ev.title, ev.start_label, ev.checked_in + '/' + ev.total);
         li.addEventListener('click', () => selectEvent(ev.id, ev.title));
         list.appendChild(li);
       }
@@ -757,9 +882,11 @@
   async function selectEvent(id, title) {
     state.eventId = id;
     state.lastSync = '';
+    state.lastAfterId = 0;
     state.scannedHere = new Set();
     store.set('eventId', id);
     store.set('lastSync', '');
+    store.set('lastAfterId', 0);
     store.set('scannedHere', []);
     state.conflicts = [];
     store.set('conflicts', []);
@@ -797,11 +924,8 @@
     list.innerHTML = '';
 
     for (const type of state.types || []) {
-      const li = document.createElement('li');
       const gekozen = Number(type.id) === Number(sellTypeId);
-
-      li.innerHTML = '<div><strong>' + type.name + '</strong><div class="muted">' + type.price + '</div></div>'
-        + '<span class="badge">' + (gekozen ? sellQty + ' x' : '+') + '</span>';
+      const li = listRow(type.name, type.price, gekozen ? sellQty + ' x' : '+');
 
       li.addEventListener('click', () => {
         if (Number(type.id) === Number(sellTypeId)) {
@@ -893,13 +1017,12 @@
         // Alleen de gasten van vanavond: het toestel bewaart ook de lijsten van
         // eerdere avonden, en aan de deur zoek je niet in vorige week.
         .filter((t) => !t.event_id || String(t.event_id) === String(state.eventId))
-        .filter((t) => (t.name || '').toLowerCase().includes(term) || (t.order_number || '').includes(term))
+        // Het bestelnummer ook zonder hoofdletters: "se-12" vindt "SE-1234".
+        .filter((t) => (t.name || '').toLowerCase().includes(term) || String(t.order_number || '').toLowerCase().includes(term))
         .slice(0, 15);
 
       for (const t of local) {
-        const li = document.createElement('li');
-        li.innerHTML = '<div><strong>' + (t.name || '?') + '</strong><div class="muted">' + t.order_number + (t.seat ? ', ' + t.seat : '') + '</div></div>'
-          + '<span class="badge">' + t.status + '</span>';
+        const li = listRow(t.name || '?', (t.order_number || '') + (t.seat ? ', ' + t.seat : ''), t.status);
         li.addEventListener('click', () => handleScan(t.code));
         results.appendChild(li);
       }

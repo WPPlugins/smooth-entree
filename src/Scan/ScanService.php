@@ -122,7 +122,8 @@ final class ScanService
                 sprintf(
                     /* translators: %s: name of the event the ticket does belong to */
                     __('This ticket is for %s.', 'smooth-entree'),
-                    (string) get_the_title((int) $ticket['event_id'])
+                    // Platte tekst: de melding gaat naar een scherm, niet in HTML.
+                    html_entity_decode(wp_strip_all_tags((string) get_the_title((int) $ticket['event_id'])), ENT_QUOTES | ENT_HTML5, 'UTF-8')
                 ),
                 $admitted
             );

@@ -108,9 +108,15 @@ final class TicketRepository
      * offline te beslissen. Bewust zonder e-mailadres; alleen een naam, zodat
      * een telefoon die kwijtraakt geen adressenbestand is.
      *
+     * Bladeren gaat op updated_at en id samen. Alleen op de tijd kan niet:
+     * een import of een grote bestelling geeft duizenden kaartjes met precies
+     * dezelfde updated_at, en dan zou "vanaf de laatste tijd" steeds dezelfde
+     * bladzijde opleveren. Met $afterId komen bij gelijke tijd alleen de rijen
+     * met een hogere id mee.
+     *
      * @return array<int, array<string, mixed>>
      */
-    public function manifest(int $eventId, ?string $updatedSince = null, int $limit = 5000): array
+    public function manifest(int $eventId, ?string $updatedSince = null, int $limit = 5000, int $afterId = 0): array
     {
         global $wpdb;
 
@@ -124,11 +130,18 @@ final class TicketRepository
         $params = [Db::table('tickets'), Db::table('orders'), $eventId];
 
         if (null !== $updatedSince && '' !== $updatedSince) {
-            $sql .= ' AND t.updated_at > %s';
-            $params[] = $updatedSince;
+            if ($afterId > 0) {
+                $sql .= ' AND (t.updated_at > %s OR (t.updated_at = %s AND t.id > %d))';
+                $params[] = $updatedSince;
+                $params[] = $updatedSince;
+                $params[] = $afterId;
+            } else {
+                $sql .= ' AND t.updated_at > %s';
+                $params[] = $updatedSince;
+            }
         }
 
-        $sql .= ' ORDER BY t.updated_at ASC LIMIT %d';
+        $sql .= ' ORDER BY t.updated_at ASC, t.id ASC LIMIT %d';
         $params[] = $limit;
 
         /** @var array<int, array<string, mixed>>|null $rows */

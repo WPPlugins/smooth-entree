@@ -30,6 +30,20 @@ final class RestController
 {
     public const NAMESPACE = 'smoothentree/scan/v1';
 
+    /**
+     * De versie van de afspraak met de scanners (docs/18-scanner-api.md).
+     * Staat in elk antwoord, als kop en als veld, zodat een app op een
+     * telefoon die niet meteen bijwerkt kan zien wat deze site kan. Ophogen
+     * bij elke uitbreiding; 1 was alles tot en met 0.4.3 (zonder kop).
+     */
+    public const API_VERSION = 2;
+
+    /** Wat deze site kan, voor de app die functies aan of uit moet zetten. */
+    public const FEATURES = ['search', 'undo', 'sell', 'door_payments', 'manifest_paging'];
+
+    /** Zoveel kaartjes per bladzijde van het manifest. */
+    private const MANIFEST_PAGE = 5000;
+
     public function __construct(
         private readonly Devices $devices = new Devices(),
         private readonly ScanService $scans = new ScanService(),
@@ -40,6 +54,41 @@ final class RestController
     public function register(): void
     {
         add_action('rest_api_init', [$this, 'registerRoutes']);
+        add_filter('rest_post_dispatch', [$this, 'stampVersion'], 10, 3);
+    }
+
+    /**
+     * De API-versie als kop op elk antwoord onder onze namespace, ook op een
+     * fout die WordPress zelf geeft (401 bij een ingetrokken token, 404 bij
+     * een onbekende route). Juist dan moet een app kunnen zien met welke
+     * versie hij praat.
+     *
+     * @param mixed $response
+     * @return mixed
+     */
+    public function stampVersion($response, $server, $request)
+    {
+        if (! $response instanceof \WP_HTTP_Response || ! $request instanceof WP_REST_Request) {
+            return $response;
+        }
+
+        if (! str_starts_with(ltrim((string) $request->get_route(), '/'), self::NAMESPACE)) {
+            return $response;
+        }
+
+        $response->header('X-Smoothentree-Api', (string) self::API_VERSION);
+
+        // Ook in het antwoord zelf, voor wie de koppen niet kan lezen. Alleen
+        // bij een object; een lijst laten we zoals hij is.
+        // Geen array_is_list(): Plugin Check rekent die tot WordPress 6.5.
+        $data = $response->get_data();
+        $isObject = is_array($data) && [] !== $data && array_keys($data) !== range(0, count($data) - 1);
+        if ($isObject && ! isset($data['api_version'])) {
+            $data['api_version'] = self::API_VERSION;
+            $response->set_data($data);
+        }
+
+        return $response;
     }
 
     public function registerRoutes(): void
@@ -62,6 +111,7 @@ final class RestController
                 'args' => [
                     'event_id' => ['required' => true, 'type' => 'integer'],
                     'updated_since' => ['required' => false, 'type' => 'string'],
+                    'after_id' => ['required' => false, 'type' => 'integer'],
                 ],
             ]
         );
@@ -236,7 +286,7 @@ final class RestController
 
             $events[] = [
                 'id' => $eventId,
-                'title' => (string) get_the_title($eventId),
+                'title' => self::title($eventId),
                 'start' => null !== $start ? $start->format('c') : null,
                 'start_label' => null !== $start ? wp_date('l j F, H:i', $start->getTimestamp()) : '',
                 'total' => $counts['total'],
@@ -244,7 +294,7 @@ final class RestController
             ];
         }
 
-        return $this->respond(['events' => $events, 'server_time' => Clock::sql()]);
+        return $this->respond(['events' => $events, 'features' => self::FEATURES, 'server_time' => Clock::sql()]);
     }
 
     public function manifest(WP_REST_Request $request): WP_REST_Response
@@ -259,7 +309,16 @@ final class RestController
         }
 
         $since = (string) ($request->get_param('updated_since') ?? '');
-        $rows = $this->tickets->manifest($eventId, '' !== $since ? $since : null);
+        $afterId = max(0, (int) ($request->get_param('after_id') ?? 0));
+        $rows = $this->tickets->manifest($eventId, '' !== $since ? $since : null, self::MANIFEST_PAGE, $afterId);
+
+        /*
+         * Een volle bladzijde: er is waarschijnlijk meer. Dan begint het
+         * volgende stuk precies na de laatste rij, en niet een minuut voor nu,
+         * want dan zouden de kaartjes na de eerste bladzijde nooit komen.
+         */
+        $more = count($rows) >= self::MANIFEST_PAGE;
+        $last = $more ? $rows[count($rows) - 1] : null;
 
         $tickets = array_map(
             static fn (array $row): array => [
@@ -290,7 +349,7 @@ final class RestController
             [
                 'event' => [
                     'id' => $eventId,
-                    'title' => (string) get_the_title($eventId),
+                    'title' => self::title($eventId),
                     'total' => $counts['total'],
                     'checked_in' => $counts['checked_in'],
                 ],
@@ -321,10 +380,24 @@ final class RestController
                  * handvol rijen die opnieuw meekomen; dat is goedkoper dan een
                  * gast die aan de deur niet in de lijst staat.
                  */
-                'next_since' => Clock::sql(Clock::now()->modify('-60 seconds')),
+                'next_since' => null !== $last ? (string) $last['updated_at'] : Clock::sql(Clock::now()->modify('-60 seconds')),
+                // Bij gelijke updated_at verder na deze id (zie TicketRepository::manifest()).
+                'next_after_id' => null !== $last ? (int) $last['id'] : 0,
+                // Vraag meteen het volgende stuk, met updated_since en after_id.
+                'more' => $more,
                 'full' => '' === $since,
             ]
         );
+    }
+
+    /**
+     * De titel van een avond als platte tekst. get_the_title() zet tekens om
+     * in HTML-entiteiten ("Rock &#038; Roll"); een app of een textContent
+     * toont die letterlijk.
+     */
+    private static function title(int $eventId): string
+    {
+        return html_entity_decode(wp_strip_all_tags((string) get_the_title($eventId)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
