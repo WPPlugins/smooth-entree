@@ -45,3 +45,8 @@
   .panel.alert ul.list li { display:block; border-bottom-color:#4a3a1c; }
   .panel.alert ul.list li strong { color:#f4f4f2; }
   .panel.alert button { margin-top:10px; }
+  /* Hoofdscanner of hulpscanner: een rustige regel boven de camera. Moet een
+     hulpscanner wachten, dan oranje, zoals de waarschuwing hierboven. */
+  .role-line { margin:0 0 12px; padding:10px 14px; border-radius:10px; background:var(--panel); color:#d8d8d4; font-size:15px; }
+  .role-line.wait { background:#2b210f; color:#f3c77e; }
+  #ownRiskBtn { margin:0 0 12px; }

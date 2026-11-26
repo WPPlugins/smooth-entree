@@ -8,7 +8,7 @@
   'use strict';
 
   // Adressen en teksten komen van de server; zie AppRoute::renderApp().
-  const { api: API, sw: SW, jsqr: JSQR, t: T } = window.SMOOTHENTREE_SCAN;
+  const { api: API, sw: SW, jsqr: JSQR, t: T, version: VERSION } = window.SMOOTHENTREE_SCAN;
 
   // ---- opslag -------------------------------------------------------------
   // localStorage voor instellingen, IndexedDB voor het manifest en de outbox.
@@ -98,6 +98,38 @@
     // binnenkwamen terwijl hun kaartje al gebruikt was. Blijft staan tot
     // iemand op OK tikt, ook als de app tussendoor dichtgaat.
     conflicts: store.get('conflicts', []),
+
+    /*
+     * De hoofdscanner en de hulpscanners (docs/17-hoofdtoestel.md). Per avond
+     * mag één toestel ook zonder verbinding scannen; de andere vragen het bij
+     * elke scan aan de site. Wat de site zegt, komt mee met het manifest, de
+     * hartslag en elk antwoord op een scan.
+     */
+    role: store.get('door', {}).role || '',
+    mainSeq: store.get('door', {}).mainSeq || 0,
+    main: store.get('door', {}).main || null,
+    acknowledged: Boolean(store.get('door', {}).acknowledged),
+    deviceId: store.get('door', {}).deviceId || 0,
+    // De hulpscanners volgens de laatste hartslag, en wie nog erkend moet worden.
+    helpers: [],
+    ackPending: [],
+    ackNow: false,
+    known: new Set(store.get('knownHelpers', [])),
+    hbSince: store.get('hbSince', ''),
+    hbEvery: 10,
+    handoverAck: 0,
+    // Een overname zonder internet die de site nog niet kent.
+    takeover: store.get('takeover', null),
+    // "Is dit nog de hoofdscanner van vanavond?" Nee: tot het volgende
+    // contact met de site gedraagt dit toestel zich als hulpscanner.
+    actAsHelper: false,
+    // Zelf scannen op eigen risico: een hulpscanner die stilligt, beslist na
+    // een bevestiging toch zelf, tot de hoofdscanner weer bereikbaar is.
+    ownRisk: false,
+    confirmedAt: store.get('confirmedAt', 0),
+    lastScanAt: store.get('lastScanAt', 0),
+    // Een korte melding in de statusregel ("Telefoon kassa scant mee").
+    notice: null,
   };
 
   const el = (id) => document.getElementById(id);
@@ -105,19 +137,58 @@
    * Bij een fout van de server het antwoord meesturen, zodat de scanner kan
    * zeggen wat er werkelijk aan de hand is ("net uitverkocht") in plaats van
    * alleen dat het niet lukte.
+   *
+   * Met een tijdslimiet waar het ertoe doet: een hulpscanner wacht hooguit
+   * drie seconden op de site, de hoofdscanner anderhalve en beslist daarna
+   * zelf.
    */
-  const api = (path, options = {}) => fetch(API + path, {
-    ...options,
-    headers: { 'Authorization': 'Bearer ' + state.token, 'Content-Type': 'application/json', ...(options.headers || {}) },
-  }).then(async (r) => {
-    if (r.ok) return r.json();
+  const api = (path, options = {}, timeout = 0) => {
+    const controller = timeout ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeout) : null;
 
-    const body = await r.json().catch(() => ({}));
-    const error = new Error('HTTP ' + r.status);
-    error.body = body;
+    return fetch(API + path, {
+      ...options,
+      signal: controller ? controller.signal : undefined,
+      headers: {
+        'Authorization': 'Bearer ' + state.token,
+        'Content-Type': 'application/json',
+        // Versie 3 van de API: dit toestel doet mee met de hoofdscanner.
+        'X-Smoothentree-Api': '3',
+        'X-Smoothentree-Client': 'webapp/' + VERSION,
+        ...(options.headers || {}),
+      },
+    }).then(async (r) => {
+      if (r.ok) {
+        contact();
+        return r.json();
+      }
 
-    throw error;
-  });
+      const body = await r.json().catch(() => ({}));
+      const error = new Error('HTTP ' + r.status);
+      error.body = body;
+
+      throw error;
+    }).finally(() => { if (timer) clearTimeout(timer); });
+  };
+
+  /*
+   * De site antwoordde. Wie na de vraag "nog de hoofdscanner?" nee zei, is
+   * daarna weer wat de site zegt; de telling van de half uur begint opnieuw.
+   */
+  function contact() {
+    state.reachable = true;
+    state.lastOk = Date.now();
+    store.set('lastOk', state.lastOk);
+    state.actAsHelper = false;
+  }
+
+  const nowSql = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+  function notify(text) {
+    state.notice = { text, until: Date.now() + 6000 };
+    renderStatus();
+    setTimeout(renderStatus, 6100);
+  }
 
   const setStatus = (text) => { el('status').textContent = text; };
 
@@ -158,6 +229,7 @@
    * camera dat ze elkaar nu niet zien.
    */
   async function renderStatus() {
+    renderRole();
     const waiting = (await getAll('outbox')).length;
     const queued = waiting ? (1 === waiting ? T.queuedOne : waiting + ' ' + T.queued) : '';
     const online = navigator.onLine && state.reachable;
@@ -173,10 +245,36 @@
       text = queued || T.offline;
     }
 
+    if (state.notice && Date.now() < state.notice.until) text = [state.notice.text, text].filter(Boolean).join(' ');
+
     setStatus(text);
     setNet();
-    el('offlineWarn').hidden = online || !(state.otherDevices > 0);
+
+    /*
+     * Boven de camera, zonder verbinding: op een hulpscanner dat gasten nu
+     * bij de hoofdscanner moeten scannen, op de hoofdscanner dat de
+     * hulpscanners stilliggen. Met één telefoon niets: dan verandert er aan
+     * de deur niets.
+     */
+    const warn = el('offlineWarn');
+    let warning = '';
+
+    if (!online) {
+      if (actsAsHelper()) {
+        if (!state.ownRisk) warning = mainName() ? T.helperOffline.replace('%s', mainName()) : T.noConnMain;
+      } else if (isMain() && state.helpers.some((h) => h.active)) {
+        warning = T.mainOfflineWarn;
+      } else if (!state.role && state.otherDevices > 0) {
+        warning = OFFLINE_WARN;
+      }
+    }
+
+    warn.textContent = warning || OFFLINE_WARN;
+    warn.hidden = !warning;
   }
+
+  // De waarschuwing zoals hij in de pagina staat, voor een site zonder rollen.
+  const OFFLINE_WARN = el('offlineWarn').textContent;
 
   // ---- conflicten -----------------------------------------------------------
   /*
@@ -438,16 +536,143 @@
     return isNaN(at.getTime()) ? null : at;
   }
 
+  /*
+   * Een scan. Een code die niet leesbaar of niet van deze zaal is, gaat
+   * nergens naartoe: anders zou elke mislezing van de camera de wachtrij
+   * vullen.
+   *
+   * Een hulpscanner vraagt het de site en beslist nooit zelf. De hoofdscanner
+   * met hulpscanners vraagt het eerst ook de site (hooguit anderhalve
+   * seconde), zodat hij en een hulpscanner nooit tegelijk hetzelfde kaartje
+   * binnenlaten; komt er geen antwoord, dan beslist hij zelf, zoals een
+   * telefoon alleen aan de deur altijd doet.
+   */
   async function handleScan(payload) {
     const verdict = await decide(payload);
+
+    if (verdict.key === 'invalid' || verdict.key === 'unsigned') {
+      showVerdict('bad', '', reason(verdict), '');
+
+      return;
+    }
+
+    if (!(await stillMain())) {
+      state.actAsHelper = true;
+      renderRole();
+      renderStatus();
+    }
+    state.lastScanAt = Date.now();
+    store.set('lastScanAt', state.lastScanAt);
+
+    const clientScanId = crypto.randomUUID();
+
+    if (actsAsHelper()) {
+      const data = navigator.onLine ? await ask(payload, clientScanId, state.ownRisk ? 1500 : 3000) : null;
+      const result = data ? ((data.results || [])[0] || {}).result : '';
+
+      // Op eigen risico: ligt de hoofdscanner stil of is er geen antwoord,
+      // dan beslist deze telefoon zelf, en gaat de scan in de wachtrij. Een
+      // dubbele toelating wordt bij het versturen een conflict.
+      if (state.ownRisk && (!data || 'main_unreachable' === result)) {
+        await localScan(payload, verdict, clientScanId);
+
+        return;
+      }
+
+      // Geen antwoord: niet binnenlaten en niets bewaren. De hoofdscanner
+      // weet dan niet van deze gast, dus mag deze telefoon niet beslissen,
+      // tenzij de deur bewust kiest voor zelf scannen.
+      if (!data) {
+        showVerdict('bad', '', mainName() ? T.noConnHelper.replace('%s', mainName()) : T.noConnMain, '');
+        renderRole();
+
+        return;
+      }
+
+      await siteVerdict(data, payload, clientScanId);
+
+      return;
+    }
+
+    if (isMain() && state.helpers.length && navigator.onLine) {
+      const data = await ask(payload, clientScanId, 1500);
+
+      if (data) {
+        await siteVerdict(data, payload, clientScanId);
+
+        return;
+      }
+    }
+
+    await localScan(payload, verdict, clientScanId);
+  }
+
+  /** De site vragen, met één scan; null als er geen antwoord kwam. */
+  async function ask(payload, clientScanId, timeout) {
+    try {
+      const data = await api('/scans', {
+        method: 'POST',
+        body: JSON.stringify({
+          event_id: state.eventId,
+          mode: 'ask',
+          scans: [{ client_scan_id: clientScanId, code: payload, scanned_at: nowSql(), offline: false }],
+        }),
+      }, timeout);
+
+      applyDoor(data);
+
+      return data;
+    } catch (error) {
+      if (!error.body) {
+        state.reachable = false;
+        renderStatus();
+      }
+
+      return null;
+    }
+  }
+
+  /** Het antwoord van de site in beeld, en op dit toestel bijgewerkt. */
+  async function siteVerdict(data, payload, clientScanId) {
+    const r = (data.results || [])[0] || {};
+    const ticket = r.ticket || null;
+    const dot = payload.lastIndexOf('.');
+    const code = ticket ? ticket.code : normalize(dot > 0 ? payload.slice(0, dot) : payload);
+
+    if (data.counts) {
+      state.counts = data.counts;
+      updateCount();
+    }
+
+    if (ticket) {
+      const known = await getOne('tickets', ticket.code);
+      await putAll('tickets', [{ ...(known || {}), ...ticket }]);
+    }
+
+    lastScan = { id: clientScanId, at: Date.now() };
+
+    if ('ok' === r.result) {
+      showVerdict('ok', ticket ? ticket.name : '', '', ticket ? ticket.seat : '');
+      state.scannedHere.add(code);
+      store.set('scannedHere', [...state.scannedHere]);
+      lastAdmission = { code, ticketId: ticket ? ticket.id : 0, clientScanId };
+      el('undoBtn').hidden = false;
+
+      return;
+    }
+
+    // Niet binnen. Bij "al binnen" met de tijd en het toestel erbij; bij
+    // een hoofdscanner zonder verbinding wat de site daarover zegt.
+    const why = ['duplicate', 'cancelled'].includes(r.result) ? conflictReason(r) : (r.message || T[r.result] || T.invalid);
+    showVerdict('bad', ticket ? ticket.name : '', why, ticket ? ticket.seat : '');
+  }
+
+  /** Zelf beslissen op de eigen lijst, en de scan in de wachtrij. */
+  async function localScan(payload, verdict, clientScanId) {
     const name = verdict.ticket ? verdict.ticket.name : '';
     const seat = verdict.ticket ? verdict.ticket.seat : '';
 
     showVerdict(verdict.kind, name, verdict.kind === 'ok' ? '' : reason(verdict), seat);
-
-    // Een code die niet leesbaar of niet van deze zaal is, gaat nergens
-    // naartoe. Anders zou elke mislezing van de camera de outbox vullen.
-    if (verdict.key === 'invalid' || verdict.key === 'unsigned') return;
 
     // De teller en de status op het toestel horen alleen te bewegen als er
     // werkelijk iemand naar binnen gaat. Dat ging eerder mis: ook een tweede
@@ -472,8 +697,6 @@
       updateCount();
     }
 
-    const clientScanId = crypto.randomUUID();
-
     // Een geweigerde scan gaat wél naar de server: dat een terugbetaald
     // kaartje aan de deur is aangeboden, wil je terug kunnen zien.
     await putAll('outbox', [{
@@ -482,7 +705,7 @@
       // andere avond, dan gaan deze nog steeds onder de goede avond naar de site.
       event_id: state.eventId,
       code: payload,
-      scanned_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      scanned_at: nowSql(),
       offline: !(navigator.onLine && state.reachable),
       // Of deze telefoon de gast binnenliet. Zegt de server daarna dat het
       // kaartje al gebruikt was, dan is dat een conflict dat de deur moet zien.
@@ -528,6 +751,10 @@
     flushing = true;
 
     try {
+      // Eerst een overname melden die zonder internet gebeurde: de site
+      // beslist of dit toestel nog hoofdscanner is, en daarna pas de scans.
+      await reportTakeover();
+
       // Per avond versturen: een scan van een vorige avond die nog wachtte,
       // hoort niet onder de avond van nu (dan zou hij "andere avond" krijgen).
       const pending = await getAll('outbox');
@@ -593,7 +820,7 @@
     else flushWaiters.push(resolve);
   });
 
-  async function pull() {
+  async function pull(extras = true) {
     /*
      * Alleen de wijzigingen ophalen als er ook iets is om bij te werken.
      *
@@ -652,8 +879,464 @@
     state.lastOk = Date.now();
     store.set('lastOk', state.lastOk);
 
-    loadDoorPayments().catch(() => {});
+    applyDoor(data);
+
+    if (extras) loadDoorPayments().catch(() => {});
   }
+
+  // ---- hoofdscanner en hulpscanners ------------------------------------------
+  /*
+   * docs/17-hoofdtoestel.md. De site zegt wie de hoofdscanner is; het
+   * volgnummer hoogt op bij elke wissel. Komt een oude hoofdscanner terug, dan
+   * ziet hij aan het antwoord dat hij hulpscanner is geworden: hij levert zijn
+   * wachtrij af en beslist niet meer zelf.
+   */
+  const isMain = () => 'main' === state.role || Boolean(state.takeover);
+  const actsAsHelper = () => state.actAsHelper || ('helper' === state.role && !state.takeover);
+  const mainName = () => (state.main && Number(state.main.device_id) !== Number(state.deviceId) ? state.main.name : '');
+  const currentOutbox = async () => (await getAll('outbox'))
+    .filter((row) => String(row.event_id || state.eventId) === String(state.eventId)).length;
+
+  function saveDoor() {
+    store.set('door', {
+      role: state.role,
+      mainSeq: state.mainSeq,
+      main: state.main,
+      acknowledged: state.acknowledged,
+      deviceId: state.deviceId,
+    });
+  }
+
+  function applyDoor(data) {
+    if (!data || 'string' !== typeof data.role) return;
+
+    // Een overname zonder internet die de site nog niet kent: dit toestel
+    // blijft hoofdscanner tot het antwoord op die melding.
+    if (state.takeover && 'main' !== data.role) {
+      renderRole();
+
+      return;
+    }
+
+    const before = state.role;
+    state.role = data.role;
+    state.mainSeq = Number(data.main_seq) || 0;
+    state.main = data.main || null;
+    state.acknowledged = Boolean(data.acknowledged);
+    if (data.device && data.device.id) state.deviceId = Number(data.device.id);
+    saveDoor();
+
+    // Zelf scannen duurt tot de hoofdscanner weer bereikbaar is; daarna
+    // vraagt deze telefoon het weer bij elke scan aan de site.
+    if (state.ownRisk && ('main' === data.role || (state.main && state.main.reachable))) {
+      state.ownRisk = false;
+      notify(T.ownRiskEnd.replace('%s', state.main ? state.main.name : '?'));
+    }
+
+    if ('main' === before && 'helper' === data.role) {
+      // Gewisseld: overdracht, overname of de beheerder. Wat nog wacht, gaat
+      // alsnog naar de site; die neemt het aan, de gasten zijn binnen.
+      state.helpers = [];
+      state.ackPending = [];
+      notify(T.nowHelper.replace('%s', state.main ? state.main.name : '?'));
+      flush();
+    }
+
+    renderRole();
+
+    if ('main' === data.role && 'main' !== before) scheduleHeartbeat(0);
+
+    pollWhileWaiting();
+  }
+
+  /*
+   * De regel boven de camera: wat dit toestel is, en op een hulpscanner of
+   * hij nu mag scannen. Oranje als er gewacht moet worden.
+   */
+  function renderRole() {
+    const line = el('roleLine');
+    const button = el('becomeMainBtn');
+    const own = el('ownRiskBtn');
+
+    if (!state.role) {
+      line.hidden = true;
+      button.hidden = true;
+      own.hidden = true;
+
+      return;
+    }
+
+    const name = state.main ? state.main.name : '?';
+    let text;
+    let wait = false;
+    // Stil omdat de hoofdscanner of deze telefoon geen verbinding heeft: dan
+    // mag de deur kiezen voor zelf scannen. Niet bij wachten op erkenning,
+    // want dan is de hoofdscanner er en duurt het een paar seconden.
+    let offline = false;
+
+    if (state.ownRisk && actsAsHelper()) {
+      text = T.roleOwnRisk;
+      wait = true;
+    } else if (state.actAsHelper) {
+      text = T.noConnMain;
+      wait = true;
+      offline = true;
+    } else if (isMain()) {
+      // Alleen wie de laatste minuten iets liet horen; een telefoon die net
+      // dicht ging, scant niet mee.
+      const active = state.helpers.filter((h) => h.active).length;
+      text = active ? T.roleMainHelpers.replace('%d', active) : T.roleMain;
+    } else if (!state.main || !state.main.reachable) {
+      text = T.mainOfflineLine.replace('%s', name);
+      wait = true;
+      offline = true;
+    } else if (!(navigator.onLine && state.reachable)) {
+      // Zelf geen verbinding: de regel erboven zegt het al, hier alleen de
+      // rol en de knop.
+      text = T.roleHelper.replace('%s', name);
+      offline = true;
+    } else if (!state.acknowledged) {
+      text = T.waitAck.replace('%s', name);
+      wait = true;
+    } else {
+      text = T.roleHelper.replace('%s', name);
+    }
+
+    line.textContent = text;
+    line.classList.toggle('wait', wait);
+    line.hidden = false;
+    button.hidden = isMain();
+    own.hidden = !offline || state.ownRisk;
+  }
+
+  /*
+   * Zelf scannen op eigen risico (Herjan, 26-11-2026). Een hulpscanner ligt
+   * stil zolang de hoofdscanner geen verbinding heeft. Wie dat aan de deur
+   * niet wil, kiest er bewust voor: dan beslist deze telefoon zelf, met de
+   * kans dat een kaartje twee keer binnenkomt. Dat is achteraf te zien,
+   * want de scans gaan naar de site en een dubbele toelating wordt daar een
+   * conflict in de gastenlijst.
+   */
+  async function chooseOwnRisk() {
+    if (!(await question(T.ownRiskQ, T.ownRiskYes, T.cancel))) return;
+
+    state.ownRisk = true;
+    // De statusregel ververst ook de rol en de regel erboven.
+    renderStatus();
+  }
+
+  /*
+   * Een hulpscanner die moet wachten (nog niet erkend, of de hoofdscanner
+   * zonder verbinding), kijkt om de drie seconden of hij weer mag. Zo gaat
+   * hij vanzelf weer door.
+   */
+  let pollTimer = null;
+  function pollWhileWaiting() {
+    clearTimeout(pollTimer);
+
+    if (isMain() || 'helper' !== state.role || !state.eventId) return;
+    if (state.acknowledged && state.main && state.main.reachable) return;
+
+    pollTimer = setTimeout(() => {
+      pull(false).catch(() => {
+        state.reachable = false;
+        renderStatus();
+        pollWhileWaiting();
+      });
+    }, 3000);
+  }
+
+  /*
+   * De hartslag van de hoofdscanner: elke twee seconden als er hulpscanners
+   * zijn, anders om de tien (de site zegt hoe vaak). Met het aantal scans dat
+   * nog wacht: zolang dat er meer dan nul zijn, liggen de hulpscanners stil.
+   * Terug komen de hulpscanners (een nieuwe wordt in de volgende hartslag
+   * vanzelf erkend) en de kaartjes die intussen veranderden.
+   */
+  let hbTimer = null;
+  let hbBusy = false;
+
+  function scheduleHeartbeat(ms) {
+    clearTimeout(hbTimer);
+
+    if (!isMain() || !state.eventId || !state.token) return;
+
+    hbTimer = setTimeout(heartbeat, undefined === ms ? state.hbEvery * 1000 : ms);
+  }
+
+  async function heartbeat() {
+    if (hbBusy) return;
+
+    if (!navigator.onLine) {
+      scheduleHeartbeat();
+
+      return;
+    }
+
+    hbBusy = true;
+    let next;
+
+    try {
+      await reportTakeover();
+
+      if ('main' !== state.role) return;
+
+      const body = {
+        event_id: state.eventId,
+        main_seq: state.mainSeq,
+        outbox: await currentOutbox(),
+        since: state.hbSince || state.lastSync,
+        acknowledge: state.ackPending,
+      };
+
+      if (state.handoverAck) body.handover_ack = state.handoverAck;
+      state.handoverAck = 0;
+
+      const data = await api('/heartbeat', { method: 'POST', body: JSON.stringify(body) }, 5000);
+
+      state.hbSince = data.next_since || '';
+      store.set('hbSince', state.hbSince);
+      state.hbEvery = Number(data.next_heartbeat) || 10;
+
+      if (data.admissions && data.admissions.length) await putAll('tickets', data.admissions);
+      if (data.counts) {
+        state.counts = data.counts;
+        updateCount();
+      }
+
+      updateHelpers(data.helpers || []);
+      applyDoor(data);
+
+      if (data.more) pull(false).catch(() => {});
+
+      // Een ander toestel wil hoofdscanner worden: eerst de eigen wachtrij
+      // afleveren, dan meteen bevestigen.
+      if ('main' === state.role && data.handover) {
+        await flushIdle();
+        await flush();
+        await flushIdle();
+
+        if (0 === (await currentOutbox())) {
+          state.handoverAck = Number(data.handover.id);
+          next = 0;
+        }
+      }
+
+      if (state.ackNow) {
+        state.ackNow = false;
+        next = 0;
+      }
+    } catch (error) {
+      state.reachable = false;
+    } finally {
+      hbBusy = false;
+      renderStatus();
+      scheduleHeartbeat(next);
+    }
+  }
+
+  function updateHelpers(list) {
+    const before = state.ackPending.join(',');
+
+    state.helpers = list;
+    state.ackPending = list.filter((h) => !h.acknowledged).map((h) => Number(h.device_id));
+
+    for (const helper of list) {
+      if (helper.acknowledged && helper.active && !state.known.has(Number(helper.device_id))) {
+        state.known.add(Number(helper.device_id));
+        notify(T.helperJoined.replace('%s', helper.name));
+      }
+    }
+
+    store.set('knownHelpers', [...state.known]);
+
+    // Een nieuwe hulpscanner meteen erkennen, niet pas bij de volgende slag.
+    if (state.ackPending.length && state.ackPending.join(',') !== before) state.ackNow = true;
+  }
+
+  /*
+   * Hoofdscanner worden. Is de hoofdscanner bereikbaar, dan draagt hij over
+   * zodra hij zijn wachtrij heeft afgeleverd (hooguit tien seconden). Anders,
+   * of zonder internet op dit toestel: een waarschuwing, en na ja zelf
+   * overnemen (Herjan, 25-11-2026: ook zonder internet).
+   */
+  async function becomeMain() {
+    if (navigator.onLine) {
+      notify(T.handoverBusy.replace('%s', state.main ? state.main.name : '?'));
+
+      try {
+        const h = await api('/handover', { method: 'POST', body: JSON.stringify({ event_id: state.eventId }) }, 5000);
+
+        if ('pending' === h.status) {
+          for (let i = 0; i < 12; i++) {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            const s = await api('/handover?id=' + encodeURIComponent(h.handover_id), {}, 3000);
+
+            if ('pending' !== s.status) {
+              Object.assign(h, s);
+              break;
+            }
+          }
+        }
+
+        if ('done' === h.status) {
+          await pull(false);
+          notify(T.handoverDone);
+
+          return;
+        }
+
+        if (h.main) state.main = h.main;
+        if (undefined !== h.main_seq) state.mainSeq = Number(h.main_seq) || state.mainSeq;
+      } catch (error) {
+        // Geen antwoord: dan de waarschuwing, en het toestel neemt zelf over.
+      }
+    }
+
+    const name = state.main ? state.main.name : '?';
+    const seen = state.main ? asDate(state.main.last_seen_at) : null;
+    const warning = seen
+      ? T.takeoverWarn.split('%1$s').join(name).replace('%2$s', hm(seen))
+      : T.takeoverWarnNoTime.replace('%s', name);
+
+    if (!(await question(warning, T.takeoverYes, T.cancel))) return;
+
+    state.takeover = {
+      event_id: state.eventId,
+      known_seq: state.mainSeq,
+      taken_at: nowSql(),
+      previous_device_id: state.main ? Number(state.main.device_id) : 0,
+      confirmed: false,
+    };
+    store.set('takeover', state.takeover);
+    state.actAsHelper = false;
+    state.confirmedAt = Date.now();
+    store.set('confirmedAt', state.confirmedAt);
+    renderRole();
+    renderStatus();
+
+    try {
+      await reportTakeover();
+    } catch (error) {
+      // Zonder internet: de site hoort het bij het eerste contact, met de
+      // tijd waarop het gebeurde.
+    }
+
+    scheduleHeartbeat(0);
+  }
+
+  /*
+   * Een overname melden. De site is scheidsrechter: kende dit toestel het
+   * huidige nummer, dan is het nu hoofdscanner; anders was een ander eerder
+   * en wordt dit toestel hulpscanner.
+   */
+  async function reportTakeover() {
+    if (!state.takeover || !navigator.onLine) return;
+
+    if (String(state.takeover.event_id) !== String(state.eventId)) {
+      state.takeover = null;
+      store.set('takeover', null);
+
+      return;
+    }
+
+    const t = await api('/takeover', { method: 'POST', body: JSON.stringify(state.takeover) }, 5000);
+    const before = state.role;
+
+    state.takeover = null;
+    store.set('takeover', null);
+    state.role = 'main' === t.status ? 'main' : 'helper';
+    state.mainSeq = Number(t.main_seq) || state.mainSeq;
+    state.main = t.main || state.main;
+    saveDoor();
+
+    if ('main' === t.status) {
+      notify(T.handoverDone);
+      if ('main' !== before) scheduleHeartbeat(0);
+    } else {
+      state.helpers = [];
+      notify(T.takeoverLate.replace('%s', state.main ? state.main.name : '?'));
+    }
+
+    renderRole();
+    pollWhileWaiting();
+  }
+
+  /*
+   * Vergeten hoofdscanner (Herjan, 25-11-2026): had dit toestel een half uur
+   * geen contact met de site en scande het in die tijd niets, dan bij de
+   * eerste scan één keer vragen of het nog de hoofdscanner van vanavond is.
+   * Zo wordt de telefoon waarmee 's middags getest werd, niet ongemerkt de
+   * hoofdscanner van de avond.
+   */
+  const FORGOTTEN_MS = 30 * 60 * 1000;
+
+  async function stillMain() {
+    if (!isMain() || state.actAsHelper || !state.lastOk) return true;
+
+    const quiet = Date.now() - Math.max(state.lastOk, state.lastScanAt || 0, state.confirmedAt || 0);
+
+    if (quiet < FORGOTTEN_MS) return true;
+
+    const yes = await question(T.forgotQ.replace('%s', hm(new Date(state.lastOk))), T.forgotYes, T.forgotNo);
+
+    if (yes) {
+      state.confirmedAt = Date.now();
+      store.set('confirmedAt', state.confirmedAt);
+    }
+
+    return yes;
+  }
+
+  /*
+   * Een vraag in de pagina, met twee knoppen. Geen confirm() van de browser:
+   * die ziet er op elke telefoon anders uit en houdt de camera tegen.
+   */
+  function question(text, yes, no) {
+    return new Promise((resolve) => {
+      const panel = el('askPanel');
+      el('askText').textContent = text;
+      el('askYes').textContent = yes;
+      el('askNo').textContent = no;
+      panel.hidden = false;
+      panel.scrollIntoView({ block: 'center' });
+
+      const done = (answer) => {
+        panel.hidden = true;
+        el('askYes').onclick = null;
+        el('askNo').onclick = null;
+        renderRole();
+        resolve(answer);
+      };
+
+      el('askYes').onclick = () => done(true);
+      el('askNo').onclick = () => done(false);
+    });
+  }
+
+  /*
+   * Het scherm aan houden zolang de scanner open is. Een hoofdscanner met
+   * een uitgeschakeld scherm geeft geen hartslag, en dan liggen de
+   * hulpscanners stil.
+   */
+  let wakeLock = null;
+  async function keepAwake() {
+    if (!('wakeLock' in navigator) || el('scanner').hidden || 'visible' !== document.visibilityState) return;
+
+    try {
+      if (!wakeLock || wakeLock.released) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (error) {
+      // Geweigerd (batterijbesparing): dan maar zonder.
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if ('visible' !== document.visibilityState) return;
+
+    keepAwake();
+    flush();
+    scheduleHeartbeat(0);
+  });
 
   // ---- aan de deur betalen na een storing -----------------------------------
   // Gasten die online niet konden betalen door een storing bij de
@@ -815,6 +1498,7 @@
     // blijft dit hangen tot iemand op ja drukt. Zonder deze regel staart de
     // bardienst naar een zwart vlak zonder te weten waarop hij wacht.
     setStatus(T.startingCamera);
+    keepAwake();
 
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -891,6 +1575,18 @@
     state.conflicts = [];
     store.set('conflicts', []);
     renderConflicts();
+
+    // Een andere avond is een andere deur, met een eigen hoofdscanner.
+    Object.assign(state, {
+      role: '', mainSeq: 0, main: null, acknowledged: false, helpers: [], ackPending: [],
+      known: new Set(), hbSince: '', takeover: null, actAsHelper: false, ownRisk: false,
+    });
+    saveDoor();
+    store.set('takeover', null);
+    store.set('knownHelpers', []);
+    store.set('hbSince', '');
+    clearTimeout(hbTimer);
+    renderRole();
 
     el('eventName').textContent = title;
     el('picker').hidden = true;
@@ -993,6 +1689,8 @@
   });
 
   el('undoBtn').addEventListener('click', undoLast);
+  el('becomeMainBtn').addEventListener('click', becomeMain);
+  el('ownRiskBtn').addEventListener('click', chooseOwnRisk);
   el('sellCash').addEventListener('click', () => sell('cash'));
   el('sellCard').addEventListener('click', () => sell('card'));
 
@@ -1064,9 +1762,12 @@
       if (remembered) el('eventName').textContent = remembered;
       updateCount();
       renderConflicts();
+      renderRole();
       try { await pull(); } catch { state.reachable = false; }
       renderStatus();
       startCamera();
+      // Een hoofdscanner meldt zich meteen, ook als hij dat al was.
+      scheduleHeartbeat(0);
     } else {
       showEvents();
     }

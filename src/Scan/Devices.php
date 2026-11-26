@@ -155,6 +155,27 @@ final class Devices
             ['revoked_at' => Clock::sql()],
             ['id' => $deviceId]
         );
+
+        // Was het ergens hoofdscanner, dan komt die plek vrij, en de sleutel
+        // van de deurtoestellen van die avonden wordt vernieuwd.
+        (new Door())->deviceRevoked($deviceId);
+    }
+
+    /**
+     * Een aangemeld toestel, niet ingetrokken.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function find(int $deviceId): ?array
+    {
+        global $wpdb;
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare('SELECT * FROM %i WHERE id = %d AND revoked_at IS NULL', Db::table('scan_devices'), $deviceId),
+            ARRAY_A
+        );
+
+        return is_array($row) ? $row : null;
     }
 
     /** @return array<int, array<string, mixed>> */

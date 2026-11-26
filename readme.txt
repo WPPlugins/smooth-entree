@@ -4,7 +4,7 @@ Tags: tickets, event tickets, ticketing, seating chart, ticket scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.4
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ The plugin does seven things, and does those seven well:
 
 **Tickets that arrive.** The ticket email is one of the few emails where delivery really matters. So the plugin checks SPF, DKIM and DMARC, processes bounces, and shows on the dashboard which guest did not get their tickets.
 
-**A door scanner that works offline.** The tickets live on the device, signed, so the scanner can tell on its own whether a QR code is genuine even without wifi. Scans are sent along as soon as there is a connection again. A ticket for a different night is recognised, and on a second scan it tells you what time the first one was.
+**A door scanner that works offline.** The tickets live on the device, signed, so the scanner can tell on its own whether a QR code is genuine even without wifi. Scans are sent along as soon as there is a connection again. A ticket for a different night is recognised, and on a second scan it tells you what time the first one was. With more than one phone at the door, one is the main scanner and the others ask the site for every scan, so the same ticket does not get in twice.
 
 **And what happens at the bar.** Someone walks in without a ticket: sell one at the door, cash or card, and let them straight in. Someone transfers the money or pays later: mark that order as paid by hand. Both count normally towards revenue, the VAT return and the head count at the door.
 
@@ -95,9 +95,15 @@ Corrections and improvements are very welcome on translate.wordpress.org.
 
 Yes. That night's tickets are on the device, with a signature the device can use to see for itself whether a QR code comes from this venue. Scans are kept and sent as soon as there is a connection again.
 
-= What if two door phones are offline at the same time? =
+= Can I scan with more than one phone? =
 
-Then they cannot see each other's scans, so both may let in the same ticket. The scanner says so while it is offline, and shows when it last synced. Once the phones are back online, the first scan to reach the site counts, and the other phone shows who was let in twice, and when and on which phone the first time. The guest list of the event lists these guests as well.
+Yes. The first phone that opens the event is the main scanner, and works without internet as described above. Every other phone is a helper scanner: it asks the website for every scan, so it needs a connection, and it only lets guests in while the main scanner is online too. That way two phones cannot both let in the same ticket. With one phone nothing changes.
+
+To make another phone the main scanner, tap "Become main scanner" on that phone, or use the list of door phones in wp-admin. If the main scanner is switched off or has no connection, the new phone warns that a guest could get in twice until the old one is back online, and takes over after you confirm.
+
+If the main scanner has no connection and the queue at the door cannot wait, tap "Scan on my own" on a helper scanner. It then decides by itself, like the main scanner, and the same ticket could get in twice: once there and once at the main scanner. The phone, the guest list and the dashboard show afterwards which tickets got in twice. As soon as the main scanner is back online, the helper scanner asks the website again.
+
+One small gap remains: if a helper scanner lets a guest in and the main scanner loses its connection within the next few seconds, a copied ticket shown at the main scanner in that moment can still get in. The phone, the guest list and the dashboard show it afterwards.
 
 == Screenshots ==
 
@@ -134,6 +140,16 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.5.0 =
+* New: main scanner and helper scanners. With more than one door phone, the first phone that opens the event is the main scanner and keeps working without internet. The other phones ask the website for every scan and only let guests in while the main scanner is online, so the same ticket no longer gets in twice because two phones were offline. With one phone nothing changes.
+* New: a phone that joins as a helper scanner can scan as soon as the main scanner has seen it, within seconds, without anyone having to tap anything.
+* New: "Become main scanner" on the door scanner hands over to another phone. If the main scanner is gone, the new phone warns about the risk of letting a guest in twice and takes over after you confirm, also without internet.
+* New: the list of door phones shows per event which phone is the main scanner, which phones help, and who became main scanner when. You can make another phone the main scanner there.
+* New: "Scan on my own" on a helper scanner while the main scanner has no connection. After you confirm, it decides by itself, with the risk that a ticket gets in twice; the guest list shows afterwards which ones. It asks the website again as soon as the main scanner is back.
+* New: a main scanner that has had no connection for half an hour asks once, at the next scan, whether it is still tonight's main scanner. A phone used for testing in the afternoon does not stay in charge unnoticed.
+* The door scanner keeps the screen on while it is open, where the browser allows it: a main scanner with a dark screen would pause the helper scanners.
+* For apps that work with the door scanner: version 3 of the scanner API, with main and helper scanners. Apps that do not know it keep working as before.
 
 = 0.4.4 =
 * Fix: after a green check the camera read the same QR code again while the guest was still holding up the phone, and showed red "Already scanned" a second later. The same code is now ignored until it has been out of view for four seconds.

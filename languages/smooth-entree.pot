@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Smooth Entree 0.4.4\n"
+"Project-Id-Version: Smooth Entree 0.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T23:00:10+00:00\n"
+"POT-Creation-Date: 2026-11-26T09:26:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smooth-entree\n"
@@ -201,44 +201,44 @@ msgstr ""
 msgid "See the Health screen"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:30
+#: src/Admin/DevicesScreen.php:31
 #: src/Admin/Menu.php:56
 msgid "Door scanners"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:36
+#: src/Admin/DevicesScreen.php:37
 msgid "On the bar staff's phone, open this address and register the device:"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:38
+#: src/Admin/DevicesScreen.php:39
 msgid "After that the scanner also works without internet: the tickets are on the device and scans are sent as soon as there is a connection again."
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:41
+#: src/Admin/DevicesScreen.php:42
 msgid "New device"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:46
+#: src/Admin/DevicesScreen.php:47
 msgid "For example: bar phone"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:48
+#: src/Admin/DevicesScreen.php:49
 msgid "Create"
 msgstr ""
 
+#: src/Admin/DevicesScreen.php:73
+#: src/Admin/OrdersScreen.php:306
+#: src/Admin/OrdersScreen.php:580
+#: src/Scan/RestController.php:737
+msgid "At the door"
+msgstr ""
+
 #: src/Admin/DevicesScreen.php:74
-msgid "Device created"
+msgid "One phone per event is the main scanner and can also scan without a connection. The other phones ask the website for every scan, so they need a connection. While the main scanner is offline they are paused, unless someone at the door chooses to scan on their own; a ticket could then get in twice, and the guest list shows that afterwards."
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:75
-msgid "Scan this code with the phone that will scan at the door. You will not see it again after this."
-msgstr ""
-
-#: src/Admin/DevicesScreen.php:93
-msgid "Registered devices"
-msgstr ""
-
-#: src/Admin/DevicesScreen.php:95
+#: src/Admin/DevicesScreen.php:88
+#: src/Admin/DevicesScreen.php:233
 #: src/Admin/Export.php:254
 #: src/Admin/Export.php:325
 #: src/Admin/GuestListScreen.php:128
@@ -250,11 +250,99 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:96
+#: src/Admin/DevicesScreen.php:89
+msgid "Role"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:90
+#: src/Admin/DevicesScreen.php:234
 msgid "Last seen"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:97
+#: src/Admin/DevicesScreen.php:98
+#: src/Scan/AppRoute.php:192
+msgid "Main scanner"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:102
+msgid "older app, decides on its own"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:104
+msgid "Helper scanner"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:106
+msgid "Helper scanner, waiting for the main scanner"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:126
+msgid "This phone becomes the main scanner. The current main scanner hears it at its next contact with the website; until then both can let guests in on their own. Continue?"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:127
+msgid "make main scanner"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:140
+msgid "Main scanner changes"
+msgstr ""
+
+#. translators: 1: time, 2: name of a door phone
+#: src/Admin/DevicesScreen.php:166
+#, php-format
+msgid "%1$s: %2$s became the main scanner by opening the event first."
+msgstr ""
+
+#. translators: 1: time, 2: name of the new main scanner, 3: name of the previous main scanner
+#: src/Admin/DevicesScreen.php:169
+#, php-format
+msgid "%1$s: %2$s took over from %3$s, confirmed by %3$s."
+msgstr ""
+
+#. translators: 1: time, 2: name of the new main scanner, 3: name of the previous main scanner
+#: src/Admin/DevicesScreen.php:177
+#, php-format
+msgid "%1$s: %2$s took over from %3$s without confirmation from %3$s."
+msgstr ""
+
+#. translators: 1: time, 2: name of a door phone
+#: src/Admin/DevicesScreen.php:183
+#, php-format
+msgid "%1$s: %2$s became the main scanner."
+msgstr ""
+
+#. translators: 1: time, 2: name of a door phone
+#: src/Admin/DevicesScreen.php:185
+#, php-format
+msgid "%1$s: %2$s also took over, but another phone was earlier. It became a helper scanner."
+msgstr ""
+
+#. translators: 1: time, 2: name of a door phone
+#: src/Admin/DevicesScreen.php:187
+#, php-format
+msgid "%1$s: %2$s was made the main scanner in the admin screen."
+msgstr ""
+
+#. translators: 1: time, 2: name of a door phone
+#: src/Admin/DevicesScreen.php:189
+#, php-format
+msgid "%1$s: %2$s was revoked. The next phone that opens the event becomes the main scanner."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:212
+msgid "Device created"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:213
+msgid "Scan this code with the phone that will scan at the door. You will not see it again after this."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:231
+msgid "Registered devices"
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:235
 #: src/Admin/Export.php:260
 #: src/Admin/GuestListScreen.php:132
 #: src/Admin/OrdersScreen.php:114
@@ -263,39 +351,47 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:108
+#: src/Admin/DevicesScreen.php:246
 #: src/Admin/ImportScreen.php:57
 #: src/Admin/OrdersScreen.php:1143
 msgid "not yet"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:113
+#: src/Admin/DevicesScreen.php:251
 msgid "revoked"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:113
+#: src/Admin/DevicesScreen.php:251
 msgid "active"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:123
+#: src/Admin/DevicesScreen.php:261
 msgid "This device will no longer be able to scan. Continue?"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:124
+#: src/Admin/DevicesScreen.php:262
 msgid "revoke"
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:140
+#: src/Admin/DevicesScreen.php:278
 msgid "Give the device a name."
 msgstr ""
 
 #. translators: %d: number of devices
-#: src/Admin/DevicesScreen.php:148
+#: src/Admin/DevicesScreen.php:286
 #, php-format
 msgid "Only %d can be registered at the same time. Revoke one first."
 msgstr ""
 
-#: src/Admin/DevicesScreen.php:164
+#: src/Admin/DevicesScreen.php:304
+msgid "Main scanner changed."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:307
+msgid "The main scanner could not be changed. Try again."
+msgstr ""
+
+#: src/Admin/DevicesScreen.php:313
 msgid "Device revoked."
 msgstr ""
 
@@ -655,8 +751,8 @@ msgid "No tickets sold yet."
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:170
-#: src/Scan/AppRoute.php:179
-#: templates/scan/app.php:90
+#: src/Scan/AppRoute.php:182
+#: templates/scan/app.php:106
 msgid "To pay at the door"
 msgstr ""
 
@@ -676,7 +772,7 @@ msgid "Amount"
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:216
-#: templates/scan/app.php:79
+#: templates/scan/app.php:95
 msgid "Let in, but not valid after all"
 msgstr ""
 
@@ -694,35 +790,35 @@ msgstr ""
 
 #. translators: 1: time, 2: name of the door phone
 #: src/Admin/GuestListScreen.php:277
-#: src/Scan/AppRoute.php:162
+#: src/Scan/AppRoute.php:165
 #, php-format
 msgid "Already let in at %1$s on %2$s"
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:283
-#: src/Scan/AppRoute.php:163
-#: src/Scan/ScanService.php:148
+#: src/Scan/AppRoute.php:166
+#: src/Scan/ScanService.php:169
 msgid "This ticket has been refunded."
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:284
-#: src/Scan/AppRoute.php:164
-#: src/Scan/ScanService.php:149
+#: src/Scan/AppRoute.php:167
+#: src/Scan/ScanService.php:170
 msgid "This ticket has been cancelled."
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:286
-#: src/Scan/AppRoute.php:157
+#: src/Scan/AppRoute.php:160
 msgid "Not paid"
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:288
-#: src/Scan/AppRoute.php:156
+#: src/Scan/AppRoute.php:159
 msgid "Different event"
 msgstr ""
 
 #: src/Admin/GuestListScreen.php:290
-#: src/Scan/AppRoute.php:153
+#: src/Scan/AppRoute.php:156
 msgid "Unknown ticket"
 msgstr ""
 
@@ -1222,7 +1318,7 @@ msgid "Happens in the background, in small steps. The tickets do not go back on 
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:279
-#: templates/scan/app.php:96
+#: templates/scan/app.php:113
 msgid "Sell at the door"
 msgstr ""
 
@@ -1232,12 +1328,6 @@ msgstr ""
 
 #: src/Admin/OrdersScreen.php:305
 msgid "Name (optional)"
-msgstr ""
-
-#: src/Admin/OrdersScreen.php:306
-#: src/Admin/OrdersScreen.php:580
-#: src/Scan/RestController.php:458
-msgid "At the door"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:312
@@ -1253,14 +1343,14 @@ msgid "Leaving it empty means no email."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:320
-#: src/Scan/AppRoute.php:180
-#: templates/scan/app.php:99
+#: src/Scan/AppRoute.php:183
+#: templates/scan/app.php:116
 msgid "Cash"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:321
-#: src/Scan/AppRoute.php:181
-#: templates/scan/app.php:100
+#: src/Scan/AppRoute.php:184
+#: templates/scan/app.php:117
 msgid "Card"
 msgstr ""
 
@@ -1337,18 +1427,18 @@ msgid "That email address is not valid."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:601
-#: src/Scan/RestController.php:221
-#: src/Scan/RestController.php:478
+#: src/Scan/RestController.php:477
+#: src/Scan/RestController.php:757
 msgid "The sale could not be recorded."
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:611
-#: src/Scan/RestController.php:488
+#: src/Scan/RestController.php:767
 msgid "At the door, cash"
 msgstr ""
 
 #: src/Admin/OrdersScreen.php:612
-#: src/Scan/RestController.php:489
+#: src/Scan/RestController.php:768
 msgid "At the door, card"
 msgstr ""
 
@@ -2066,7 +2156,7 @@ msgid "%1$d ticket(s), status %2$s"
 msgstr ""
 
 #: src/Cli/SelfTest.php:316
-#: src/Scan/AppRoute.php:170
+#: src/Scan/AppRoute.php:173
 msgid "Ticket code"
 msgstr ""
 
@@ -2857,7 +2947,7 @@ msgid "Keep this page or take a screenshot: this is your ticket."
 msgstr ""
 
 #: src/Frontend/ThankYouPage.php:75
-#: src/Scan/AppRoute.php:150
+#: src/Scan/AppRoute.php:153
 #: templates/checkout/my-tickets.php:70
 msgid "Already scanned"
 msgstr ""
@@ -3374,7 +3464,7 @@ msgstr ""
 
 #: src/Orders/OrderStatus.php:36
 #: src/Orders/TicketStatus.php:23
-#: src/Scan/AppRoute.php:155
+#: src/Scan/AppRoute.php:158
 msgid "Cancelled"
 msgstr ""
 
@@ -3688,164 +3778,304 @@ msgstr ""
 msgid "The refund has been started. You will see here when it has completed."
 msgstr ""
 
-#: src/Scan/AppRoute.php:149
+#: src/Scan/AppRoute.php:152
 msgid "Welcome"
 msgstr ""
 
 #. translators: %s: time of the first scan
-#: src/Scan/AppRoute.php:152
+#: src/Scan/AppRoute.php:155
 #, php-format
 msgid "Already scanned at %s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:154
+#: src/Scan/AppRoute.php:157
 msgid "Does not belong to this venue"
 msgstr ""
 
-#: src/Scan/AppRoute.php:158
+#: src/Scan/AppRoute.php:161
 msgid "Offline, scans are queued"
 msgstr ""
 
 #. translators: %s: time of the last contact with the website
-#: src/Scan/AppRoute.php:160
+#: src/Scan/AppRoute.php:163
 #, php-format
 msgid "Offline since %s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:165
+#: src/Scan/AppRoute.php:168
 msgid "Updated"
 msgstr ""
 
-#: src/Scan/AppRoute.php:166
+#: src/Scan/AppRoute.php:169
 msgid "No camera available. Enter the code."
 msgstr ""
 
-#: src/Scan/AppRoute.php:167
+#: src/Scan/AppRoute.php:170
 msgid "This browser cannot read QR codes. Enter the code or search by name."
 msgstr ""
 
-#: src/Scan/AppRoute.php:168
+#: src/Scan/AppRoute.php:171
 msgid "Fetching the QR reader once..."
 msgstr ""
 
-#: src/Scan/AppRoute.php:169
+#: src/Scan/AppRoute.php:172
 msgid "Starting the camera. Allow access if the phone asks."
 msgstr ""
 
-#: src/Scan/AppRoute.php:171
+#: src/Scan/AppRoute.php:174
 msgid "scans waiting for a connection"
 msgstr ""
 
-#: src/Scan/AppRoute.php:172
+#: src/Scan/AppRoute.php:175
 msgid "1 scan waiting for a connection"
 msgstr ""
 
-#: src/Scan/AppRoute.php:173
+#: src/Scan/AppRoute.php:176
 msgid "Selling is only possible with a connection."
 msgstr ""
 
-#: src/Scan/AppRoute.php:174
+#: src/Scan/AppRoute.php:177
 msgid "Working..."
 msgstr ""
 
-#: src/Scan/AppRoute.php:175
+#: src/Scan/AppRoute.php:178
 msgid "Sale failed."
 msgstr ""
 
 #. translators: 1: number of tickets, 2: amount
-#: src/Scan/AppRoute.php:177
+#: src/Scan/AppRoute.php:180
 #, php-format
 msgid "%1$d ticket(s), %2$s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:178
+#: src/Scan/AppRoute.php:181
 msgid "Choose what the guest is buying."
 msgstr ""
 
 #. translators: %d: number of tickets
-#: src/Scan/AppRoute.php:183
+#: src/Scan/AppRoute.php:186
 #, php-format
 msgid "tickets: %d"
 msgstr ""
 
-#: src/Scan/AppRoute.php:184
+#: src/Scan/AppRoute.php:187
 msgid "Undone."
 msgstr ""
 
-#: src/Scan/AppRoute.php:185
+#: src/Scan/AppRoute.php:188
 msgid "Undo failed."
 msgstr ""
 
-#: src/Scan/AppRoute.php:186
+#: src/Scan/AppRoute.php:189
 msgid "No event to scan today."
 msgstr ""
 
-#. translators: %s: venue name
+#. translators: %d: number of helper scanners
+#: src/Scan/AppRoute.php:194
+#, php-format
+msgid "Main scanner. Helper scanners: %d"
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:196
+#, php-format
+msgid "Helper scanner. Main scanner: %s"
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:198
+#: src/Scan/RestController.php:921
+#, php-format
+msgid "Wait until %s has seen this scanner."
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:200
+#, php-format
+msgid "%s has no connection. The helper scanners are paused."
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:202
+#, php-format
+msgid "No connection. Have this guest scanned at %s."
+msgstr ""
+
+#: src/Scan/AppRoute.php:203
+msgid "No connection. Have this guest scanned at the main scanner."
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:205
+#, php-format
+msgid "No connection. Guests scan at %s for now."
+msgstr ""
+
+#: src/Scan/AppRoute.php:206
+msgid "No connection: the helper scanners are paused until this phone is back online."
+msgstr ""
+
+#. translators: %s: name of a door phone that just started scanning, for example "till phone"
+#: src/Scan/AppRoute.php:208
+#, php-format
+msgid "%s is scanning along."
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:210
+#, php-format
+msgid "This is now a helper scanner. Main scanner: %s."
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:212
+#, php-format
+msgid "Asking %s to hand over..."
+msgstr ""
+
+#: src/Scan/AppRoute.php:213
+msgid "This is now the main scanner."
+msgstr ""
+
+#. translators: 1: name of the main scanner, for example "bar phone", 2: time it was last seen
+#: src/Scan/AppRoute.php:215
+#, php-format
+msgid "%1$s has not been seen since %2$s. Guests could get in twice. Keep %1$s switched off until it has a connection again. Take over?"
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:217
+#, php-format
+msgid "Guests could get in twice. Keep %s switched off until it has a connection again. Take over?"
+msgstr ""
+
+#: src/Scan/AppRoute.php:218
+msgid "Take over"
+msgstr ""
+
+#: src/Scan/AppRoute.php:219
+msgid "Cancel"
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
 #: src/Scan/AppRoute.php:221
+#, php-format
+msgid "Too late: %s is already the main scanner."
+msgstr ""
+
+#. translators: %s: time of the last contact with the website
+#: src/Scan/AppRoute.php:223
+#, php-format
+msgid "No connection since %s. Is this still tonight's main scanner?"
+msgstr ""
+
+#: src/Scan/AppRoute.php:224
+msgid "Yes, keep scanning"
+msgstr ""
+
+#: src/Scan/AppRoute.php:225
+msgid "No"
+msgstr ""
+
+#: src/Scan/AppRoute.php:227
+msgid "Scan without the main scanner? Then the same ticket could get in twice: here and at the main scanner. Afterwards the guest list shows which tickets got in twice."
+msgstr ""
+
+#: src/Scan/AppRoute.php:228
+#: templates/scan/app.php:86
+msgid "Scan on my own"
+msgstr ""
+
+#: src/Scan/AppRoute.php:229
+msgid "Helper scanner, scanning on its own. A ticket could get in twice."
+msgstr ""
+
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/AppRoute.php:231
+#, php-format
+msgid "%s has a connection again. Every scan is checked with the website again."
+msgstr ""
+
+#. translators: %s: venue name
+#: src/Scan/AppRoute.php:266
 #: templates/scan/app.php:45
 #, php-format
 msgid "Door scan %s"
 msgstr ""
 
-#: src/Scan/AppRoute.php:224
+#: src/Scan/AppRoute.php:269
 #: templates/scan/app.php:42
 #: templates/scan/app.php:52
 msgid "Door scan"
 msgstr ""
 
-#: src/Scan/RestController.php:204
+#: src/Scan/RestController.php:460
 msgid "This order cannot be paid at the door (any more)."
 msgstr ""
 
-#: src/Scan/RestController.php:211
+#: src/Scan/RestController.php:467
 msgid "Paid at the door, cash, after a payment service fault"
 msgstr ""
 
-#: src/Scan/RestController.php:212
+#: src/Scan/RestController.php:468
 msgid "Paid at the door, card, after a payment service fault"
 msgstr ""
 
-#: src/Scan/ScanService.php:76
+#. translators: %s: name of the main scanner, for example "bar phone"
+#: src/Scan/RestController.php:911
+#, php-format
+msgid "%s has no connection. Have this guest scanned there."
+msgstr ""
+
+#: src/Scan/RestController.php:962
+msgid "Unknown device."
+msgstr ""
+
+#: src/Scan/RestController.php:969
+msgid "This device was not the main scanner at that moment."
+msgstr ""
+
+#: src/Scan/ScanService.php:85
 msgid "Invalid scan ID."
 msgstr ""
 
-#: src/Scan/ScanService.php:91
+#: src/Scan/ScanService.php:112
 msgid "This scan was already processed."
 msgstr ""
 
-#: src/Scan/ScanService.php:104
+#: src/Scan/ScanService.php:125
 msgid "This QR code does not belong to this venue."
 msgstr ""
 
-#: src/Scan/ScanService.php:112
+#: src/Scan/ScanService.php:133
 msgid "Unknown ticket."
 msgstr ""
 
 #. translators: %s: name of the event the ticket does belong to
-#: src/Scan/ScanService.php:124
+#: src/Scan/ScanService.php:145
 #, php-format
 msgid "This ticket is for %s."
 msgstr ""
 
-#: src/Scan/ScanService.php:137
+#: src/Scan/ScanService.php:158
 msgid "Not paid yet."
 msgstr ""
 
 #. translators: %s: time
-#: src/Scan/ScanService.php:166
+#: src/Scan/ScanService.php:187
 #, php-format
 msgid "Already scanned at %s."
 msgstr ""
 
-#: src/Scan/ScanService.php:169
+#: src/Scan/ScanService.php:190
 msgid "Already scanned."
 msgstr ""
 
-#: src/Scan/ScanService.php:185
+#: src/Scan/ScanService.php:206
 msgid "Another device was just a moment earlier."
 msgstr ""
 
-#: src/Scan/ScanService.php:447
+#: src/Scan/ScanService.php:468
 msgid "the admin screen"
 msgstr ""
 
@@ -4244,38 +4474,42 @@ msgstr ""
 msgid "No connection: this phone and the other door phones cannot see each other's scans."
 msgstr ""
 
-#: templates/scan/app.php:81
+#: templates/scan/app.php:97
 msgid "OK"
 msgstr ""
 
-#: templates/scan/app.php:86
+#: templates/scan/app.php:102
 msgid "Enter code"
 msgstr ""
 
-#: templates/scan/app.php:87
+#: templates/scan/app.php:103
 msgid "Search by name"
 msgstr ""
 
-#: templates/scan/app.php:89
+#: templates/scan/app.php:105
 msgid "Sell a ticket"
 msgstr ""
 
-#: templates/scan/app.php:91
+#: templates/scan/app.php:107
 msgid "Undo last check-in"
 msgstr ""
 
-#: templates/scan/app.php:92
+#: templates/scan/app.php:108
 msgid "Update now"
 msgstr ""
 
-#: templates/scan/app.php:105
+#: templates/scan/app.php:109
+msgid "Become main scanner"
+msgstr ""
+
+#: templates/scan/app.php:122
 msgid "Could not pay online because of a fault at the payment service. Collect the amount, then tap cash or card: the guest is checked in straight away."
 msgstr ""
 
-#: templates/scan/app.php:110
+#: templates/scan/app.php:127
 msgid "Name or order number"
 msgstr ""
 
-#: templates/scan/app.php:121
+#: templates/scan/app.php:138
 msgid "Next"
 msgstr ""

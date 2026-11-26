@@ -75,6 +75,22 @@ echo esc_html(sprintf(__('Door scan %s', 'smooth-entree'), $venue_name)); ?></ti
      */
     ?>
     <p class="offline-warn" id="offlineWarn" hidden><?php esc_html_e('No connection: this phone and the other door phones cannot see each other\'s scans.', 'smooth-entree'); ?></p>
+    <?php
+    /*
+     * Hoofdscanner of hulpscanner, en op een hulpscanner of hij nu mag
+     * scannen (docs/17-hoofdtoestel.md). Daaronder de vragen bij overnemen en
+     * bij een vergeten hoofdscanner; het script vult de tekst en de knoppen.
+     */
+    ?>
+    <p class="role-line" id="roleLine" hidden></p>
+    <button id="ownRiskBtn" hidden><?php esc_html_e('Scan on my own', 'smooth-entree'); ?></button>
+    <div class="panel alert" id="askPanel" hidden>
+      <p id="askText" style="margin:0;"></p>
+      <div class="row">
+        <button class="primary" id="askYes"></button>
+        <button id="askNo"></button>
+      </div>
+    </div>
     <div class="panel alert" id="conflictPanel" hidden>
       <strong><?php esc_html_e('Let in, but not valid after all', 'smooth-entree'); ?></strong>
       <ul class="list" id="conflictList"></ul>
@@ -90,6 +106,7 @@ echo esc_html(sprintf(__('Door scan %s', 'smooth-entree'), $venue_name)); ?></ti
       <button id="doorPayBtn" style="margin-top:8px;" hidden><?php esc_html_e('To pay at the door', 'smooth-entree'); ?></button>
       <button id="undoBtn" style="margin-top:8px;" hidden><?php esc_html_e('Undo last check-in', 'smooth-entree'); ?></button>
       <button id="syncBtn" style="margin-top:8px;"><?php esc_html_e('Update now', 'smooth-entree'); ?></button>
+      <button id="becomeMainBtn" style="margin-top:8px;" hidden><?php esc_html_e('Become main scanner', 'smooth-entree'); ?></button>
       <p class="muted" id="status" style="margin:10px 0 0;"></p>
     </div>
     <div class="panel" id="sellPanel" hidden>

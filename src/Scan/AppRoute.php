@@ -119,6 +119,9 @@ final class AppRoute
                 'api' => rest_url(RestController::NAMESPACE),
                 'sw' => self::swUrl(),
                 'jsqr' => SMOOTHENTREE_URL . 'assets/vendor/jsqr.js',
+                // Voor de kop X-Smoothentree-Client, zodat de beheerder ziet
+                // welke scanner er aan de deur staat.
+                'version' => $version,
                 't' => self::scannerTexts(),
             ]
         );
@@ -184,6 +187,48 @@ final class AppRoute
             'undone' => __('Undone.', 'smooth-entree'),
             'undoFailed' => __('Undo failed.', 'smooth-entree'),
             'noEvent' => __('No event to scan today.', 'smooth-entree'),
+
+            // De hoofdscanner en de hulpscanners (docs/17-hoofdtoestel.md).
+            'roleMain' => __('Main scanner', 'smooth-entree'),
+            /* translators: %d: number of helper scanners */
+            'roleMainHelpers' => __('Main scanner. Helper scanners: %d', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'roleHelper' => __('Helper scanner. Main scanner: %s', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'waitAck' => __('Wait until %s has seen this scanner.', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'mainOfflineLine' => __('%s has no connection. The helper scanners are paused.', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'noConnHelper' => __('No connection. Have this guest scanned at %s.', 'smooth-entree'),
+            'noConnMain' => __('No connection. Have this guest scanned at the main scanner.', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'helperOffline' => __('No connection. Guests scan at %s for now.', 'smooth-entree'),
+            'mainOfflineWarn' => __('No connection: the helper scanners are paused until this phone is back online.', 'smooth-entree'),
+            /* translators: %s: name of a door phone that just started scanning, for example "till phone" */
+            'helperJoined' => __('%s is scanning along.', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'nowHelper' => __('This is now a helper scanner. Main scanner: %s.', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'handoverBusy' => __('Asking %s to hand over...', 'smooth-entree'),
+            'handoverDone' => __('This is now the main scanner.', 'smooth-entree'),
+            /* translators: 1: name of the main scanner, for example "bar phone", 2: time it was last seen */
+            'takeoverWarn' => __('%1$s has not been seen since %2$s. Guests could get in twice. Keep %1$s switched off until it has a connection again. Take over?', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'takeoverWarnNoTime' => __('Guests could get in twice. Keep %s switched off until it has a connection again. Take over?', 'smooth-entree'),
+            'takeoverYes' => __('Take over', 'smooth-entree'),
+            'cancel' => __('Cancel', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'takeoverLate' => __('Too late: %s is already the main scanner.', 'smooth-entree'),
+            /* translators: %s: time of the last contact with the website */
+            'forgotQ' => __('No connection since %s. Is this still tonight\'s main scanner?', 'smooth-entree'),
+            'forgotYes' => __('Yes, keep scanning', 'smooth-entree'),
+            'forgotNo' => __('No', 'smooth-entree'),
+            // Zelf scannen op eigen risico, op een hulpscanner die stilligt.
+            'ownRiskQ' => __('Scan without the main scanner? Then the same ticket could get in twice: here and at the main scanner. Afterwards the guest list shows which tickets got in twice.', 'smooth-entree'),
+            'ownRiskYes' => __('Scan on my own', 'smooth-entree'),
+            'roleOwnRisk' => __('Helper scanner, scanning on its own. A ticket could get in twice.', 'smooth-entree'),
+            /* translators: %s: name of the main scanner, for example "bar phone" */
+            'ownRiskEnd' => __('%s has a connection again. Every scan is checked with the website again.', 'smooth-entree'),
         ];
     }
 

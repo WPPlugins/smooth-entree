@@ -36,6 +36,15 @@ final class ScanService
     public const WRONG_EVENT = 'wrong_event';
     public const NOT_PAID = 'not_paid';
 
+    // Versie 3 van de API (de hoofdscanner, docs/17). Bij deze drie gebeurde
+    // er niets: geen scan in het logboek, het kaartje blijft zoals het was.
+    /** De hoofdscanner heeft deze hulpscanner nog niet gezien. */
+    public const NOT_ACKNOWLEDGED = 'not_acknowledged';
+    /** De hoofdscanner heeft geen verbinding, of nog scans in zijn wachtrij. */
+    public const MAIN_UNREACHABLE = 'main_unreachable';
+    /** Goedgekeurd namens een hulpscanner door een toestel dat toen geen hoofdscanner was. */
+    public const NOT_MAIN = 'not_main';
+
     public function __construct(
         private readonly TicketRepository $tickets = new TicketRepository(),
     ) {
@@ -83,6 +92,18 @@ final class ScanService
         $existing = $this->findScan($clientScanId);
         if (null !== $existing) {
             $ticket = null !== $existing['ticket_id'] ? $this->tickets->find((int) $existing['ticket_id']) : null;
+
+            /*
+             * De hoofdscanner vroeg de site (versie 3), kreeg op tijd geen
+             * antwoord en besliste zelf. Liet hij de gast binnen terwijl de
+             * site al iets anders zei, dan hoort dat nu alsnog een conflict te
+             * worden.
+             */
+            if (true === $admitted && 1 !== (int) ($existing['admitted'] ?? 0)) {
+                global $wpdb;
+                $wpdb->update(Db::table('scans'), ['admitted' => 1], ['id' => (int) $existing['id']]);
+                $existing['admitted'] = 1;
+            }
 
             return $this->result(
                 $clientScanId,

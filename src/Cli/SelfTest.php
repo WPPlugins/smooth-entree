@@ -138,7 +138,7 @@ final class SelfTest
         );
 
         $missing = [];
-        foreach (['events', 'orders', 'order_lines', 'tickets', 'payments', 'refunds', 'gateway_events', 'scans', 'scan_devices', 'mail_log', 'ticket_types', 'seats'] as $table) {
+        foreach (['events', 'orders', 'order_lines', 'tickets', 'payments', 'refunds', 'gateway_events', 'scans', 'scan_devices', 'mail_log', 'ticket_types', 'seats', 'scan_doors', 'scan_door_devices', 'scan_main_log'] as $table) {
             if (! \SmoothEntree\Install\Migrator::hasTable(Db::table($table))) {
                 $missing[] = $table;
             }
