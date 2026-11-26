@@ -77,6 +77,7 @@ class ComposerStaticInit979371ca84c7cd7664917ec4c11918c8
         'SmoothEntree\\Frontend\\Rest\\RestRoutes' => __DIR__ . '/../..' . '/src/Frontend/Rest/RestRoutes.php',
         'SmoothEntree\\Frontend\\TemplateLoader' => __DIR__ . '/../..' . '/src/Frontend/TemplateLoader.php',
         'SmoothEntree\\Frontend\\ThankYouPage' => __DIR__ . '/../..' . '/src/Frontend/ThankYouPage.php',
+        'SmoothEntree\\I18n\\BundledFallback' => __DIR__ . '/../..' . '/src/I18n/BundledFallback.php',
         'SmoothEntree\\Import\\ImportReport' => __DIR__ . '/../..' . '/src/Import/ImportReport.php',
         'SmoothEntree\\Import\\MetaReader' => __DIR__ . '/../..' . '/src/Import/MetaReader.php',
         'SmoothEntree\\Import\\SourceDetector' => __DIR__ . '/../..' . '/src/Import/SourceDetector.php',

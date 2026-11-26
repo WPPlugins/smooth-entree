@@ -229,6 +229,9 @@ final class AppRoute
             'roleOwnRisk' => __('Helper scanner, scanning on its own. A ticket could get in twice.', 'smooth-entree'),
             /* translators: %s: name of the main scanner, for example "bar phone" */
             'ownRiskEnd' => __('%s has a connection again. Every scan is checked with the website again.', 'smooth-entree'),
+            // De zoeklijst toont de status van een kaartje; zonder deze namen
+            // stond daar "valid" of "used", ook in een Nederlandse scanner.
+            'statusLabels' => \SmoothEntree\Orders\TicketStatus::labels(),
         ];
     }
 

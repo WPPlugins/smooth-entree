@@ -49,6 +49,7 @@ return array(
     'SmoothEntree\\Frontend\\Rest\\RestRoutes' => $baseDir . '/src/Frontend/Rest/RestRoutes.php',
     'SmoothEntree\\Frontend\\TemplateLoader' => $baseDir . '/src/Frontend/TemplateLoader.php',
     'SmoothEntree\\Frontend\\ThankYouPage' => $baseDir . '/src/Frontend/ThankYouPage.php',
+    'SmoothEntree\\I18n\\BundledFallback' => $baseDir . '/src/I18n/BundledFallback.php',
     'SmoothEntree\\Import\\ImportReport' => $baseDir . '/src/Import/ImportReport.php',
     'SmoothEntree\\Import\\MetaReader' => $baseDir . '/src/Import/MetaReader.php',
     'SmoothEntree\\Import\\SourceDetector' => $baseDir . '/src/Import/SourceDetector.php',

@@ -128,6 +128,9 @@ final class Plugin
      * vertalingen laadt WordPress zelf. Hij blijft staan voor de installaties
      * die de zip rechtstreeks krijgen, want dan zitten de .mo-bestanden in de
      * map van de plugin en vindt WordPress ze voor 6.7 niet vanzelf.
+     *
+     * Daarna de eigen vertaling als vangnet onder het taalpakket: zie
+     * I18n\BundledFallback.
      */
     private function loadTextdomain(): void
     {
@@ -135,8 +138,10 @@ final class Plugin
             'init',
             static function (): void {
                 load_plugin_textdomain('smooth-entree', false, dirname(SMOOTHENTREE_BASENAME) . '/languages');
+                \SmoothEntree\I18n\BundledFallback::load();
             },
             1
         );
+        \SmoothEntree\I18n\BundledFallback::register();
     }
 }

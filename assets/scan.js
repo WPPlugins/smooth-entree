@@ -1720,7 +1720,7 @@
         .slice(0, 15);
 
       for (const t of local) {
-        const li = listRow(t.name || '?', (t.order_number || '') + (t.seat ? ', ' + t.seat : ''), t.status);
+        const li = listRow(t.name || '?', (t.order_number || '') + (t.seat ? ', ' + t.seat : ''), (T.statusLabels || {})[t.status] || t.status);
         li.addEventListener('click', () => handleScan(t.code));
         results.appendChild(li);
       }

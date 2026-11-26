@@ -4,7 +4,7 @@ Tags: tickets, event tickets, ticketing, seating chart, ticket scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,11 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.5.1 =
+* Fix: on a site with a language pack from WordPress.org, texts the pack did not have yet appeared in English, such as the main scanner and helper scanner texts of 0.5.0. The plugin now uses its own translation for those.
+* Fix: the search list on the door scanner showed the status of a ticket in English ("valid", "used"), also on a site in another language.
+* Translations: Dutch says "ticket" again everywhere, and Flemish follows the Flemish translation on WordPress.org instead of the Dutch one.
 
 = 0.5.0 =
 * New: main scanner and helper scanners. With more than one door phone, the first phone that opens the event is the main scanner and keeps working without internet. The other phones ask the website for every scan and only let guests in while the main scanner is online, so the same ticket no longer gets in twice because two phones were offline. With one phone nothing changes.
