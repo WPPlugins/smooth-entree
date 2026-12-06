@@ -627,6 +627,17 @@ final class Checkout
         $gateway = PlatformFee::gateway();
         $perFee = [];
 
+        // Is het tarief ouder dan een dag, dan eerst ophalen: een wijziging
+        // in het beheer van smoothentree.com geldt dan al voor deze bestelling,
+        // ook als de planner van WordPress hier dagen niet gedraaid heeft.
+        // Ook als de zaak de vergoeding draagt, want PaymentSync rekent die bij
+        // het betalen uit hetzelfde tarief. Alleen bij betaalde kaartjes online.
+        $paid = array_filter($items, static fn (array $item): bool => (int) $types[$item['ticket_type_id']]['price_cents'] > 0);
+
+        if (! $atDoor && $paid) {
+            PlatformFee::refreshIfOld($gateway);
+        }
+
         foreach ($atDoor ? [] : $items as $item) {
             $fee = PlatformFee::forGuest((int) $types[$item['ticket_type_id']]['price_cents'], $gateway);
 

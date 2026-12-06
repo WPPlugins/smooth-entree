@@ -56,21 +56,44 @@ final class PlatformFee
     }
 
     /**
+     * Haalt het tarief van deze provider eerst op als het ouder is dan een
+     * dag. Zie ProviderConnect::refreshFeeIfOld().
+     */
+    public static function refreshIfOld(?Gateway $gateway = null): void
+    {
+        $connect = self::connectFor($gateway ?? self::gateway());
+
+        if (null !== $connect) {
+            $connect::refreshFeeIfOld();
+        }
+    }
+
+    /**
+     * De koppeling via smoothentree.com achter deze provider, als die de
+     * vergoeding kan afsplitsen.
+     *
+     * @return class-string<\SmoothEntree\Payments\Connect\ProviderConnect>|null
+     */
+    private static function connectFor(?Gateway $gateway): ?string
+    {
+        if (null === $gateway || ! $gateway->capabilities()->platformFee) {
+            return null;
+        }
+
+        return [
+            'mollie' => \SmoothEntree\Payments\Mollie\MollieConnect::class,
+            'stripe' => \SmoothEntree\Payments\Stripe\StripeConnect::class,
+        ][$gateway->id()] ?? null;
+    }
+
+    /**
      * Het tarief van de provider in een zin, voor het beheerscherm. Leeg als
      * er geen provider gekoppeld is die de vergoeding kan afsplitsen.
      */
     public static function describe(?Gateway $gateway = null): string
     {
         $gateway ??= self::gateway();
-
-        if (null === $gateway || ! $gateway->capabilities()->platformFee) {
-            return '';
-        }
-
-        $connect = [
-            'mollie' => \SmoothEntree\Payments\Mollie\MollieConnect::class,
-            'stripe' => \SmoothEntree\Payments\Stripe\StripeConnect::class,
-        ][$gateway->id()] ?? null;
+        $connect = self::connectFor($gateway);
 
         if (null === $connect) {
             return '';

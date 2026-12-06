@@ -56,6 +56,13 @@ abstract class ProviderConnect
     /** Na zoveel dagen zonder geslaagd contact is de fee-cache verdacht. */
     private const FEE_STALE_DAYS = 14;
 
+    /** Ouder dan dit haalt een betaalde bestelling het tarief eerst op. */
+    private const FEE_FRESH_SECONDS = 86400;
+
+    /** Na een mislukte poging zo lang wachten met de volgende. */
+    private const FEE_RETRY_SECONDS = 900;
+    private const FEE_TRIED = 'smoothentree_fee_tried_';
+
     /** @var array<string, class-string<ProviderConnect>> */
     private static array $providers = [];
 
@@ -261,6 +268,41 @@ abstract class ProviderConnect
         $checked = (int) (static::state()['fee_checked_at'] ?? 0);
 
         return static::isConnected() && $checked > 0 && time() - $checked > self::FEE_STALE_DAYS * 86400;
+    }
+
+    /**
+     * Haalt het tarief eerst op als het ouder is dan een dag. Het dagelijkse
+     * contact loopt via de planner van WordPress, en die draait op sommige
+     * sites dagen niet (weinig bezoek, een cache voor de hele pagina, een
+     * host die de planner tegenhoudt). Een wijziging in het beheer van
+     * smoothentree.com kwam daar pas laat aan. Dit haalt het op op de plekken
+     * waar het tarief telt: vlak voor een betaalde bestelling en op het
+     * instellingenscherm.
+     *
+     * Lukt het niet, dan blijft het oude tarief gelden, zoals nu. Een nieuwe
+     * poging pas na een kwartier, zodat een eindpunt dat even weg is niet
+     * elke bestelling ophoudt.
+     */
+    public static function refreshFeeIfOld(): void
+    {
+        if (! static::isConnected()) {
+            return;
+        }
+
+        $checked = (int) (static::state()['fee_checked_at'] ?? 0);
+
+        if (time() - $checked < self::FEE_FRESH_SECONDS) {
+            return;
+        }
+
+        $tried = self::FEE_TRIED . static::ID;
+
+        if (get_transient($tried)) {
+            return;
+        }
+
+        set_transient($tried, '1', self::FEE_RETRY_SECONDS);
+        static::daily();
     }
 
     // ---------------------------------------------------------------- koppelen

@@ -347,7 +347,9 @@ final class SettingsScreen
         echo '<table class="form-table"><tbody><tr><th>' . esc_html__('Smooth Entree service fee', 'smooth-entree') . '</th><td>';
 
         // Het tarief zelf, zodat de zaak niet hoeft te raden wat er bij elk
-        // kaartje afgaat. Zonder koppeling is er nog geen tarief.
+        // kaartje afgaat. Zonder koppeling is er nog geen tarief. Is het ouder
+        // dan een dag, dan eerst ophalen, zodat hier staat wat er nu geldt.
+        \SmoothEntree\Payments\PlatformFee::refreshIfOld();
         $tariff = \SmoothEntree\Payments\PlatformFee::describe();
         if ('' !== $tariff) {
             echo '<p><strong>' . esc_html($tariff) . '</strong> '

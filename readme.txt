@@ -4,7 +4,7 @@ Tags: tickets, event tickets, ticketing, seating chart, ticket scanner
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.5.1
+Stable tag: 0.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,9 @@ practice means mostly Safari on iOS. The unminified source is in
 assets/vendor/jsqr.js, with the licence next to it.
 
 == Changelog ==
+
+= 0.5.2 =
+* Fix: a change in the Smooth Entree service fee now reaches the site before the next paid order and on the settings screen, also when WordPress has not run its scheduled tasks for a while.
 
 = 0.5.1 =
 * Fix: on a site with a language pack from WordPress.org, texts the pack did not have yet appeared in English, such as the main scanner and helper scanner texts of 0.5.0. The plugin now uses its own translation for those.
